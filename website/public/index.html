@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headless Motion: Motion graphics for AI agents, in code</title>
+<meta name="description" content="Headless Motion is a toolkit that lets an AI agent design, build, and check motion graphics entirely in code, with no screen, player, or timeline. The agent creates and measures animation by numbers instead of watching it.">
+<meta property="og:title" content="Headless Motion">
+<meta property="og:description" content="Claude Code meets After Effects. All you get is the output.">
+<meta property="og:image" content="assets/hero.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top">Headless Motion</a>
+  <nav>
+    <a href="#proof">Proof</a>
+    <a href="#showcase">Showcase</a>
+    <a href="#how">How it works</a>
+    <a href="#tools">Tools</a>
+    <a href="#prompts">Prompts</a>
+    <a class="gh" href="https://github.com/richardsondx/headless-motion">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">A motion graphics app with no UI</p>
+    <h1>Claude Code meets After&nbsp;Effects.<br>All you get is the output.</h1>
+    <p class="lede">Headless Motion is a toolkit that lets an AI agent design, build, and check motion graphics entirely in code, with no screen, player, or timeline, so the agent creates and measures animation by numbers instead of watching it.</p>
+    <p class="lede-sub">A scene is a JSON file. A render is one command. A check is numbers. The agent writes, renders, checks, and fixes until every number passes. You give one final look at the end.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="#prompts">Start with a prompt</a>
+      <a class="btn" href="https://github.com/richardsondx/headless-motion">View on GitHub</a>
+    </div>
+    <p class="fine">Research preview. MIT licensed. Created by Richardson Dackam, Toronto, 2026.</p>
+  </div>
+  <figure class="hero-media">
+    <video src="assets/data-story.mp4" poster="assets/hero.png" autoplay muted loop playsinline preload="metadata" aria-label="Data Story, a deterministic Headless Motion render"></video>
+    <figcaption><strong>Data Story.</strong> Rendered by the engine from one JSON scene file. No reference, no stock, no AI images. 5.0 s, 24 fps, 854x480, 120 frames. Deterministic render.</figcaption>
+  </figure>
+</section>
+
+<section id="proof" class="proof">
+  <h2>Proof, not promises</h2>
+  <p class="section-lede">An agent cloned the first 30 seconds of a short video, frame for frame, and every frame was scored against a frozen bar that cannot move. The clone video itself stays in the workspace. The numbers are public.</p>
+  <div class="proof-grid">
+    <div class="proof-card">
+      <h3>Gate 1: first 10 seconds, 240 frames</h3>
+      <dl>
+        <div><dt>Mean SSIM</dt><dd>0.9926</dd></div>
+        <div><dt>Mean PSNR</dt><dd>36.21 dB</dd></div>
+        <div><dt>Min SSIM</dt><dd>0.9887</dd></div>
+        <div><dt>LPIPS</dt><dd>0.0134</dd></div>
+      </dl>
+    </div>
+    <div class="proof-card">
+      <h3>Gate 2: full 30 seconds, 720 frames</h3>
+      <dl>
+        <div><dt>Mean SSIM</dt><dd>0.9938</dd></div>
+        <div><dt>Mean PSNR</dt><dd>36.16 dB</dd></div>
+        <div><dt>Min SSIM</dt><dd>0.9887</dd></div>
+        <div><dt>LPIPS</dt><dd>0.0106</dd></div>
+        <div><dt>Frames below 0.90</dt><dd>0</dd></div>
+        <div><dt>Frames below 0.85</dt><dd>0</dd></div>
+        <div><dt>Flat colour max</dt><dd>1.71 Delta E</dd></div>
+        <div><dt>Text shift max</dt><dd>0.5 px</dd></div>
+      </dl>
+    </div>
+    <div class="proof-card">
+      <h3>The frozen bar</h3>
+      <p>A render passes only if it meets all of these. The bar is frozen, so it cannot move.</p>
+      <ul>
+        <li>Mean SSIM 0.95 or more</li>
+        <li>Per-frame SSIM 0.90 or more, no frame below 0.85</li>
+        <li>Mean PSNR 35 dB or more</li>
+        <li>LPIPS 0.08 or less</li>
+        <li>Flat colour under 3 Delta E</li>
+        <li>Motion error under 2 px</li>
+        <li>Text shift under 2 px</li>
+      </ul>
+    </div>
+    <div class="proof-card highlight">
+      <h3>Human gate: passed Nov 9, 2026</h3>
+      <p>Richardson watched the side-by-side at full speed and at 0.25x and found no visible mismatch. An independent judge re-checked every number with its own scripts. Verdict: PASS WITH GAPS.</p>
+      <p class="fine">Proven domain: flat 2D vector animation with hard cuts, no camera motion, no grain, 30 second window. Live footage, grain, camera shake, and longer windows were not tested.</p>
+    </div>
+  </div>
+</section>
+
+<section id="showcase" class="showcase">
+  <h2>Showcase: four scenes, built in code</h2>
+  <p class="section-lede">Four original scenes, rendered by the engine in deterministic mode from one JSON scene file each. Click a still to watch the clip. Each scene is 5 seconds at 24 fps, 854x480 previs, 120 frames.</p>
+  <div class="gallery">
+    <figure class="shot">
+      <video src="assets/map-flight.mp4" poster="assets/map-flight-poster.jpg" muted loop playsinline preload="metadata" controls></video>
+      <figcaption>
+        <strong>Map Flight.</strong> A camera flight over real Natural Earth geography, with labels that track and a badge that pops. Proves camera knots, label tracking, and real geography in code.
+        <span class="meta">5.0 s, 24 fps, 854x480, 120 frames, 63,970 bytes. Deterministic render. Byte-identical re-render verified, sha256 667dc11655d8f00aa188e0decfff539d299cfb3eac0b76a24a55bb7678d5f438.</span>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <video src="assets/data-story.mp4" poster="assets/data-story-poster.jpg" muted loop playsinline preload="metadata" controls></video>
+      <figcaption>
+        <strong>Data Story.</strong> A pill pops with overshoot, kinetic type staggers in, a count-up runs 0 to 12,800, and Beta overtakes Alpha 70 to 55 as a callout stamps in. Proves easing, kinetic type, count-up, and chart racing.
+        <span class="meta">5.0 s, 24 fps, 854x480, 120 frames, 39,093 bytes. Deterministic render, frames verified by ffprobe.</span>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <video src="assets/particles-night.mp4" poster="assets/particles-night-poster.jpg" muted loop playsinline preload="metadata" controls></video>
+      <figcaption>
+        <strong>Particles Night.</strong> A gradient night sky with drifting clouds, a glowing moon, layered hills, seeded bubbles rising, sparkles, and gold bokeh. Proves seeded deterministic particles and glow.
+        <span class="meta">5.0 s, 24 fps, 854x480, 120 frames, 46,520 bytes. Deterministic render, frames verified by ffprobe.</span>
+      </figcaption>
+    </figure>
+    <figure class="shot">
+      <video src="assets/character-rig.mp4" poster="assets/character-rig-poster.jpg" muted loop playsinline preload="metadata" controls></video>
+      <figcaption>
+        <strong>Character Rig.</strong> A rigged flat character on a stage: blink, brows up, eyes wide, arms raise through two-bone IK, mouth opens. Proves the character rig and IK poses.
+        <span class="meta">5.0 s, 24 fps, 854x480, 120 frames, 45,055 bytes. Deterministic render, frames verified by ffprobe.</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="how" class="how">
+  <h2>How it works</h2>
+  <p class="section-lede">The loop has four steps. The agent repeats them until every number passes.</p>
+  <ol class="steps">
+    <li><span class="step-n">1</span><h3>Write the scene</h3><p>The agent writes a scene JSON, schema <code>hme.scene/1.0</code>. Nodes are text, shapes, maps, or charts. The timeline moves node properties between keyframes with named easings. Palette and fonts are named once and used by name.</p></li>
+    <li><span class="step-n">2</span><h3>Render</h3><p>One command renders the scene to video. Profiles run from previs at 854x480 for fast iteration to final at 1920x1080. The same JSON renders the same video every time.</p></li>
+    <li><span class="step-n">3</span><h3>Check</h3><p>The checker scores every frame: SSIM, PSNR, LPIPS, flat colour, motion, text shift, and layout. Every measurement returns one JSON report: verdict, numbers, corrections, next command, limits.</p></li>
+    <li><span class="step-n">4</span><h3>Fix</h3><p>The agent fixes the worst gap first and saves a new scene version. It never edits in place. It repeats render, check, and fix until the numbers pass, or it names the gap it cannot close.</p></li>
+  </ol>
+  <p class="final-look">Then one final look, once, after a machine PASS. The agent sends one verdict line, the video, and the worst frames as stills. You watch once at full speed, once at 0.25x, and answer "Approve, no mismatch." or give a time, a side, and what is wrong.</p>
+</section>
+
+<section id="tools" class="tools">
+  <h2>Tools</h2>
+  <p class="section-lede">One command surface for agents. Every measurement returns one JSON report. Exit 0 is pass, 1 is fail, 2 is usage error.</p>
+  <div class="tool-grid">
+    <div class="tool-card">
+      <h3>CLI: 28 commands</h3>
+      <p><code>node src/cli/hme.mjs &lt;command&gt;</code></p>
+      <p>render, validate, export, gates, compare, layering, blur-grain, trace, frame-style, timing, diagnose, colour, contour, ledger, path, type, control, extract, fonts, player-pass, context, mcp, zoom-velocity, vignette, gradient, composition, rig, fix.</p>
+    </div>
+    <div class="tool-card">
+      <h3>MCP: 9 tools</h3>
+      <p><code>node src/cli/hme.mjs mcp</code>, JSON-RPC 2.0 over stdio, no MCP SDK dependency.</p>
+      <p>compare, trace, diagnose, control, extract, fonts, player-pass, context, frame-style. Each MCP tool call reuses the CLI exactly, so the MCP result is identical to the CLI result by construction. Render and fix are not in MCP. An agent needs the CLI for those.</p>
+    </div>
+    <div class="tool-card">
+      <h3>Character rig</h3>
+      <p>Two-bone IK turns a hand target into shoulder and elbow angles. The arm pose library holds 13 named poses: down, rest, hips, point, present, shrug, up, hands-on-head, chin, hold, wave, stop, and cheer. Unreachable targets clamp to full reach and report reached false, so a pose that cannot be reached is never silently changed into a different pose.</p>
+    </div>
+    <div class="tool-card">
+      <h3>Frame-to-style</h3>
+      <p>Measures a reference video frame by frame and writes a plain-language style prompt from those measurements, so the style carries into a new image or GIF without copying the reference art. Built from palette, gradient, proportions, pose, and colors.</p>
+    </div>
+    <div class="tool-card">
+      <h3>Maps</h3>
+      <p>Real Natural Earth geography, a five colour palette, Montserrat labels, one focus at a time. Camera knots and label tracking run in code.</p>
+    </div>
+    <div class="tool-card">
+      <h3>Charts, particles, and more</h3>
+      <p>Bars, lines, and kinetic type. Seeded particles that render byte-identical. Gradient fills, glow, and soft edges. Reference teardown that measures a reference into a profile: palette, geometry, shots, cuts, trajectories, traces. An easing picker that ranks 18 named cubic-bezier eases plus hold by measured error.</p>
+    </div>
+  </div>
+</section>
+
+<section id="prompts" class="prompts">
+  <h2>Copy a prompt, paste it into your agent</h2>
+  <p class="section-lede">You work with an AI agent. You never run commands. The agent runs them. Clone the repo, run <code>npm install</code>, paste the setup prompt, and watch the render it shows you.</p>
+
+  <article class="prompt">
+    <div class="prompt-head"><h3>Prompt 1: setup</h3><button class="copy" data-target="prompt-1">Copy prompt</button></div>
+    <pre id="prompt-1">Set up Headless Motion on this machine and render a test video.
+
+1. If the repo is not cloned yet, clone richardsondx/headless-motion and open its root folder.
+2. Read these five files before doing anything else:
+   - prompts/01-scene-format.md
+   - prompts/02-renderer-adapter.md
+   - prompts/03-map-module.md
+   - prompts/04-chart-text.md
+   - prompts/05-frame-checker.md
+3. Run: npm install
+4. Check that Node is version 20 or newer.
+5. Check that ffmpeg is installed and on the path.
+6. Check that Chromium is installed through Playwright.
+7. If anything is missing, install it the right way for this machine. Tell me what you installed.
+8. Render the scene-min fixture:
+   node src/renderer/cli.mjs render tests/fixtures/scene-min.json --profile draft --out out/scene-min
+9. Show me the MP4 file and tell me where it is saved.</pre>
+  </article>
+
+  <article class="prompt">
+    <div class="prompt-head"><h3>Prompt 2: make a video</h3><button class="copy" data-target="prompt-2">Copy prompt</button></div>
+    <pre id="prompt-2">Make me a video with Headless Motion. Here is what I want:
+
+[Describe the video in plain words: what appears, what moves, colours, text, length.]
+
+Work like this:
+1. Write the scene JSON using prompts/01-scene-format.md. Use schema hme.scene/1.0.
+2. Validate the scene with src/scene/validate.mjs, as prompts/01-scene-format.md explains.
+3. Render it:
+   node src/cli/hme.mjs render &lt;scene.json&gt; --profile draft --render-out &lt;dir&gt;
+4. Check the render. Read the JSON report: verdict, numbers, corrections, next command, limits.
+5. Fix the worst gap first. Save a new scene version. Never edit in place.
+6. Repeat render, check, and fix until the numbers pass, or name the gap you cannot close.
+7. Render the final version with --profile final.
+8. Then ask me for one final look. Send one verdict line, the video, and the worst frames as stills.
+I will answer "Approve, no mismatch." or give a time, a side, and what is wrong.</pre>
+  </article>
+
+  <article class="prompt">
+    <div class="prompt-head"><h3>Prompt 3: copy a reference</h3><button class="copy" data-target="prompt-3">Copy prompt</button></div>
+    <pre id="prompt-3">Copy this reference video with Headless Motion: [path to reference.mp4]
+
+Work like this:
+1. Measure the reference into a style profile:
+   node tools/map-frames.mjs &lt;reference.mp4&gt; --start-s &lt;n&gt; --end-s &lt;n&gt; --out &lt;dir&gt;
+2. Get pace numbers and a plain-language style prompt:
+   node tools/frame-style.mjs &lt;reference.mp4&gt; --start-s &lt;n&gt; --end-s &lt;n&gt; --out &lt;prompt.md&gt;
+3. Write the scene JSON using prompts/01-scene-format.md and the profile from step 1.
+4. Render it:
+   node src/cli/hme.mjs render &lt;scene.json&gt; --profile draft --render-out &lt;dir&gt;
+5. Check the render against the reference, frame by frame, as prompts/05-frame-checker.md explains:
+   python -I -m checker run --segment &lt;cfg&gt; --render &lt;render.mp4&gt; --ref &lt;reference.mp4&gt; --out out/&lt;seg&gt;/check
+6. Use node src/cli/hme.mjs compare and node src/cli/hme.mjs diagnose to find the worst gap.
+7. Fix the worst gap first. Save a new scene version. Repeat steps 4 to 7.
+8. Stop when every number passes: mean SSIM 0.95 or more, mean PSNR 35 dB or more,
+   LPIPS 0.08 or less, flat colour under 3 Delta E. If a gap will not close, name it.
+9. Then ask me for one final look. Send one verdict line, the side-by-side video, and the worst frames as stills.</pre>
+  </article>
+</section>
+
+<section id="compat" class="compat">
+  <h2>Works with your agent</h2>
+  <p class="section-lede">Headless Motion is CLI and MCP compatible with these coding agents. No per-agent integration has been tested, and none is claimed.</p>
+  <ul class="agents">
+    <li><strong>Claude Code</strong><span>CLI / MCP compatible</span></li>
+    <li><strong>Codex</strong><span>CLI / MCP compatible</span></li>
+    <li><strong>Muse</strong><span>CLI / MCP compatible</span></li>
+    <li><strong>Grok</strong><span>CLI / MCP compatible</span></li>
+  </ul>
+  <p class="fine">An agent with shell access uses the CLI. An agent with an MCP client uses <code>hme mcp</code> over stdio. What each agent supports in a given deployment was not verified, so the method is stated as CLI plus MCP where the agent supports each method.</p>
+  <p class="needs"><strong>What the agent needs:</strong> Node 20 or newer, ffmpeg on the path, Chromium installed through Playwright. The setup prompt tells the agent to check these and install anything missing.</p>
+</section>
+</main>
+
+<footer>
+  <p><strong>Headless Motion.</strong> A toolkit that lets an AI agent design, build, and check motion graphics entirely in code.</p>
+  <p><a href="https://github.com/richardsondx/headless-motion">github.com/richardsondx/headless-motion</a> &middot; MIT License &middot; Research preview &middot; Created by Richardson Dackam, Toronto, 2026</p>
+  <p class="fine">The clone that proves the checker is described in numbers on this page. The clone video itself is not published here.</p>
+</footer>
+<script src="main.js"></script>
+</body>
+</html>
