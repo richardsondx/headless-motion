@@ -1,0 +1,1 @@
+{"asset":{"sha256":"e091da3413340f8244f86226afc960024da4ff952c9d4f628e2a1260065d966e","uri":"tests/world/fixtures/assets/potted-plant.svg"},"attachPoints":{"ground":{"x":0.5,"y":1}},"graspable":false,"id":"potted-plant","name":"Potted plant","schema":"hme.prop/1.0","size":{"h":0.28,"w":0.12},"version":"1.0.0"}

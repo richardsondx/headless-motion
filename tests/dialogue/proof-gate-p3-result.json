@@ -1,0 +1,486 @@
+{
+  "gate": "P3 proof gate",
+  "level": "compiled-frame (not rendered pixels: renderer does not yet read face.mouthShape/mouthOpen)",
+  "fps": 24,
+  "frames": 240,
+  "durationSec": 10,
+  "lines": [
+    {
+      "instanceId": "milo-1",
+      "transcript": "Hello Nia, look at the red ball.",
+      "freqHz": 220,
+      "startFrame": 0,
+      "audioId": "milo-line.wav",
+      "mood": "happy"
+    },
+    {
+      "instanceId": "nia-1",
+      "transcript": "I see it! It is so big and round.",
+      "freqHz": 330,
+      "startFrame": 120,
+      "audioId": "nia-line.wav",
+      "mood": "happy"
+    }
+  ],
+  "audio": {
+    "sampleRate": 16000,
+    "files": {
+      "milo-line.wav": "d27c70e16671a0bfbecc57792998c5869b4b18f8401dc5a435d8bbce502914c7",
+      "nia-line.wav": "fa6a31c6484f98c2c406033d6462c22fcc718a06a1ef1e5a8f76ea3a5543c399",
+      "conversation-10s.wav": "2789ccae8d7dff0bb8d11a668c50935b8b85b6bebecfa560654cad0fbe245ba2"
+    },
+    "burstsPerLine": {
+      "milo-1": 7,
+      "nia-1": 9
+    }
+  },
+  "rhubarb": {
+    "ran": true,
+    "version": "1.13.0",
+    "binary": "/home/hatch/workspace/headless-motion-engine/out/tools/rhubarb-1.13.0/Rhubarb-Lip-Sync-1.13.0-Linux/rhubarb",
+    "errors": {
+      "milo-1": null,
+      "nia-1": null
+    }
+  },
+  "alignersUsed": [
+    "transcript (primary)",
+    "rhubarb (secondary)",
+    "energy (fallback only)"
+  ],
+  "trackChecks": {
+    "milo-1/transcript": {
+      "validates": true,
+      "errors": [],
+      "minCueRunFrames": 3.75,
+      "minRunAtLeast2Frames": true,
+      "summary": {
+        "id": "milo-1-transcript",
+        "aligner": "transcript",
+        "quality": "approximate",
+        "cues": 22,
+        "durationSec": 5,
+        "minCueRunFrames": 3.75,
+        "nonXSec": 4.75,
+        "nonXFraction": 0.95,
+        "audioSha256": "d27c70e16671a0bf"
+      }
+    },
+    "milo-1/rhubarb": {
+      "validates": true,
+      "errors": [],
+      "minCueRunFrames": 2.88,
+      "minRunAtLeast2Frames": true,
+      "summary": {
+        "id": "milo-1-rhubarb",
+        "aligner": "rhubarb",
+        "quality": "phoneme",
+        "cues": 15,
+        "durationSec": 5,
+        "minCueRunFrames": 2.88,
+        "nonXSec": 3.76,
+        "nonXFraction": 0.752,
+        "audioSha256": "d27c70e16671a0bf"
+      }
+    },
+    "nia-1/transcript": {
+      "validates": true,
+      "errors": [],
+      "minCueRunFrames": 3.333,
+      "minRunAtLeast2Frames": true,
+      "summary": {
+        "id": "nia-1-transcript",
+        "aligner": "transcript",
+        "quality": "approximate",
+        "cues": 21,
+        "durationSec": 5,
+        "minCueRunFrames": 3.333,
+        "nonXSec": 5,
+        "nonXFraction": 1,
+        "audioSha256": "fa6a31c6484f98c2"
+      }
+    },
+    "nia-1/rhubarb": {
+      "validates": true,
+      "errors": [],
+      "minCueRunFrames": 2.4,
+      "minRunAtLeast2Frames": true,
+      "summary": {
+        "id": "nia-1-rhubarb",
+        "aligner": "rhubarb",
+        "quality": "phoneme",
+        "cues": 7,
+        "durationSec": 5,
+        "minCueRunFrames": 2.4,
+        "nonXSec": 4.11,
+        "nonXFraction": 0.822,
+        "audioSha256": "fa6a31c6484f98c2"
+      }
+    }
+  },
+  "contract": {
+    "validateBindingAcceptsAlignerTracks": true,
+    "details": [
+      {
+        "track": "milo-1-transcript",
+        "aligner": "transcript",
+        "accepted": true,
+        "endFrame": 120,
+        "frames": 120
+      },
+      {
+        "track": "milo-1-rhubarb",
+        "aligner": "rhubarb",
+        "accepted": true,
+        "endFrame": 120,
+        "frames": 120
+      },
+      {
+        "track": "nia-1-transcript",
+        "aligner": "transcript",
+        "accepted": true,
+        "endFrame": 240,
+        "frames": 120
+      },
+      {
+        "track": "nia-1-rhubarb",
+        "aligner": "rhubarb",
+        "accepted": true,
+        "endFrame": 240,
+        "frames": 120
+      }
+    ]
+  },
+  "compile": {
+    "directives": [
+      {
+        "on": "milo-1",
+        "do": "face",
+        "expression": "neutral",
+        "t0": 0,
+        "t1": 23
+      },
+      {
+        "on": "milo-1",
+        "do": "face",
+        "expression": "happy",
+        "t0": 24,
+        "t1": 119
+      },
+      {
+        "on": "milo-1",
+        "do": "turn_around",
+        "degrees": 180,
+        "t0": 0,
+        "t1": 119
+      },
+      {
+        "on": "milo-1",
+        "do": "look_at",
+        "target": "nia-1",
+        "t0": 120,
+        "t1": 239
+      },
+      {
+        "on": "nia-1",
+        "do": "gesture",
+        "pose": "wave",
+        "arm": "right",
+        "t0": 0,
+        "t1": 119
+      },
+      {
+        "on": "nia-1",
+        "do": "face",
+        "expression": "surprised",
+        "t0": 120,
+        "t1": 143
+      },
+      {
+        "on": "nia-1",
+        "do": "face",
+        "expression": "happy",
+        "t0": 144,
+        "t1": 239
+      },
+      {
+        "on": "nia-1",
+        "do": "gesture",
+        "pose": "present",
+        "arm": "left",
+        "t0": 120,
+        "t1": 239
+      }
+    ],
+    "framesPerInstance": {
+      "milo-1": 240,
+      "nia-1": 240
+    },
+    "framesStart": 0,
+    "framesEnd": 239,
+    "collisions": [],
+    "warnings": [],
+    "sceneValidAfterDialogueMarkers": 2
+  },
+  "dialogue": {
+    "bindings": [
+      {
+        "audioId": "milo-line.wav",
+        "startFrame": 0,
+        "visemeTrackId": "milo-1-transcript",
+        "instanceId": "milo-1",
+        "overrides": [],
+        "endFrame": 120,
+        "frames": 120
+      },
+      {
+        "audioId": "nia-line.wav",
+        "startFrame": 120,
+        "visemeTrackId": "nia-1-transcript",
+        "instanceId": "nia-1",
+        "overrides": [],
+        "endFrame": 240,
+        "frames": 120
+      }
+    ],
+    "sidecarSchema": "hme.dialogue-binding/1.0",
+    "sidecarBindings": 1,
+    "appliedLast": true,
+    "rhubarbFramesBuilt": true
+  },
+  "checks": {
+    "a_mouthMatchesPhonemes": {
+      "pass": true,
+      "mismatches": 0,
+      "framesChecked": 240,
+      "perLine": {
+        "milo-1": {
+          "framesChecked": 120,
+          "mismatches": 0
+        },
+        "nia-1": {
+          "framesChecked": 120,
+          "mismatches": 0
+        }
+      }
+    },
+    "b_facesReactWhileBodyMoves": {
+      "pass": true,
+      "milo": {
+        "speakingWindow": [
+          0,
+          119
+        ],
+        "expressionsSeen": [
+          "neutral",
+          "happy"
+        ],
+        "expressionAtFrame0": "neutral",
+        "expressionAtFrame24": "happy",
+        "expressionAtFrame119": "happy",
+        "expressionChangesDuringSpeakingWindow": true,
+        "bodyDirective": "turn_around 180deg (root/head)",
+        "rootRotationDegAtFrame0": 0,
+        "rootRotationDegAtFrame119": 180,
+        "rootRotationChanged": true
+      },
+      "nia": {
+        "speakingWindow": [
+          120,
+          239
+        ],
+        "expressionsSeenWhileSpeaking": [
+          "surprised",
+          "happy"
+        ],
+        "expressionAtFrame120": "surprised",
+        "expressionAtFrame144": "happy",
+        "expressionChangesDuringSpeakingWindow": true,
+        "expressionsWhileListening": [
+          "happy"
+        ],
+        "listeningReactionNote": "Nia's listening reaction is her wave (arms.right), not a face change: the P1 collision model is instance-blind, so she cannot own the face channel while Milo does (see compile directives comment).",
+        "bodyDirectiveWhileListening": "gesture wave right arm (arms.right)",
+        "distinctRightArmTargetsWhileWaving": 118,
+        "rightArmTargetAtFrame0": "0.1,0.9",
+        "rightArmTargetAtFrame60": "0.507,-0.745",
+        "rightArmMoved": true,
+        "bodyDirectiveWhileSpeaking": "gesture present left arm (arms.left)",
+        "distinctLeftArmTargetsWhilePresenting": 25,
+        "leftArmMovedWhileSpeaking": true
+      }
+    },
+    "c_noStrobing": {
+      "pass": true,
+      "perInstance": {
+        "milo-1": {
+          "runs": 20,
+          "minRunFrames": 3,
+          "oneFrameRuns": 0
+        },
+        "nia-1": {
+          "runs": 18,
+          "minRunFrames": 3,
+          "oneFrameRuns": 0
+        }
+      }
+    },
+    "e_noNanAndMouthsMove": {
+      "pass": true,
+      "perLine": {
+        "milo-1": {
+          "framesInWindow": 120,
+          "nonXFrames": 114,
+          "nonXFraction": 0.95,
+          "nonXAtLeast50Percent": true,
+          "badMouthValues": 0
+        },
+        "nia-1": {
+          "framesInWindow": 120,
+          "nonXFrames": 120,
+          "nonXFraction": 1,
+          "nonXAtLeast50Percent": true,
+          "badMouthValues": 0
+        }
+      },
+      "undefinedMouthShapeOutsideWindows": 240,
+      "nanOrUndefinedMouthOpen": 0,
+      "rhubarbNonXFraction": {
+        "milo-1": 0.752,
+        "nia-1": 0.822
+      }
+    },
+    "f_p1AuditClean": {
+      "pass": true,
+      "compilerAudit": {
+        "milo-1": {
+          "errors": 0,
+          "warnings": 0,
+          "metrics": {
+            "boneVarianceMaxPct": 0,
+            "footSlipMaxPx": 0,
+            "maxAngleDeltaDeg": 0.672,
+            "poleFlips": 0,
+            "unreachableCount": 0
+          }
+        },
+        "nia-1": {
+          "errors": 0,
+          "warnings": 0,
+          "metrics": {
+            "boneVarianceMaxPct": 0,
+            "footSlipMaxPx": 0,
+            "maxAngleDeltaDeg": 13.44,
+            "poleFlips": 0,
+            "unreachableCount": 0
+          }
+        }
+      },
+      "dialogueFramesAudit": {
+        "milo-1": {
+          "errors": 0,
+          "warnings": 0,
+          "errorCodes": [],
+          "metrics": {
+            "boneVarianceMaxPct": 0,
+            "footSlipMaxPx": 0,
+            "maxAngleDeltaDeg": 0.672,
+            "poleFlips": 0,
+            "unreachableCount": 0
+          }
+        },
+        "nia-1": {
+          "errors": 0,
+          "warnings": 0,
+          "errorCodes": [],
+          "metrics": {
+            "boneVarianceMaxPct": 0,
+            "footSlipMaxPx": 0,
+            "maxAngleDeltaDeg": 13.44,
+            "poleFlips": 0,
+            "unreachableCount": 0
+          }
+        }
+      }
+    },
+    "fallbackEnergyNoTranscript": {
+      "pass": true,
+      "perLine": {
+        "milo-1": {
+          "validates": true,
+          "minCueRunFrames": 3.36,
+          "summary": {
+            "id": "milo-1-energy",
+            "aligner": "energy",
+            "quality": "approximate",
+            "cues": 14,
+            "durationSec": 5,
+            "minCueRunFrames": 3.36,
+            "nonXSec": 3.85,
+            "nonXFraction": 0.77,
+            "audioSha256": "d27c70e16671a0bf"
+          },
+          "quality": "approximate",
+          "phonemesClaimed": false,
+          "windows": 500,
+          "agreement": 0.992,
+          "cInBurstFraction": 0.99,
+          "xInSilenceFraction": 1
+        },
+        "nia-1": {
+          "validates": true,
+          "minCueRunFrames": 2.88,
+          "summary": {
+            "id": "nia-1-energy",
+            "aligner": "energy",
+            "quality": "approximate",
+            "cues": 18,
+            "durationSec": 5,
+            "minCueRunFrames": 2.88,
+            "nonXSec": 3.84,
+            "nonXFraction": 0.768,
+            "audioSha256": "fa6a31c6484f98c2"
+          },
+          "quality": "approximate",
+          "phonemesClaimed": false,
+          "windows": 500,
+          "agreement": 0.988,
+          "cInBurstFraction": 0.985,
+          "xInSilenceFraction": 1
+        }
+      },
+      "combined": {
+        "validates": true,
+        "minCueRunFrames": 2.88,
+        "summary": {
+          "id": "conversation-energy",
+          "aligner": "energy",
+          "quality": "approximate",
+          "cues": 32,
+          "durationSec": 10,
+          "minCueRunFrames": 2.88,
+          "nonXSec": 7.69,
+          "nonXFraction": 0.769,
+          "audioSha256": "2789ccae8d7dff0b"
+        },
+        "windows": 1000,
+        "agreement": 0.99,
+        "cInBurstFraction": 0.987,
+        "xInSilenceFraction": 1
+      }
+    },
+    "d_noDrift": {
+      "pass": true,
+      "canonicalSha256": "c99c7c8864a2648002d0d891296fac49daae070a45dc9904f213bb80928a8c12",
+      "runsCompared": 2
+    }
+  },
+  "gaps": [
+    "Renderer does not yet read face.mouthShape/mouthOpen: this gate is at compiled-frame level, not rendered pixels.",
+    "P1 compiler channel collisions are instance-blind (detectCollisions in compiler.mjs never compares directive `on`): two characters cannot own the same channel (face/head) in overlapping frames. Milo face + Nia react over 0-119, and Milo face + Nia face over 120-239, are CHANNEL_COLLISION. The gate works around it by splitting face ownership by turn; a real overlapping two-character face scene needs a compiler fix.",
+    "Full dialogue bindings live in the sidecar/report (hme.dialogue-binding/1.0), not in hme.scene/1.0 — no schema change was made; the scene carries only dialogue-<instanceId> start-marker events.",
+    "Rhubarb on synthetic pure-tone VO is X-heavy (see checks.e_noNanAndMouthsMove.rhubarbNonXFraction); its phoneme quality on real recorded VO is not proven by this gate.",
+    "Outside speaking windows face.mouthShape is undefined (the P1 face primitive writes expression/mouthOpen/eyeClose only); the renderer falls back to the expression's mouth there."
+  ],
+  "pass": true
+}

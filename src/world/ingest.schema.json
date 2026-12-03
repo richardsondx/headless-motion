@@ -1,0 +1,219 @@
+{
+ "$defs": {
+  "point": {
+   "additionalProperties": false,
+   "properties": {
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "x",
+    "y"
+   ],
+   "type": "object"
+  },
+  "view": {
+   "additionalProperties": false,
+   "properties": {
+    "file": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "neck": {
+     "$ref": "#/$defs/point"
+    },
+    "pivot": {
+     "$ref": "#/$defs/point"
+    },
+    "sockets": {
+     "additionalProperties": false,
+     "properties": {
+      "left": {
+       "$ref": "#/$defs/point"
+      },
+      "right": {
+       "$ref": "#/$defs/point"
+      }
+     },
+     "required": [
+      "left",
+      "right"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "file",
+    "pivot"
+   ],
+   "type": "object"
+  }
+ },
+ "$id": "hme.ingest/1.0",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "description": "Ingest manifest (P2 workstream A): art in, validated hme.rig/1.0 + scene nodes out. Views are strict rig slots; front is the measurement view. Measurements (neck, shoulder sockets) are either supplied by the author in the manifest (production path) or measured by src/rig/cutout.py (legacy path). They are never invented: a missing measurement fails the ingest with INGEST_UNMEASURED_SOCKET.",
+ "properties": {
+  "character": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "pattern": "^[A-Za-z0-9._-]+$",
+     "type": "string"
+    },
+    "name": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "version": {
+     "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "version"
+   ],
+   "type": "object"
+  },
+  "scene": {
+   "additionalProperties": false,
+   "properties": {
+    "duration": {
+     "minimum": 1,
+     "type": "integer"
+    },
+    "fps": {
+     "minimum": 1,
+     "type": "integer"
+    },
+    "height": {
+     "enum": [
+      1080,
+      1920
+     ],
+     "type": "integer"
+    },
+    "id": {
+     "pattern": "^[A-Za-z0-9._-]+$",
+     "type": "string"
+    },
+    "seed": {
+     "type": "integer"
+    },
+    "width": {
+     "enum": [
+      1920,
+      1080
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "schema": {
+   "const": "hme.ingest/1.0",
+   "x-error-code": "SCHEMA_VERSION"
+  },
+  "source": {
+   "additionalProperties": false,
+   "properties": {
+    "chroma": {
+     "enum": [
+      "green",
+      "magenta",
+      "auto"
+     ],
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "production",
+      "legacy-chroma",
+      "vtracer"
+     ],
+     "type": "string"
+    },
+    "trace": {
+     "additionalProperties": false,
+     "properties": {
+      "color_precision": {
+       "type": "integer"
+      },
+      "colormode": {
+       "enum": [
+        "color",
+        "binary"
+       ],
+       "type": "string"
+      },
+      "corner_threshold": {
+       "type": "integer"
+      },
+      "filter_speckle": {
+       "type": "integer"
+      },
+      "layer_difference": {
+       "type": "integer"
+      },
+      "length_threshold": {
+       "type": "number"
+      },
+      "mode": {
+       "enum": [
+        "spline",
+        "polygon"
+       ],
+       "type": "string"
+      },
+      "path_precision": {
+       "type": "integer"
+      },
+      "splice_threshold": {
+       "type": "integer"
+      }
+     },
+     "type": "object"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "type": "object"
+  },
+  "views": {
+   "additionalProperties": false,
+   "properties": {
+    "front": {
+     "$ref": "#/$defs/view"
+    },
+    "profile": {
+     "$ref": "#/$defs/view"
+    },
+    "threeQuarterLeft": {
+     "$ref": "#/$defs/view"
+    },
+    "threeQuarterRight": {
+     "$ref": "#/$defs/view"
+    }
+   },
+   "type": "object"
+  }
+ },
+ "required": [
+  "schema",
+  "character",
+  "source",
+  "views"
+ ],
+ "title": "Headless Motion Engine ingest manifest",
+ "type": "object"
+}

@@ -34,7 +34,7 @@ export function loadMapContext(scene) {
   return { features: geo.features.filter((f) => include.includes(f.properties[geoKey])), tokens, props: mapNode.props };
 }
 
-export function visualKey(scene, frame, mapCtx) {
+export function visualKey(scene, frame, mapCtx, faceChannel = null) {
   const sampled = sampleScene(scene, frame);
   const parts = [JSON.stringify(sampled)];
   if (mapCtx) {
@@ -80,6 +80,20 @@ export function visualKey(scene, frame, mapCtx) {
     } else if (n.type === "text" && n.props.kinetic) {
       parts.push(JSON.stringify(["kinetic", n.id, kineticState(n.props.kinetic, n.props.text, frame)]));
     }
+  }
+  // Gap 2 face channel: the mouth is drawn per frame from the channel,
+  // not from the sampled scene state, so two frames with equal sampled
+  // state but different mouths must not share a deduped PNG. The
+  // channel entry (speaking, mouthShape, mouthOpen) per instance joins
+  // the key; no channel means no extra part, so keys are unchanged.
+  if (faceChannel && faceChannel.instances) {
+    const mouths = [];
+    for (const instanceId of Object.keys(faceChannel.instances).sort()) {
+      const inst = faceChannel.instances[instanceId];
+      const entry = inst && Array.isArray(inst.frames) ? inst.frames[frame] : null;
+      mouths.push([instanceId, entry ? [entry.speaking, entry.mouthShape, entry.mouthOpen] : null]);
+    }
+    parts.push(JSON.stringify(["face-channel", mouths]));
   }
   return parts.join("|");
 }

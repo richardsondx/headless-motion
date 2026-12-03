@@ -79,6 +79,24 @@ test("timeline mistakes are caught", () => {
   assert.equal(validateScene(ghost).errors[0].code, "PROP_TYPE");
 });
 
+test("box.x and box.y tracks fail loudly, box.w and box.h tracks pass", () => {
+  // The v1 Great Wall walker never moved because it used a box.x
+  // track, which the runtime never reads. The validator must reject
+  // it and name the working track.
+  for (const [prop, axis] of [["box.x", "transform.x"], ["box.y", "transform.y"]]) {
+    const s = clone();
+    s.timeline[0].prop = prop;
+    const [err] = validateScene(s).errors;
+    assert.equal(err.code, "PROP_TYPE");
+    assert.match(err.message, new RegExp(axis));
+  }
+  for (const prop of ["box.w", "box.h"]) {
+    const s = clone();
+    s.timeline[0].prop = prop;
+    assert.deepEqual(validateScene(s).errors, []);
+  }
+});
+
 test("unknown palette colour and URL font src are rejected", () => {
   const color = clone();
   color.nodes[1].props.fill = "nope";

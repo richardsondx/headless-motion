@@ -5,12 +5,18 @@ import { createHash } from "node:crypto";
 import { spawn, execFile } from "node:child_process";
 import { homedir } from "node:os";
 import { rmSync, existsSync, readFileSync, readdirSync } from "node:fs";
+import { open as openFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { chromium } from "playwright-core";
-import { writeFileRetryAsync, mkdirRetryAsync, sleep, takeRetryCount } from "./retry.mjs";
+import { writeFileRetryAsync, mkdirRetryAsync, sleep, takeRetryCount, isTransientWriteError } from "./retry.mjs";
+import { connectDaemon, daemonOn } from "./daemon.mjs";
+import { captureWithFence, paintFenceOn } from "./paint-fence.mjs";
 import { validateScene, loadScene, sceneFps } from "../scene/validate.mjs";
+import { validatePartsGate } from "../effort/cu.mjs";
+import { budgetFor } from "../effort/budget.mjs";
 import { writeWatchState, writeWatchFrame } from "./watch-state.mjs";
 import { compileScene } from "./compile.mjs";
+import { compileWebVttCaptions } from "../audio-sync.mjs";
 import { visualKey, loadMapContext } from "./framekey.mjs";
 import { writeReport, baseReport } from "./report.mjs";
 import profiles from "../scene/profiles.json" with { type: "json" };
@@ -37,7 +43,6 @@ export function versions() {
     chrome: null,
     ffmpeg: null,
     gsap: "3.15.0",
-    hyperframes: "0.9.20",
   };
 }
 
@@ -60,48 +65,203 @@ function ffmpegVersion() {
   });
 }
 
-function encodePngs(pngs, outFile, { width, height, fps, crf, preset, threads = "0" }) {
-  return new Promise((resolveP, rejectP) => {
-    const args = [
-      "-y", "-f", "image2pipe", "-c:v", "png", "-r", String(fps), "-i", "pipe:0",
-      "-vf", `scale=${width}:${height}:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p`,
-      "-c:v", "libx264", "-profile:v", "high", "-preset", preset, "-crf", String(crf),
-      "-r", String(fps), "-g", "48", "-threads", String(threads),
-      "-fflags", "+bitexact", "-flags:v", "+bitexact", "-map_metadata", "-1", "-an",
-      "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-      "-movflags", "+faststart", outFile,
-    ];
-    const proc = spawn("ffmpeg", args, { stdio: ["pipe", "pipe", "pipe"] });
-    let stderr = "";
-    proc.stderr.on("data", (d) => { stderr += d; });
-    proc.on("error", (e) => rejectP({ code: "ENCODE_FAIL", stderr, error: e }));
-    proc.on("close", (code) => {
-      if (code === 0) resolveP({ args, stderr });
-      else rejectP({ code: "ENCODE_FAIL", stderr, exitCode: code });
+// U4 audio: resolve one cue file to an absolute path under the scene
+// directory. Rejects URLs, absolute paths, backslashes, and parent
+// traversal, so a scene can never point FFmpeg outside its own folder.
+export function resolveAudioCueFile(file, sceneDir) {
+  if (typeof file !== "string" || file.length === 0) throw new Error(`cue file must be a non-empty string, got ${JSON.stringify(file)}`);
+  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(file) || file.startsWith("/") || file.includes("\\") || file.split("/").includes("..")) throw new Error(`cue file "${file}" must be a relative local path, no URL, absolute path, backslash, or parent traversal`);
+  const abs = resolve(sceneDir, file);
+  const base = resolve(sceneDir);
+  if (abs !== base && !abs.startsWith(base + "/")) throw new Error(`cue file "${file}" escapes the scene directory`);
+  if (!existsSync(abs)) throw new Error(`cue file "${file}" does not exist at ${abs}`);
+  return abs;
+}
+
+function runFfmpegArgs(args) {
+  return new Promise((res, rej) => {
+    execFile("ffmpeg", args, (err, stdout, stderr) => {
+      if (err) return rej(Object.assign(new Error(`ffmpeg exited ${err.code}`), { stderr: String(stderr || "") }));
+      res({ stdout, stderr: String(stderr || "") });
     });
-    for (const png of pngs) proc.stdin.write(png);
-    proc.stdin.end();
   });
 }
 
-/** ffmpeg writes video.mp4 itself, so a write-gate hit mid-encode kills
- * the encode with a plain failure. Retry the whole encode up to 3 times,
- * but only when the failure names the gate (EPERM / Operation not
- * permitted in stderr or in the error); a genuinely bad input must still
- * fail fast instead of re-encoding three times. */
-async function encodeWithRetry(pngs, outFile, opts) {
+// U4 audio: mux cues onto the silent video AFTER capture, through
+// FFmpeg only, with an argument array, never a shell string. The patch
+// helper compileFfmpegAudioMux returns a shell command string with
+// unescaped file names, so it is not used here: the delay and volume
+// math is the same, but the arguments go to execFile directly. The
+// video stream is copied, so the silent video bytes do not change.
+// Captions are written with compileWebVttCaptions from audio-sync.mjs.
+export async function muxAudioAndCaptions({ video, outDir, cues, captions, fps, sceneDir }) {
+  const muxed = resolve(outDir, "video-muxed.mp4");
+  const vttPath = resolve(outDir, "captions.vtt");
+  const result = { muxed: null, vtt: null, cues: [], captions: captions || [], ffmpeg_args: [] };
+  if (captions && captions.length) {
+    await writeFileRetryAsync(vttPath, compileWebVttCaptions(captions, fps));
+    result.vtt = "captions.vtt";
+  }
+  if (!cues || !cues.length) return result;
+  const absCues = cues.map((c) => ({
+    file: c.file,
+    frame: c.frame,
+    volume: c.volume ?? 0.8,
+    delayMs: Math.round((c.frame / fps) * 1000),
+    expectedStartS: c.frame / fps,
+    abs: resolveAudioCueFile(c.file, sceneDir),
+  }));
+  const filters = absCues.map((c, idx) => `[${idx + 1}:a]adelay=${c.delayMs}|${c.delayMs},volume=${c.volume.toFixed(2)}[a${idx}]`);
+  const mixList = absCues.map((_, idx) => `[a${idx}]`).join("");
+  const filter = `${filters.join("; ")}; ${mixList}amix=inputs=${absCues.length}:duration=longest:dropout_transition=0[aout]`;
+  const args = ["-y", "-i", video];
+  for (const c of absCues) args.push("-i", c.abs);
+  args.push("-filter_complex", filter, "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", muxed);
+  await runFfmpegArgs(args);
+  result.muxed = "video-muxed.mp4";
+  result.cues = absCues.map(({ file, frame, volume, delayMs, expectedStartS }) => ({ file, frame, volume, delayMs, expectedStartS }));
+  result.ffmpeg_args = args;
+  return result;
+}
+
+/**
+ * Streaming PNG encoder: each PNG is written to ffmpeg stdin in frame
+ * order. The encoder starts AFTER capture finishes (see renderScene):
+ * starting it during capture let ffmpeg share the cores with Chromium,
+ * which raised peak RSS (browser plus encoder alive at once) and
+ * throttled capture through stdin backpressure on the heaviest profile.
+ * Same ffmpeg arguments as the old encodePngs, so the video bytes depend
+ * only on the pixels. The old whole-encode retry on a write-gate hit
+ * (EPERM) survives only before the first frame is accepted: once frames
+ * flow, a gate hit fails the render instead of re-encoding, and the
+ * caller retries the render.
+ */
+function startPngEncoder(outFile, { width, height, fps, crf, preset, threads = "0" }) {
+  const args = [
+    "-y", "-f", "image2pipe", "-c:v", "png", "-r", String(fps), "-i", "pipe:0",
+    "-vf", `scale=${width}:${height}:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p`,
+    "-c:v", "libx264", "-profile:v", "high", "-preset", preset, "-crf", String(crf),
+    "-r", String(fps), "-g", "48", "-threads", String(threads),
+    "-fflags", "+bitexact", "-flags:v", "+bitexact", "-map_metadata", "-1", "-an",
+    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+    "-movflags", "+faststart", outFile,
+  ];
+  let proc = null;
+  let stderr = "";
+  let exited = null;
+  let framesWritten = 0;
+  let attempts = 0;
+  const spawnProc = () => {
+    attempts += 1;
+    stderr = "";
+    exited = null;
+    proc = spawn("ffmpeg", args, { stdio: ["pipe", "pipe", "pipe"] });
+    proc.stderr.on("data", (d) => { stderr += d; });
+    proc.on("error", (e) => { if (!exited) exited = { code: null, error: e }; });
+    proc.on("close", (code) => { if (!exited) exited = { code }; });
+    proc.stdin.on("error", () => { /* surfaced through write/finish */ });
+  };
+  spawnProc();
+  const dead = () => exited !== null && exited.code !== 0;
+  const gateHit = () => /Operation not permitted|EPERM/.test(stderr + String(exited?.error?.message || ""));
+  async function write(png) {
+    while (dead() && framesWritten === 0 && attempts < 3 && gateHit()) {
+      await sleep(2000);
+      spawnProc();
+    }
+    if (dead()) throw { code: "ENCODE_FAIL", stderr, exitCode: exited.code, error: exited.error };
+    if (exited) throw { code: "ENCODE_FAIL", stderr, exitCode: 0 };
+    const ok = proc.stdin.write(png);
+    framesWritten += 1;
+    if (!ok) {
+      await new Promise((res, rej) => {
+        proc.stdin.once("drain", res);
+        proc.stdin.once("error", rej);
+        proc.once("close", () => rej(new Error("ENCODER_CLOSED")));
+      });
+    }
+  }
+  async function finish() {
+    if (dead()) throw { code: "ENCODE_FAIL", stderr, exitCode: exited.code, error: exited.error };
+    if (!exited) {
+      proc.stdin.end();
+      const code = await new Promise((res) => proc.once("close", res));
+      if (code === 0) return { args, stderr };
+      throw { code: "ENCODE_FAIL", stderr, exitCode: code };
+    }
+    if (exited.code === 0) return { args, stderr };
+    throw { code: "ENCODE_FAIL", stderr, exitCode: exited.code, error: exited.error };
+  }
+  function abort() {
+    if (proc && !exited) proc.kill("SIGKILL");
+  }
+  return { write, finish, abort, get stderrText() { return stderr; } };
+}
+
+/**
+ * Spill file: length-prefixed PNG records (4-byte big-endian length
+ * plus PNG bytes), written in frame order during capture and fed to
+ * ffmpeg after the browser closes. Disk holds the frames, RAM holds at
+ * most a few. Writes retry on the write gate with the retry.mjs policy
+ * (1 s apart, up to 10 attempts). A gate error fails before any byte is
+ * written, so a retried write resumes from the last confirmed offset.
+ */
+async function openSpillRetry(path) {
   let last;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt <= 10; attempt++) {
     try {
-      return await encodePngs(pngs, outFile, opts);
+      return await openFile(path, "w");
     } catch (e) {
       last = e;
-      const text = String(e.stderr || "") + String(e.error?.message || "");
-      if (!/Operation not permitted|EPERM/.test(text) || attempt === 2) throw e;
-      await sleep(2000);
+      if (!isTransientWriteError(e) || attempt === 10) throw e;
+      await sleep(1000);
     }
   }
   throw last;
+}
+
+async function spillWriteRetry(handle, png) {
+  const header = Buffer.alloc(4);
+  header.writeUInt32BE(png.length, 0);
+  // Write the header then the PNG as two writes, with no combined
+  // copy: the old Buffer.concat held a second full copy of every PNG
+  // beside the original, which raised peak RSS by one frame per spill.
+  // The retry loop resumes from the saved part and offset, so a gate
+  // error mid-write still resumes from the last confirmed byte.
+  const parts = [header, png];
+  let part = 0;
+  let offset = 0;
+  let last;
+  for (let attempt = 0; attempt <= 10; attempt++) {
+    try {
+      while (part < parts.length) {
+        const buf = parts[part];
+        while (offset < buf.length) {
+          const { bytesWritten } = await handle.write(buf, offset, buf.length - offset);
+          if (bytesWritten === 0) throw new Error("SPILL_SHORT_WRITE");
+          offset += bytesWritten;
+        }
+        part += 1;
+        offset = 0;
+      }
+      return;
+    } catch (e) {
+      last = e;
+      if (!isTransientWriteError(e) || attempt === 10) throw e;
+      await sleep(1000);
+    }
+  }
+  throw last;
+}
+
+async function readExact(handle, buf, len) {
+  let offset = 0;
+  while (offset < len) {
+    const { bytesRead } = await handle.read(buf, offset, len - offset, null);
+    if (bytesRead === 0) return offset;
+    offset += bytesRead;
+  }
+  return offset;
 }
 
 // JPEG input for the real-time preview: the screencast hands us JPEG
@@ -152,7 +312,7 @@ async function encodeJpegsWithRetry(jpegs, outFile, opts) {
  * Render one scene. Throws an object {stage, code, exit, frame, message}.
  * On success returns {outDir, video, frameHashes, report}.
  */
-export async function renderScene({ scenePath, profileName, outDir, frames = null, order = null, keepFrames = false, crfOverride = null, overrides = [], watch = false }) {
+export async function renderScene({ scenePath, profileName, outDir, frames = null, order = null, keepFrames = false, crfOverride = null, overrides = [], watch = false, bundle = null, characters = null, cast = null, registry = null, sceneId = null, faceChannel = null }) {
   // No wall-clock time anywhere in this file: prompt 01 bans Date in src/,
   // and render-report.json must be byte-identical across runs. elapsed_s
   // stays 0 (the baseReport default); wall time, if anyone needs it, goes
@@ -180,6 +340,15 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
 
   const { errors } = validateScene(scene);
   if (errors.length) fail("validate", "SCENE_INVALID", EXIT.scene, errors.map((e) => `${e.code} ${e.path}`).join("; "));
+  // CU inflation, Nov 20 2026: an effort-budgeted scene (scene.effort
+  // present) cannot render without a parts list. No parts list, no
+  // render. Legacy scenes without an effort block are not gated.
+  if (scene.effort) {
+    const gate = validatePartsGate(scene, { round: 1 });
+    if (gate.errors.length) fail("validate", "SCENE_INVALID", EXIT.scene, gate.errors.map((e) => `${e.code} ${e.path} ${e.message}`).join("; "));
+    const budget = budgetFor(gate.counts.cu, scene.effort.level);
+    report.effort = { level: budget.level, cu: budget.cu, assemblies: gate.counts.assemblies, shapeTarget: budget.shapeTarget, drawRounds: budget.drawRounds, fixCap: budget.fixCap, floorRaised: budget.floorRaised };
+  }
   // The profile output must share the scene aspect: a landscape scene
   // under the vertical profile (or the reverse) fails loudly instead of
   // rendering a cropped frame. The match allows 1% slack, because the
@@ -202,7 +371,7 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
   let frameKeys = null;
   if (dedupOn) {
     const mapCtx = loadMapContext(scene);
-    frameKeys = frameList.map((f) => visualKey(scene, f, mapCtx));
+    frameKeys = frameList.map((f) => visualKey(scene, f, mapCtx, faceChannel));
   }
   const uniqueKeys = dedupOn ? new Set(frameKeys).size : frameList.length;
   report.dedup = dedupOn;
@@ -210,8 +379,22 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
   report.frames_captured_unique = uniqueKeys;
 
   const sceneDir = dirname(resolve(scenePath));
-  const { html, errors: cErr, mapCache } = compileScene(scene, sceneDir);
+  const { html, errors: cErr, mapCache, characters: characterReport } = compileScene(scene, sceneDir, { bundle, characters, cast, registry, sceneId, faceChannel });
   report.map_cache = mapCache === true;
+  if (characterReport) report.characters = characterReport;
+  // Gap 2: record the face channel in the report (instances, frame
+  // count, speaking frames) so a render's report proves the channel
+  // reached the renderer. No channel means no report field.
+  if (faceChannel) {
+    const speakingFrames = Object.values(faceChannel.instances ?? {}).reduce(
+      (n, inst) => n + (inst.frames ?? []).filter((f) => f.speaking).length, 0);
+    report.faceChannel = {
+      schema: faceChannel.schema,
+      instances: Object.keys(faceChannel.instances ?? {}),
+      durationFrames: faceChannel.durationFrames,
+      speakingFrames,
+    };
+  }
   if (cErr.length) {
     const e = cErr[0];
     fail("compile", e.code, EXIT.scene, e.message);
@@ -220,25 +403,47 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
   await writeFileRetryAsync(resolve(outDir, "page.html"), html);
   report.stage = "launch";
 
-  // Playwright-core's default build (chromium_headless_shell-1200) is not
-  // in this VM's cache; the cache holds chromium-1243/1248. Use the newest
-  // cached full Chromium unless CHROME_PATH names one explicitly.
-  const chromePath = process.env.CHROME_PATH || findChrome();
-  // Chromium's own profile and cache writes hit the same EPERM gate as
-  // ours, so a launch that fails for that reason gets two more tries,
-  // 2 s apart, before it counts as a real launch failure.
+  // Browser daemon (U2): HME_DAEMON=1 reuses the persistent browser from
+  // `node src/renderer/daemon.mjs start` instead of launching Chromium,
+  // saving the 11 to 23 s launch plus ready cost on every render. The
+  // daemon browser is never closed here; only the pages this render
+  // created are closed (see the finally below), and the next render gets
+  // fresh pages, so no page state leaks between scenes. A missing daemon
+  // or a failed connect fails loudly as BROWSER_LAUNCH: there is no
+  // silent cold fallback, because one would hide a dead daemon and
+  // corrupt any cold-versus-daemon comparison. Without HME_DAEMON=1 the
+  // cold launch below runs exactly as before.
+  const useDaemon = daemonOn();
+  report.daemon = useDaemon ? "daemon" : "cold";
   let browser;
-  let launchErr = null;
-  for (let attempt = 0; attempt < 3 && !browser; attempt++) {
+  let daemonOwned = false;
+  if (useDaemon) {
     try {
-      browser = await chromium.launch({ executablePath: chromePath, args: CHROME_ARGS });
+      browser = await connectDaemon();
+      daemonOwned = true;
     } catch (e) {
-      launchErr = e;
-      if (attempt < 2) await sleep(2000);
+      fail("launch", "BROWSER_LAUNCH", EXIT.browser, `daemon connect failed: ${String(e.message || e)}`);
     }
-  }
-  if (!browser) {
-    fail("launch", "BROWSER_LAUNCH", EXIT.browser, String(launchErr.message || launchErr));
+  } else {
+    // Playwright-core's default build (chromium_headless_shell-1200) is not
+    // in this VM's cache; the cache holds chromium-1243/1248. Use the newest
+    // cached full Chromium unless CHROME_PATH names one explicitly.
+    const chromePath = process.env.CHROME_PATH || findChrome();
+    // Chromium's own profile and cache writes hit the same EPERM gate as
+    // ours, so a launch that fails for that reason gets two more tries,
+    // 2 s apart, before it counts as a real launch failure.
+    let launchErr = null;
+    for (let attempt = 0; attempt < 3 && !browser; attempt++) {
+      try {
+        browser = await chromium.launch({ executablePath: chromePath, args: CHROME_ARGS });
+      } catch (e) {
+        launchErr = e;
+        if (attempt < 2) await sleep(2000);
+      }
+    }
+    if (!browser) {
+      fail("launch", "BROWSER_LAUNCH", EXIT.browser, String(launchErr.message || launchErr));
+    }
   }
   // One page per capture worker. Each page holds its own __hme state, so
   // workers seek independently and never share a timeline position.
@@ -258,7 +463,9 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
       blocked.push(url);
       return route.abort();
     });
-    return { pg };
+    // One CDP session per page, reused for every fast capture below.
+    const cdp = await pg.context().newCDPSession(pg);
+    return { pg, cdp };
   };
   const pages = [];
   for (let i = 0; i < captureWorkers; i++) pages.push(await makePage());
@@ -267,8 +474,12 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
   Object.defineProperty(report, "console_errors", { enumerable: true, get: () => consoleErrors });
 
   const hashes = {};
-  const pngs = [];
   let lastGood = null;
+  let encoder = null;
+  let spillHandle = null;
+  const spillPath = resolve(outDir, "frames.tmp");
+  const video = resolve(outDir, "video.mp4");
+  const crf = crfOverride !== null ? crfOverride : profile.crf;
   try {
     for (const w of pages) {
       await w.pg.setContent(html, { waitUntil: "load", timeout: 30000 });
@@ -303,25 +514,66 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
     // in frame order. Results are placed back into frameList order, so the
     // PNG sequence, frame hashes, and video bytes are identical to serial
     // capture for the same scene and profile.
+    // Paint fence telemetry, per capture: report.paintFence.frames maps
+    // each frame number to the telemetry of the capture that produced
+    // it (deduped frames sharing one capture share its telemetry
+    // object), and report.paintFence.summary aggregates over unique
+    // captures only, so dedup sharing never double-counts. The block
+    // is created before capture starts, so a fence failure report
+    // still carries the partial per-frame entries. A tear caught
+    // pre-capture shows as preFenceRetried with recaptures 0, a tear
+    // caught post-capture as postCaptureMismatch with recaptures > 0,
+    // and no tear as all false/zero. When HME_PAINT_FENCE=0, enabled
+    // is false and every entry is all-zero.
+    const paintFenceFrames = {};
+    const seenFenceTelemetry = new Set();
+    report.paintFence = {
+      enabled: paintFenceOn(),
+      frames: paintFenceFrames,
+      summary: { captures: 0, framesWithPreFenceRetry: 0, framesWithPostCaptureMismatch: 0, recaptures: 0, totalProbes: 0 },
+    };
     const captureOne = async (w, f) => {
       // A 2880x1620 final-profile screenshot takes over 30 s in this
       // sandbox (measured 19.8 s at 1x; the seek takes about 1 s), so
       // the capture budget is 120 s, not 30 s.
+      // Fast PNG via CDP: Page.captureScreenshot with optimizeForSpeed
+      // is pixel-identical to pg.screenshot (max abs diff 0 on frame 0,
+      // both scenes, at dsf 1 and at dsf 1.5) and 32 to 59 percent faster
+      // per shot. The clip scale must be the profile supersample: CDP
+      // sizes the shot as clip times scale, ignoring the page device
+      // scale factor, so scale 1 on a 1.5x page returns 1920x1080.
       const pg = w.pg;
-      const png = await Promise.race([
+      const result = await Promise.race([
         (async () => {
           await pg.evaluate((frame) => window.__hme.seek(frame), f);
-          return pg.screenshot({ type: "png", animations: "disabled", timeout: 120000, clip: { x: 0, y: 0, width: scene.meta.width, height: scene.meta.height } });
+          // Paint fence: the seek's two-rAF wait proves the DOM updated,
+          // not that the raster finished. Confirm the surface is stable
+          // before the full capture, or a torn mid-raster paint ships
+          // as the frame (test B phase 1: bar half unpainted, 3 of 13
+          // daemon captures). After the capture, one more probe read
+          // is compared against the fence's agreed probe: a late
+          // raster chunk landing between fence and capture shows up
+          // as a mismatch, and the frame is recaptured (at most 3
+          // times). The fence only delays the identical capture call
+          // below and discards torn captures; it never changes the
+          // capture parameters, so already-correct frames keep their
+          // exact pixels.
+          return captureWithFence(w.cdp, { width: scene.meta.width, height: scene.meta.height }, async () => {
+            const res = await w.cdp.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true, clip: { x: 0, y: 0, width: scene.meta.width, height: scene.meta.height, scale: profile.supersample }, captureBeyondViewport: false, fromSurface: true });
+            return Buffer.from(res.data, "base64");
+          });
         })(),
         new Promise((_, reject) => setTimeout(() => reject(new Error("CAPTURE_TIMEOUT")), 120000)),
       ]).catch((e) => {
         const msg = String(e.message || e);
         if (msg.includes("MODULE_WAIT_TIMEOUT")) fail("seek", "MODULE_WAIT_TIMEOUT", EXIT.seek, msg, f);
         if (msg.includes("SEEK_MISMATCH")) fail("seek", "SEEK_MISMATCH", EXIT.seek, msg, f);
+        if (msg.includes("PAINT_FENCE_TIMEOUT")) fail("capture", "PAINT_FENCE_TIMEOUT", EXIT.seek, msg, f);
+        if (msg.includes("PAINT_FENCE_RECAPTURE_EXHAUSTED")) fail("capture", "PAINT_FENCE_RECAPTURE_EXHAUSTED", EXIT.seek, msg, f);
         if (msg.includes("CAPTURE_TIMEOUT")) fail("capture", "CAPTURE_TIMEOUT", EXIT.seek, msg, f);
         throw e;
       });
-      return png;
+      return result;
     };
     // Watch preview (optional, off by default): the preview server
     // reads latest.png and watch.json from the output directory, so
@@ -335,13 +587,64 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
     if (watch) {
       writeWatchState(outDir, { status: "rendering", frame: 0, frames_total: frameList.length, frames_captured: 0 });
     }
-    const slots = new Array(frameList.length);
-    // Dedup promise map: the first worker to reach a key starts its
-    // capture; any other worker with the same key awaits that same
-    // promise. A worker only ever awaits a capture another worker already
-    // started, so no worker waits on a capture that waits on it.
-    const pending = new Map();
-    const getFramePng = async (w, idx) => {
+    // Spill to disk: each PNG is written to frames.tmp in frame order
+    // as it lands, through a small reorder buffer. The encoder starts
+    // only after capture finishes and the browser closes, so ffmpeg
+    // never shares cores or memory with Chromium: the first build of
+    // this item streamed straight to ffmpeg stdin and paid for the
+    // overlap with higher peak RSS on every combo and slower wall time
+    // on the heaviest profile (test A run 1, see the unit report).
+    // A single chain serialises the flush, so two workers can never
+    // spill out of order; the first spill failure sticks and every
+    // later submitter throws it.
+    spillHandle = await openSpillRetry(spillPath);
+    const orderBuffer = new Map();
+    let nextWrite = 0;
+    let orderQueue = Promise.resolve();
+    let orderError = null;
+    const flushOrder = async () => {
+      while (orderBuffer.has(nextWrite)) {
+        const png = orderBuffer.get(nextWrite);
+        orderBuffer.delete(nextWrite);
+        nextWrite += 1;
+        try {
+          await spillWriteRetry(spillHandle, png);
+        } catch (e) {
+          throw { code: "ENCODE_FAIL", stderr: "", error: e };
+        }
+      }
+    };
+    const submitFrame = (idx, png) => {
+      orderBuffer.set(idx, png);
+      orderQueue = orderQueue.catch(() => {}).then(async () => {
+        if (orderError) throw orderError;
+        try {
+          await flushOrder();
+        } catch (e) {
+          orderError = e;
+          throw e;
+        }
+      });
+      return orderQueue;
+    };
+    // Dedup promise map, ONE PER WORKER (GAP-17): the compositor renders
+    // the same sampled state a few edge pixels differently depending on
+    // the page's seek history (a layer rastered during a scale pop is
+    // resampled instead of re-rastered once the scale settles), so a
+    // dedup capture must always come from the same page. A shared map
+    // let the capturing worker vary run to run: whichever worker reached
+    // a static group first served it, and a slow worker that arrived
+    // after the fast worker released the key re-captured it on its own
+    // page. Each worker now reuses only its own captures, so every frame
+    // is always captured by the same worker (its stride) and two runs
+    // agree. The price is one capture per key per worker instead of one
+    // per key overall.
+    // Last frame index per visual key: once a worker's stride has passed
+    // it, no later frame of that worker can ask for the key again, so
+    // the promise (and the fast PNG it resolves to) can be released.
+    const lastIdxByKey = new Map();
+    if (dedupOn) frameKeys.forEach((k, i) => lastIdxByKey.set(k, i));
+    const getFramePng = async (w, idx, pending) => {
       const f = frameList[idx];
       if (!dedupOn) return captureOne(w, f);
       const k = frameKeys[idx];
@@ -353,10 +656,14 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
       return p;
     };
     await Promise.all(pages.map(async (w, wi) => {
+      const pending = new Map();
       for (let idx = wi; idx < frameList.length; idx += pages.length) {
         const f = frameList[idx];
-        const png = await getFramePng(w, idx);
-        slots[idx] = png;
+        const { png, telemetry } = await getFramePng(w, idx, pending);
+        paintFenceFrames[f] = telemetry;
+        seenFenceTelemetry.add(telemetry);
+        hashes[f] = sha256(png);
+        lastGood = png;
         if (watch) {
           watchCaptured += 1;
           const captured = watchCaptured;
@@ -368,21 +675,40 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
           await mkdirRetryAsync(resolve(outDir, "frames"), { recursive: true });
           await writeFileRetryAsync(resolve(outDir, "frames", `${String(f).padStart(6, "0")}.png`), png);
         }
+        try {
+          await submitFrame(idx, png);
+        } catch (e) {
+          if (e && e.code === "ENCODE_FAIL") fail("encode", "ENCODE_FAIL", EXIT.encode, String(e.error?.message || e.stderr || "ffmpeg failed"), f);
+          throw e;
+        }
+        // Release captures this worker can never reuse: its next stride
+        // frame is past the key's last frame, so no later frame of this
+        // worker can ask for the key again. The old single-key release
+        // fired only on the global last frame, which sits in one
+        // worker's stride, so the other worker's entry lingered.
+        const nextIdx = idx + pages.length;
+        for (const [k] of pending) if ((lastIdxByKey.get(k) ?? -1) < nextIdx) pending.delete(k);
       }
     }));
-    // Let the last preview publish land before encoding starts,
+    // Paint fence summary over unique captures only (a deduped frame
+    // reuses its capture's telemetry object, so the Set holds one
+    // entry per capture, not per frame).
+    const uniqueFence = [...seenFenceTelemetry];
+    report.paintFence.summary = {
+      captures: uniqueFence.length,
+      framesWithPreFenceRetry: uniqueFence.filter((t) => t.preFenceRetried).length,
+      framesWithPostCaptureMismatch: uniqueFence.filter((t) => t.postCaptureMismatch).length,
+      recaptures: uniqueFence.reduce((n, t) => n + t.recaptures, 0),
+      totalProbes: uniqueFence.reduce((n, t) => n + t.totalProbes, 0),
+    };
+    // Let the last preview publish land before encoding finishes,
     // so the done state written after the render cannot be
     // overwritten by a stale rendering update.
     await watchChain;
-    for (let idx = 0; idx < frameList.length; idx++) {
-      const f = frameList[idx];
-      const png = slots[idx];
-      hashes[f] = sha256(png);
-      pngs.push(png);
-      lastGood = png;
-    }
+    await orderQueue;
     report.frames_captured = frameList.length;
   } catch (e) {
+    if (spillHandle) { await spillHandle.close().catch(() => {}); spillHandle = null; }
     try {
       await mkdirRetryAsync(resolve(outDir, "failure"), { recursive: true });
       if (lastGood) await writeFileRetryAsync(resolve(outDir, "failure", "last-good-frame.png"), lastGood);
@@ -395,17 +721,42 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
     if (msg.includes("MODULE_WAIT_TIMEOUT") || msg.includes("SEEK_MISMATCH")) fail("seek", msg.includes("MODULE") ? "MODULE_WAIT_TIMEOUT" : "SEEK_MISMATCH", EXIT.seek, msg);
     fail("launch", "PAGE_ERROR", EXIT.browser, msg);
   } finally {
-    await browser.close().catch(() => {});
+    if (daemonOwned) {
+      // Leave the daemon browser running for the next render. Close only
+      // this render's contexts (each page holds its own), so no DOM,
+      // font, or GSAP state survives into the next scene.
+      for (const w of pages) await w.pg.context().close().catch(() => {});
+    } else {
+      await browser.close().catch(() => {});
+    }
   }
 
+  if (spillHandle) { await spillHandle.close().catch(() => {}); spillHandle = null; }
+
   await writeFileRetryAsync(resolve(outDir, "frame-hashes.json"), JSON.stringify(hashes, null, 2) + "\n");
-  const video = resolve(outDir, "video.mp4");
-  const crf = crfOverride !== null ? crfOverride : profile.crf;
   report.stage = "encode";
   let enc;
   try {
-    enc = await encodeWithRetry(pngs, video, { width: profile.output.width, height: profile.output.height, fps, crf, preset: profile.preset, threads: ffmpegThreads });
+    // Encode runs after the browser closes, fed from the spill file in
+    // frame order. No capture and no browser compete with it.
+    encoder = startPngEncoder(video, { width: profile.output.width, height: profile.output.height, fps, crf, preset: profile.preset, threads: ffmpegThreads });
+    const feed = await openFile(spillPath, "r");
+    try {
+      const header = Buffer.alloc(4);
+      for (let idx = 0; idx < frameList.length; idx++) {
+        if ((await readExact(feed, header, 4)) !== 4) throw { code: "ENCODE_FAIL", stderr: "", error: new Error("SPILL_TRUNCATED") };
+        const len = header.readUInt32BE(0);
+        const buf = Buffer.alloc(len);
+        if ((await readExact(feed, buf, len)) !== len) throw { code: "ENCODE_FAIL", stderr: "", error: new Error("SPILL_TRUNCATED") };
+        await encoder.write(buf);
+      }
+    } finally {
+      await feed.close();
+    }
+    enc = await encoder.finish();
+    rmSync(spillPath, { force: true });
   } catch (e) {
+    if (encoder) encoder.abort();
     report.ffmpeg_stderr_tail = String(e.stderr || "").split("\n").slice(-40);
     report.ffmpeg_command = ["ffmpeg", "-f", "image2pipe", "-crf", String(crf)];
     rmSync(video, { force: true });
@@ -424,6 +775,19 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
   const expectRate = `${fps}/1`;
   if (stream.width !== profile.output.width || stream.height !== profile.output.height || stream.r_frame_rate !== expectRate || Number(stream.nb_frames) !== frameList.length || stream.pix_fmt !== "yuv420p" || stream.color_space !== "bt709") {
     fail("probe", "PROBE_MISMATCH", EXIT.encode, `probe: ${stream.width}x${stream.height} ${stream.r_frame_rate} frames=${stream.nb_frames} fmt=${stream.pix_fmt} cs=${stream.color_space}`);
+  }
+  // U4 audio: only after the silent probe passes, mux cues and write
+  // captions. The silent video.mp4 is never rewritten; the mux writes
+  // video-muxed.mp4, and captions.vtt sits beside it.
+  const audioCues = scene.audio || [];
+  const captionList = scene.captions || [];
+  if (audioCues.length || captionList.length) {
+    report.stage = "audio";
+    try {
+      report.audio = await muxAudioAndCaptions({ video, outDir, cues: audioCues, captions: captionList, fps, sceneDir });
+    } catch (e) {
+      fail("audio", "AUDIO_MUX", EXIT.encode, `audio mux failed: ${String(e.stderr || e.message || e)}`);
+    }
   }
   report.status = "ok";
   report.stage = "probe";
@@ -449,7 +813,7 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
  * Wall-clock pacing lives here on purpose: this is the harness file, and
  * the mode is labelled non-deterministic everywhere.
  */
-export async function renderRealtime({ scenePath, profileName, outDir, crfOverride = null, overrides = [] }) {
+export async function renderRealtime({ scenePath, profileName, outDir, crfOverride = null, overrides = [], bundle = null, characters = null, cast = null, registry = null, sceneId = null, faceChannel = null }) {
   const vers = versions();
   vers.ffmpeg = await ffmpegVersion();
   const scene = loadScene(scenePath);
@@ -469,11 +833,30 @@ export async function renderRealtime({ scenePath, profileName, outDir, crfOverri
   };
   const { errors } = validateScene(scene);
   if (errors.length) fail("validate", "SCENE_INVALID", EXIT.scene, errors.map((e) => `${e.code} ${e.path}`).join("; "));
+  // CU inflation, Nov 20 2026: same parts gate as the capture path.
+  if (scene.effort) {
+    const gate = validatePartsGate(scene, { round: 1 });
+    if (gate.errors.length) fail("validate", "SCENE_INVALID", EXIT.scene, gate.errors.map((e) => `${e.code} ${e.path} ${e.message}`).join("; "));
+    const budget = budgetFor(gate.counts.cu, scene.effort.level);
+    report.effort = { level: budget.level, cu: budget.cu, assemblies: gate.counts.assemblies, shapeTarget: budget.shapeTarget, drawRounds: budget.drawRounds, fixCap: budget.fixCap, floorRaised: budget.floorRaised };
+  }
   const fps = sceneFps(scene);
   const duration = scene.meta.duration;
   const sceneDir = dirname(resolve(scenePath));
-  const { html, errors: cErr, mapCache } = compileScene(scene, sceneDir);
+  const { html, errors: cErr, mapCache, characters: characterReport } = compileScene(scene, sceneDir, { bundle, characters, cast, registry, sceneId, faceChannel });
   report.map_cache = mapCache === true;
+  if (characterReport) report.characters = characterReport;
+  // Gap 2: record the face channel in the report, same as renderScene.
+  if (faceChannel) {
+    const speakingFrames = Object.values(faceChannel.instances ?? {}).reduce(
+      (n, inst) => n + (inst.frames ?? []).filter((f) => f.speaking).length, 0);
+    report.faceChannel = {
+      schema: faceChannel.schema,
+      instances: Object.keys(faceChannel.instances ?? {}),
+      durationFrames: faceChannel.durationFrames,
+      speakingFrames,
+    };
+  }
   if (cErr.length) {
     const e = cErr[0];
     fail("compile", e.code, EXIT.scene, e.message);

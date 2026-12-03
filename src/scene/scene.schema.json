@@ -201,6 +201,56 @@
     "camera": {
       "$ref": "#/$defs/camera"
     },
+    "style": {
+      "$ref": "#/$defs/styleId",
+      "description": "Additive, Nov 20 2026 (U1 drawing): default drawing style for shape nodes in this scene. A node props.style overrides it. Absent means no style, and the scene renders exactly as before."
+    },
+    "parts": {
+      "type": "array",
+      "description": "Additive, Nov 20 2026 (CU inflation): parts list mapped to a shot list. Required for effort-budgeted renders (scene.effort present); see src/effort/cu.mjs validatePartsGate. Each part names its role, its active frame range, its estimated bounding-box area percent of viewport, and the scene nodes it covers.",
+      "items": {
+        "$ref": "#/$defs/part"
+      }
+    },
+    "effort": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Additive, Nov 20 2026 (CU inflation): effort budget for this scene. Carrying this block opts the scene into the parts gate: a render refuses without a parts list. Frame rate stays 24 fps at every level.",
+      "required": [
+        "level"
+      ],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "very-high",
+            "max"
+          ]
+        },
+        "frameTimeBudgetMs": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Chromium frame-time budget in ms, for the escrow release headroom check. Absent means the escrow release is decided by the caller, not the scene."
+        }
+      }
+    },
+    "audio": {
+      "type": "array",
+      "description": "Additive, Nov 20 2026 (U4 audio): audio cues muxed after silent capture through FFmpeg. Each cue file is a local path relative to the scene file. Chromium stays silent; audio never plays during capture.",
+      "items": {
+        "$ref": "#/$defs/audioCue"
+      }
+    },
+    "captions": {
+      "type": "array",
+      "description": "Additive, Nov 20 2026 (U4 audio): captions written to a WebVTT file after render. Frame times convert to seconds at the scene fps.",
+      "items": {
+        "$ref": "#/$defs/caption"
+      }
+    },
     "timeline": {
       "type": "array",
       "items": {
@@ -259,9 +309,373 @@
       "items": {
         "type": "string"
       }
+    },
+    "v5": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Additive, Nov 19 2026 (V5 Hybrid): parametric V5 actors compiled by compileSilhouetteUnion. Optional; the renderer ignores it unless a V5 actor build reads it.",
+      "required": [
+        "actors"
+      ],
+      "properties": {
+        "actors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/v5Actor"
+          }
+        }
+      }
     }
   },
   "$defs": {
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Additive, Nov 20 2026 (CU inflation): one part in the parts list. kind is the CU kind: subject 10, array 15, layer 8, motion 6, and decoration, texture, atmosphere cost 0. assemblies is Neon's proof-example unit, 1 per assembly in 0.5 steps, default 1. uncertain holds the part in escrow at 0 CU in round 1.",
+      "required": [
+        "id",
+        "kind",
+        "role",
+        "frames",
+        "bboxPct",
+        "nodes"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "subject",
+            "array",
+            "layer",
+            "motion",
+            "decoration",
+            "texture",
+            "atmosphere"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "frames": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "in",
+            "out"
+          ],
+          "properties": {
+            "in": {
+              "$ref": "#/$defs/frame"
+            },
+            "out": {
+              "$ref": "#/$defs/frame"
+            }
+          }
+        },
+        "bboxPct": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "instances": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "silhouetteWidthPct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "hasMotionTrack": {
+          "type": "boolean"
+        },
+        "hasCoordinateGroup": {
+          "type": "boolean"
+        },
+        "isDepthLayer": {
+          "type": "boolean"
+        },
+        "uncertain": {
+          "type": "boolean"
+        },
+        "assemblies": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "effort": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level"
+      ],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "very-high",
+            "max"
+          ]
+        },
+        "frameTimeBudgetMs": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "styleId": {
+      "type": "string",
+      "enum": [
+        "flat-preschool",
+        "gentle-preschool",
+        "cosmic-explainer",
+        "map-journal",
+        "bold-history",
+        "technical-realism",
+        "physics-glow",
+        "golden-hour-realism",
+        "peppa",
+        "bluey",
+        "kurzgesagt",
+        "johnny_harris",
+        "history_short"
+      ],
+      "description": "Additive, Nov 20 2026 (U1 drawing), renamed Nov 20 2026 (style engine): one key of STYLE_RULES in src/drawing.mjs. Descriptive ids are current; the five short ids are legacy aliases kept so old scenes validate."
+    },
+    "audioCue": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Additive, Nov 20 2026 (U4 audio): one audio cue. file is a local path relative to the scene file, never a URL or absolute path. frame is the first frame the cue sounds on. volume is a 0 to 1 gain, default 0.8.",
+      "required": [
+        "file",
+        "frame"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?![A-Za-z][A-Za-z0-9+.-]*:)(?!//)(?!/)(?!.*\\\\)(?!.*\\.\\.)",
+          "description": "local file path, relative to the scene file. No URLs, no absolute paths, no backslashes, no parent traversal."
+        },
+        "frame": {
+          "$ref": "#/$defs/frame"
+        },
+        "volume": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.8
+        }
+      }
+    },
+    "caption": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Additive, Nov 20 2026 (U4 audio): one caption. startFrame and endFrame are frame numbers; endFrame must exceed startFrame.",
+      "required": [
+        "startFrame",
+        "endFrame",
+        "text"
+      ],
+      "properties": {
+        "startFrame": {
+          "$ref": "#/$defs/frame"
+        },
+        "endFrame": {
+          "$ref": "#/$defs/frame"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "springParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Additive, Nov 20 2026 (U1 physics): spring() params. Drives uniform scale from from to to. Defaults match src/physics.mjs: from 0, to 1, mass 1, stiffness 190, damping 14, initialVelocity 0.",
+      "properties": {
+        "from": {
+          "type": "number"
+        },
+        "to": {
+          "type": "number"
+        },
+        "mass": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stiffness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "damping": {
+          "type": "number",
+          "minimum": 0
+        },
+        "initialVelocity": {
+          "type": "number"
+        }
+      }
+    },
+    "bounceParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Additive, Nov 20 2026 (U1 physics): gravityBounce() params. offsetY moves the node up from its box (floorY 0 is the box position). Defaults match src/physics.mjs: startFrame 0, gravity 1500, initialVy -500, floorY 0, restitution 0.55, squashAmount 0.28, repeatEveryFrames 0.",
+      "properties": {
+        "startFrame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gravity": {
+          "type": "number"
+        },
+        "initialVy": {
+          "type": "number"
+        },
+        "floorY": {
+          "type": "number"
+        },
+        "restitution": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "squashAmount": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "repeatEveryFrames": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "physics": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Additive, Nov 20 2026 (U1 physics): spring and bounce for one node. Both may be present; their scales multiply.",
+      "properties": {
+        "spring": {
+          "$ref": "#/$defs/springParams"
+        },
+        "bounce": {
+          "$ref": "#/$defs/bounceParams"
+        }
+      }
+    },
+    "rigSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Additive, Nov 20 2026 (U2 world): two-bone IK rig for one node. The renderer solves the arm with solveTwoBone in src/rig/ik.mjs each frame. targetFrom and targetTo are hand targets in units of L, L1 plus L2, relative to the shoulder. The target travels between them from startFrame to endFrame. Role upper rotates about the shoulder by shoulderDeg, fore rotates about the elbow by shoulderDeg plus elbowDeg, hand centres on the IK target, secondary rotates about its own top centre by the secondary lag only.",
+      "required": [
+        "role",
+        "shoulder",
+        "L1",
+        "L2",
+        "targetFrom",
+        "targetTo",
+        "startFrame",
+        "endFrame"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "upper",
+            "fore",
+            "hand",
+            "secondary"
+          ]
+        },
+        "shoulder": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          },
+          "description": "shoulder pivot, scene px [x, y]"
+        },
+        "figureHeight": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "figure height px, for the arm length check in src/rig/ik.mjs"
+        },
+        "L1": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "upper-arm length px"
+        },
+        "L2": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "forearm length px"
+        },
+        "targetFrom": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          }
+        },
+        "targetTo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          }
+        },
+        "startFrame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "endFrame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "secondaryLag": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "follow-through gain for secondary nodes, default 0.55"
+        }
+      }
+    },
     "camera": {
       "type": "object",
       "additionalProperties": false,
@@ -797,7 +1211,9 @@
             "image",
             "map",
             "chart",
-            "particle"
+            "particle",
+            "palette",
+            "stack"
           ]
         },
         "parent": {
@@ -869,6 +1285,17 @@
               "type": "number",
               "description": "box-local px y of the scale anchor. Absent means the box centre."
             },
+            "pivot": {
+              "type": "string",
+              "enum": [
+                "center",
+                "top-center",
+                "shoulder",
+                "hip",
+                "bottom-center"
+              ],
+              "description": "Named pivot preset, resolved to anchorX/anchorY as a fraction of the box. Shoulder and hip are the top centre of the limb, the joint it hangs from. An explicit anchorX/anchorY beats the preset, and an anchor track beats both."
+            },
             "rotation": {
               "type": "number",
               "default": 0,
@@ -901,6 +1328,19 @@
         },
         "props": {
           "type": "object"
+        },
+        "physics": {
+          "$ref": "#/$defs/physics",
+          "description": "Additive, Nov 20 2026 (U1 physics): deterministic spring and bounce for this node, applied in the page runtime. Spring drives uniform scale. Bounce drives vertical offset and squash/stretch scale. Absent means no physics."
+        },
+        "depth": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Additive, Nov 20 2026 (U2 world): depth plane for parallax. 1 is the actor plane. Below 1 is distant, above 1 is foreground. Absent means 1."
+        },
+        "rig": {
+          "$ref": "#/$defs/rigSpec",
+          "description": "Additive, Nov 20 2026 (U2 world): two-bone IK rig for this node, solved live in the page runtime with solveTwoBone in src/rig/ik.mjs. Absent means no rig."
         }
       },
       "allOf": [
@@ -964,6 +1404,38 @@
             "properties": {
               "props": {
                 "$ref": "#/$defs/particleProps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "palette"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/paletteProps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "stack"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/stackProps"
               }
             }
           }
@@ -1035,6 +1507,49 @@
         "kinetic": {
           "type": "object",
           "description": "Kinetic animation. Checked strictly against src/text/text.schema.json by validate.mjs checkText."
+        },
+        "stroke": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "width"
+          ],
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/colorRef"
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0,
+              "description": "px outline around each glyph"
+            }
+          }
+        },
+        "shadow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color"
+          ],
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/colorRef"
+            },
+            "offsetX": {
+              "type": "number",
+              "description": "px, default 0"
+            },
+            "offsetY": {
+              "type": "number",
+              "description": "px, default 2"
+            },
+            "blur": {
+              "type": "number",
+              "minimum": 0,
+              "description": "px, default 4"
+            }
+          }
         }
       }
     },
@@ -1166,6 +1681,10 @@
           "type": "number",
           "minimum": 0
         },
+        "style": {
+          "$ref": "#/$defs/styleId",
+          "description": "Additive, Nov 20 2026 (U1 drawing): drawing style for this shape. Overrides the scene style. Absent means the scene style, or no style."
+        },
         "d": {
           "type": "string",
           "description": "path: SVG path data. polygon: 'x,y x,y ...'. Both in box-local px."
@@ -1244,6 +1763,257 @@
               "description": "px, 0 is sharp"
             }
           }
+        }
+      }
+    },
+    "v5Yaw": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1,
+      "description": "V5 decoupled yaw channel in [-1, 1]: -1 full turn left, 0 front, +1 full turn right."
+    },
+    "v5FootPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "number",
+          "description": "world-space foot pin x, scene px"
+        },
+        "y": {
+          "type": "number",
+          "description": "world-space foot pin y (foot bottom), scene px"
+        }
+      }
+    },
+    "v5Limb": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "side"
+      ],
+      "properties": {
+        "side": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "hipOverlapMode": {
+          "enum": [
+            "behind",
+            "front"
+          ],
+          "default": "behind",
+          "description": "V5 open risk: standing legs tuck behind the lower torso ('behind'). Extreme vertical leg raises (high kicks, deep seated splits) need 'front' per limb."
+        },
+        "footPin": {
+          "$ref": "#/$defs/v5FootPin"
+        },
+        "lift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 planted, 1 lifted"
+        }
+      }
+    },
+    "v5Garment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "garment kind, e.g. belly, shirt, saddle"
+        },
+        "spineT": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "spine parameter t of the garment centre, in torso Frenet space"
+        },
+        "lateral": {
+          "type": "number",
+          "description": "lateral offset from the spine, px, in torso Frenet space"
+        },
+        "fill": {
+          "$ref": "#/$defs/colorRef"
+        }
+      }
+    },
+    "v5Actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "archetype"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "archetype": {
+          "type": "string",
+          "description": "character archetype, e.g. milo"
+        },
+        "groupMode": {
+          "const": "silhouette-union",
+          "description": "V5 actors always compile through the 3-pass silhouette union."
+        },
+        "headYaw": {
+          "$ref": "#/$defs/v5Yaw"
+        },
+        "torsoYaw": {
+          "$ref": "#/$defs/v5Yaw"
+        },
+        "legYaw": {
+          "$ref": "#/$defs/v5Yaw"
+        },
+        "spineLeanDeg": {
+          "type": "number",
+          "minimum": -30,
+          "maximum": 30
+        },
+        "spineCurveX": {
+          "type": "number",
+          "description": "mid-spine lateral shift, px"
+        },
+        "lookAt": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          },
+          "description": "gaze target, scene px [x, y]"
+        },
+        "feet": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "left": {
+              "$ref": "#/$defs/v5FootPin"
+            },
+            "right": {
+              "$ref": "#/$defs/v5FootPin"
+            }
+          }
+        },
+        "limbs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/v5Limb"
+          }
+        },
+        "garments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/v5Garment"
+          }
+        }
+      }
+    },
+    "stackProps": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Additive, Nov 20 2026 (stack node): a sprite stack drawn from a slice sheet. The sheet holds sliceCount slices in one row, ground slice left, each sliceW by sliceH. Squash is the vertical squash after rotation, spacing is the lift between slices in slice px, scale is screen px per slice px, angle is the turn in degrees, positive counter-clockwise like Pillow rotate. Only angle is animatable.",
+      "required": [
+        "src",
+        "sliceCount",
+        "sliceW",
+        "sliceH"
+      ],
+      "properties": {
+        "src": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?![A-Za-z][A-Za-z0-9+.-]*:)(?!//)(?!/)(?!.*\\\\)(?!.*\\.\\.)",
+          "description": "local slice sheet path, relative to the scene file. No URLs, no absolute paths, no backslashes, no parent traversal."
+        },
+        "sliceCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "sliceW": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sliceH": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "squash": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "default": 0.75
+        },
+        "spacing": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 32,
+          "default": 8
+        },
+        "angle": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "default": 0
+        }
+      }
+    },
+    "paletteProps": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Additive, Nov 20 2026 (LUT node): a colour lookup table that remaps palette colours per frame. Row 0 is day, one column per colour. timeOfDay is a row index as a float, 0 to 5, where 5 wraps to day. targets names the nodes the LUT applies to; absent or empty means every shape node. Text nodes are mapped only when named here. Image nodes are never mapped.",
+      "required": [
+        "rows"
+      ],
+      "properties": {
+        "rows": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 256,
+            "items": {
+              "$ref": "#/$defs/hex"
+            }
+          }
+        },
+        "rowNames": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "timeOfDay": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
         }
       }
     },

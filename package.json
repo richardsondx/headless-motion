@@ -11,7 +11,7 @@
   "bin": { "hme": "src/cli/hme.mjs" },
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test tests/scene/ tests/renderer/",
+    "test": "node --test tests/scene/*.test.mjs tests/renderer/*.test.mjs tests/draw/*.test.mjs tests/effort/*.test.mjs tests/show/*.test.mjs tests/motion/*.test.mjs tests/world/*.test.mjs tests/storyboard/*.test.mjs tests/qa/*.test.mjs tests/dialogue/*.test.mjs tests/loader/*.test.mjs",
     "lint:determinism": "node src/scene/lint-determinism.mjs src"
   },
   "dependencies": {

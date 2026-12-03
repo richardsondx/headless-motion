@@ -1,0 +1,271 @@
+{
+  "gate": "P1 proof gate",
+  "parts": {
+    "partA": {
+      "directive": {
+        "do": "walkTo",
+        "energy": 1,
+        "gait": "run",
+        "t0": 0,
+        "t1": 96,
+        "to": {
+          "x": 1700,
+          "y": 500
+        }
+      },
+      "perCharacter": {
+        "milo": {
+          "instanceId": "milo-1",
+          "sceneId": "scene-milo",
+          "figureHeightPx": 400,
+          "rigPx": {
+            "L1": 52,
+            "L2": 48,
+            "legL1": 60,
+            "legL2": 56,
+            "legLen": 116,
+            "L": 100
+          },
+          "rigFractions": {
+            "upperArm": 0.13,
+            "forearm": 0.12,
+            "upperLeg": 0.15,
+            "lowerLeg": 0.14
+          },
+          "validateSceneErrors": 0,
+          "validateSceneErrorCodes": [],
+          "channelCollision": false,
+          "reportCollisions": [],
+          "rootXAtT0": 900,
+          "rootXAtT1": 1700,
+          "requestedDistancePx": 800,
+          "movedPx": 800,
+          "movedPctOfRequested": 100,
+          "finalErrorPctOfRequested": 0,
+          "frames": 97,
+          "auditErrors": [],
+          "auditWarnings": [],
+          "auditMetrics": {
+            "boneVarianceMaxPct": 0,
+            "footSlipMaxPx": 0,
+            "maxAngleDeltaDeg": 7.664,
+            "poleFlips": 0,
+            "unreachableCount": 0
+          },
+          "reportAuditMetrics": {
+            "boneVarianceMaxPct": 0,
+            "footSlipMaxPx": 0,
+            "maxAngleDeltaDeg": 7.664,
+            "poleFlips": 0,
+            "unreachableCount": 0
+          },
+          "reportAuditMatchesIndependentAudit": true
+        },
+        "nia": {
+          "instanceId": "nia-1",
+          "sceneId": "scene-nia",
+          "figureHeightPx": 400,
+          "rigPx": {
+            "L1": 56,
+            "L2": 44,
+            "legL1": 64,
+            "legL2": 52,
+            "legLen": 116,
+            "L": 100
+          },
+          "rigFractions": {
+            "upperArm": 0.14,
+            "forearm": 0.11,
+            "upperLeg": 0.16,
+            "lowerLeg": 0.13
+          },
+          "validateSceneErrors": 0,
+          "validateSceneErrorCodes": [],
+          "channelCollision": false,
+          "reportCollisions": [],
+          "rootXAtT0": 900,
+          "rootXAtT1": 1700,
+          "requestedDistancePx": 800,
+          "movedPx": 800,
+          "movedPctOfRequested": 100,
+          "finalErrorPctOfRequested": 0,
+          "frames": 97,
+          "auditErrors": [],
+          "auditWarnings": [],
+          "auditMetrics": {
+            "boneVarianceMaxPct": 0,
+            "footSlipMaxPx": 0,
+            "maxAngleDeltaDeg": 7.663,
+            "poleFlips": 0,
+            "unreachableCount": 0
+          },
+          "reportAuditMetrics": {
+            "boneVarianceMaxPct": 0,
+            "footSlipMaxPx": 0,
+            "maxAngleDeltaDeg": 7.663,
+            "poleFlips": 0,
+            "unreachableCount": 0
+          },
+          "reportAuditMatchesIndependentAudit": true
+        }
+      },
+      "crossCharacter": {
+        "framesCompared": 97,
+        "maxBodyLeanDiffDeg": 0,
+        "maxLegSwingDiffDeg": 0,
+        "maxLegSwingAt": null,
+        "maxArmAngleDiffDeg": 1.061,
+        "maxArmAngleAt": {
+          "frame": 11,
+          "side": "left",
+          "angle": "shoulderDeg",
+          "milo": 7.409,
+          "nia": 8.47
+        },
+        "clipLevelDiagnostic": {
+          "note": "run clip sampled at the compiler phase grid; a single clip object, so the diff is 0 by construction — it shows the retarget layer's scale-free channels are identical and the frame-level swing divergence enters downstream.",
+          "maxBodyLeanDiffDeg": 0,
+          "maxLegSwingDiffDeg": 0
+        },
+        "ownBoneProportionsKept": true
+      },
+      "pass": true
+    },
+    "partB": {
+      "directives": [
+        {
+          "do": "walkTo",
+          "energy": 0.5,
+          "gait": "walk",
+          "on": "milo-1",
+          "t0": 0,
+          "t1": 48,
+          "to": {
+            "x": 1000,
+            "y": 500
+          }
+        },
+        {
+          "action": "grasp",
+          "do": "contact",
+          "on": "milo-1",
+          "prop": "red-ball",
+          "propPos": {
+            "x": 1082,
+            "y": 750
+          },
+          "t0": 48,
+          "t1": 49
+        },
+        {
+          "do": "pose",
+          "on": "milo-1",
+          "pose": "idle",
+          "t0": 50,
+          "t1": 80
+        },
+        {
+          "do": "face",
+          "expression": "happy",
+          "on": "milo-1",
+          "t0": 50,
+          "t1": 80
+        },
+        {
+          "action": "release",
+          "do": "contact",
+          "on": "milo-1",
+          "prop": "red-ball",
+          "t0": 90,
+          "t1": 91
+        }
+      ],
+      "pass": true,
+      "measured": {
+        "framesStart": 0,
+        "framesEnd": 91,
+        "frameCount": 92,
+        "validateSceneErrors": 0,
+        "validateSceneErrorCodes": [],
+        "rootXAtT0": 900,
+        "rootXAtWalkEnd": 1000,
+        "walkTargetX": 1000,
+        "heldBeforeGrasp": false,
+        "heldAtGrasp": true,
+        "heldMidHold": true,
+        "heldBeforeRelease": true,
+        "heldAtRelease": false,
+        "graspEvent": {
+          "frame": 48,
+          "action": "grasp",
+          "prop": "red-ball",
+          "attach": {
+            "x": 1136,
+            "y": 820.44
+          }
+        },
+        "releaseEvent": {
+          "frame": 90,
+          "action": "release",
+          "prop": "red-ball",
+          "attach": null
+        },
+        "solvedHandAtGraspFrame": {
+          "x": 1135.999,
+          "y": 820.44
+        },
+        "frameContactAttachAtGrasp": {
+          "x": 1136,
+          "y": 820.44
+        },
+        "attachVsFrameAttachPx": 0,
+        "attachVsSolvedHandPx": 0.001,
+        "faceExpressionAt60": "happy",
+        "bodyLeanDegAt60": 1.932,
+        "propNodeInScene": false,
+        "auditErrors": [],
+        "auditWarnings": [],
+        "auditMetrics": {
+          "boneVarianceMaxPct": 0,
+          "footSlipMaxPx": 0,
+          "maxAngleDeltaDeg": 22.435,
+          "poleFlips": 0,
+          "unreachableCount": 0
+        },
+        "reportAuditMetrics": {
+          "boneVarianceMaxPct": 0,
+          "footSlipMaxPx": 0,
+          "maxAngleDeltaDeg": 22.435,
+          "poleFlips": 0,
+          "unreachableCount": 0
+        },
+        "reportAuditMatchesIndependentAudit": true,
+        "contactEvents": [
+          {
+            "frame": 48,
+            "action": "grasp",
+            "prop": "red-ball",
+            "attach": {
+              "x": 1136,
+              "y": 820.44
+            }
+          },
+          {
+            "frame": 90,
+            "action": "release",
+            "prop": "red-ball",
+            "attach": null
+          }
+        ]
+      }
+    }
+  },
+  "pass": true,
+  "limits": [
+    "The compiler cannot express a prop attach to a scene node: the grasp attach lives in frames[] and report.contactEvents only, and no prop node is added to the compiled scene (propNodeInScene is recorded in Part B). Props are P2's scope; the gate passes on frames[]+report evidence, not on a rendered prop.",
+    "Cry face is 'neutral' (no sad face in face.mjs) — not exercised by this gate.",
+    "No render or pixel check is run here: the gate proves compiled motion states, scene validity, and audit metrics, not rendered pixels.",
+    "Part A cross-character leg swing is measured on the compiled frames' legs[].swingDeg (geometry-derived from hip/foot), not on the clip's legSwingDeg channels. First run failed this check (1.002 deg) because overlays were seeded per instanceId; fixed by seeding overlays with the shared compile seed hme.overlay/1.0 in compiler.mjs, re-run passes at 0 deg."
+  ],
+  "failures": []
+}

@@ -1,0 +1,1 @@
+{"asset":{"sha256":"5ed4b7977c7e8b8a40e413c6682fa5c0b81d2c5b17de6615f10d7a6d217ee912","uri":"tests/world/fixtures/assets/toy-ball.svg"},"attachPoints":{"ground":{"x":0.5,"y":1},"hand":{"x":0.5,"y":0.5}},"graspable":true,"id":"red-ball","name":"Red ball","schema":"hme.prop/1.0","size":{"h":0.12,"w":0.08},"version":"1.0.0"}

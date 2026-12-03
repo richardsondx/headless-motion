@@ -1,0 +1,1195 @@
+{
+  "schema": "hme.scene/1.0",
+  "meta": {
+    "id": "parallax-rig-v2",
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "duration": 72,
+    "seed": 7,
+    "register": "light",
+    "notes": "Parallax proof v2. Same camera pan 480 px and same parallax numbers as v1, but a real connected character: ground band, hills and bush sitting on the ground, head with eyes and mouth, torso, legs with feet on the ground, cape behind the torso, and a two-bone IK right arm. Upper arm is a vertical rig rect (exact at every frame). Forearm is an IK-solved path, keyframed every 5 frames, because the runtime forearm rect pivots on the moving elbow and cannot stay connected (see measurements-v2.md)."
+  },
+  "palette": {
+    "sky": "#aee2ff",
+    "ground": "#66bb6a",
+    "sun": "#ffeb3b",
+    "cloud": "#ffffff",
+    "hills": "#3a6ea5",
+    "bush": "#1b5e20",
+    "skin": "#f4c89a",
+    "torso": "#e8a33d",
+    "belt": "#5d4037",
+    "cape": "#7b1fa2",
+    "legs": "#37474f",
+    "feet": "#6d4c41",
+    "upper": "#c62828",
+    "fore": "#ef6c00",
+    "eye": "#212121",
+    "mouth": "#5d4037",
+    "leftarm": "#b71c1c"
+  },
+  "camera": {
+    "center": [
+      960,
+      540
+    ],
+    "zoom": 1
+  },
+  "fonts": [],
+  "nodes": [
+    {
+      "id": "sky",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": -600,
+        "y": 0,
+        "w": 3120,
+        "h": 1080
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "sky"
+      },
+      "z": 0
+    },
+    {
+      "id": "sun",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 1500,
+        "y": 150,
+        "w": 90,
+        "h": 90
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "sun"
+      },
+      "z": 1,
+      "depth": 0.4
+    },
+    {
+      "id": "cloud1",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 400,
+        "y": 180,
+        "w": 220,
+        "h": 60
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "cloud"
+      },
+      "z": 1,
+      "depth": 0.4
+    },
+    {
+      "id": "cloud2",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 500,
+        "y": 205,
+        "w": 180,
+        "h": 50
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "cloud"
+      },
+      "z": 1,
+      "depth": 0.4
+    },
+    {
+      "id": "hills1",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 200,
+        "y": 860,
+        "w": 400,
+        "h": 120
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "hills"
+      },
+      "z": 1,
+      "depth": 0.4
+    },
+    {
+      "id": "hills2",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 520,
+        "y": 880,
+        "w": 320,
+        "h": 100
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "hills"
+      },
+      "z": 1,
+      "depth": 0.4
+    },
+    {
+      "id": "ground",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": -600,
+        "y": 980,
+        "w": 3120,
+        "h": 100
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "ground"
+      },
+      "z": 2
+    },
+    {
+      "id": "bush1",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 1400,
+        "y": 830,
+        "w": 300,
+        "h": 150
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "bush"
+      },
+      "z": 5,
+      "depth": 1.8
+    },
+    {
+      "id": "bush2",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 1620,
+        "y": 860,
+        "w": 180,
+        "h": 120
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "bush"
+      },
+      "z": 5,
+      "depth": 1.8
+    },
+    {
+      "id": "cape",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 835,
+        "y": 510,
+        "w": 70,
+        "h": 260
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "cape",
+        "radius": 20
+      },
+      "z": 1,
+      "rig": {
+        "shoulder": [
+          960,
+          580
+        ],
+        "L1": 130,
+        "L2": 120,
+        "targetFrom": {
+          "x": 0.04,
+          "y": 0.97
+        },
+        "targetTo": {
+          "x": 0.86,
+          "y": -0.32
+        },
+        "startFrame": 0,
+        "endFrame": 60,
+        "figureHeight": 1000,
+        "secondaryLag": 0.55,
+        "role": "secondary"
+      }
+    },
+    {
+      "id": "leg-left",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 902,
+        "y": 800,
+        "w": 44,
+        "h": 180
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "legs",
+        "radius": 12
+      },
+      "z": 1
+    },
+    {
+      "id": "leg-right",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 974,
+        "y": 800,
+        "w": 44,
+        "h": 180
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "legs",
+        "radius": 12
+      },
+      "z": 1
+    },
+    {
+      "id": "foot-left",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 888,
+        "y": 954,
+        "w": 70,
+        "h": 26
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "feet"
+      },
+      "z": 2
+    },
+    {
+      "id": "foot-right",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 964,
+        "y": 954,
+        "w": 70,
+        "h": 26
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "feet"
+      },
+      "z": 2
+    },
+    {
+      "id": "torso",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 880,
+        "y": 500,
+        "w": 160,
+        "h": 300
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "torso",
+        "radius": 40
+      },
+      "z": 2
+    },
+    {
+      "id": "belt",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 880,
+        "y": 740,
+        "w": 160,
+        "h": 24
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "belt",
+        "radius": 12
+      },
+      "z": 3
+    },
+    {
+      "id": "head",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 900,
+        "y": 380,
+        "w": 120,
+        "h": 120
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "skin"
+      },
+      "z": 2
+    },
+    {
+      "id": "eye-left",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 928,
+        "y": 418,
+        "w": 16,
+        "h": 22
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "eye"
+      },
+      "z": 3
+    },
+    {
+      "id": "eye-right",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 976,
+        "y": 418,
+        "w": 16,
+        "h": 22
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "eye"
+      },
+      "z": 3
+    },
+    {
+      "id": "mouth",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 938,
+        "y": 468,
+        "w": 44,
+        "h": 10
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "mouth",
+        "radius": 5
+      },
+      "z": 3
+    },
+    {
+      "id": "arm-left",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 868,
+        "y": 580,
+        "w": 32,
+        "h": 130
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "leftarm",
+        "radius": 16
+      },
+      "z": 3
+    },
+    {
+      "id": "hand-left",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 866,
+        "y": 700,
+        "w": 36,
+        "h": 36
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "skin"
+      },
+      "z": 4
+    },
+    {
+      "id": "arm-upper",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 944,
+        "y": 580,
+        "w": 32,
+        "h": 130
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "upper",
+        "radius": 16
+      },
+      "z": 3,
+      "rig": {
+        "shoulder": [
+          960,
+          580
+        ],
+        "L1": 130,
+        "L2": 120,
+        "targetFrom": {
+          "x": 0.04,
+          "y": 0.97
+        },
+        "targetTo": {
+          "x": 0.86,
+          "y": -0.32
+        },
+        "startFrame": 0,
+        "endFrame": 60,
+        "figureHeight": 1000,
+        "secondaryLag": 0.55,
+        "role": "upper"
+      }
+    },
+    {
+      "id": "arm-fore-path",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "fore",
+        "closed": true,
+        "points": [
+          {
+            "id": "c1",
+            "anchor": [
+              920.93,
+              711.969
+            ],
+            "in": null,
+            "out": null,
+            "command": "line"
+          },
+          {
+            "id": "c2",
+            "anchor": [
+              955.641,
+              826.839
+            ],
+            "in": null,
+            "out": null,
+            "command": "line"
+          },
+          {
+            "id": "c3",
+            "anchor": [
+              984.359,
+              818.161
+            ],
+            "in": null,
+            "out": null,
+            "command": "line"
+          },
+          {
+            "id": "c4",
+            "anchor": [
+              949.648,
+              703.291
+            ],
+            "in": null,
+            "out": null,
+            "command": "line"
+          }
+        ]
+      },
+      "z": 3
+    },
+    {
+      "id": "hand",
+      "type": "shape",
+      "parent": null,
+      "box": {
+        "x": 952,
+        "y": 804,
+        "w": 36,
+        "h": 36
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "skin"
+      },
+      "z": 4,
+      "rig": {
+        "shoulder": [
+          960,
+          580
+        ],
+        "L1": 130,
+        "L2": 120,
+        "targetFrom": {
+          "x": 0.04,
+          "y": 0.97
+        },
+        "targetTo": {
+          "x": 0.86,
+          "y": -0.32
+        },
+        "startFrame": 0,
+        "endFrame": 60,
+        "figureHeight": 1000,
+        "secondaryLag": 0.55,
+        "role": "hand"
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "node": "camera",
+      "prop": "center.x",
+      "keys": [
+        {
+          "f": 0,
+          "v": 960
+        },
+        {
+          "f": 60,
+          "v": 1440,
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "node": "arm-fore-path",
+      "prop": "props.points",
+      "keys": [
+        {
+          "f": 0,
+          "v": [
+            {
+              "id": "c1",
+              "anchor": [
+                920.93,
+                711.969
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c2",
+              "anchor": [
+                955.641,
+                826.839
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c3",
+              "anchor": [
+                984.359,
+                818.161
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c4",
+              "anchor": [
+                949.648,
+                703.291
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            }
+          ]
+        },
+        {
+          "f": 5,
+          "v": [
+            {
+              "id": "c1",
+              "anchor": [
+                913.208,
+                711.621
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c2",
+              "anchor": [
+                960.224,
+                822.027
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c3",
+              "anchor": [
+                987.826,
+                810.273
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c4",
+              "anchor": [
+                940.81,
+                699.867
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            }
+          ],
+          "ease": "linear"
+        },
+        {
+          "f": 10,
+          "v": [
+            {
+              "id": "c1",
+              "anchor": [
+                902.249,
+                710.576
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c2",
+              "anchor": [
+                973.066,
+                807.452
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c3",
+              "anchor": [
+                997.284,
+                789.748
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c4",
+              "anchor": [
+                926.467,
+                692.872
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            }
+          ],
+          "ease": "linear"
+        },
+        {
+          "f": 15,
+          "v": [
+            {
+              "id": "c1",
+              "anchor": [
+                897.894,
+                710.604
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c2",
+              "anchor": [
+                992.854,
+                783.97
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c3",
+              "anchor": [
+                1011.196,
+                760.23
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c4",
+              "anchor": [
+                916.236,
+                686.864
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            }
+          ],
+          "ease": "linear"
+        },
+        {
+          "f": 20,
+          "v": [
+            {
+              "id": "c1",
+              "anchor": [
+                904.797,
+                714.049
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c2",
+              "anchor": [
+                1018.271,
+                753.084
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c3",
+              "anchor": [
+                1028.029,
+                724.716
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c4",
+              "anchor": [
+                914.555,
+                685.681
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            }
+          ],
+          "ease": "linear"
+        },
+        {
+          "f": 25,
+          "v": [
+            {
+              "id": "c1",
+              "anchor": [
+                927.762,
+                720.78
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c2",
+              "anchor": [
+                1047.674,
+                716.189
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c3",
+              "anchor": [
+                1046.526,
+                686.211
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c4",
+              "anchor": [
+                926.614,
+                690.802
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            }
+          ],
+          "ease": "linear"
+        },
+        {
+          "f": 30,
+          "v": [
+            {
+              "id": "c1",
+              "anchor": [
+                968.925,
+                723.677
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c2",
+              "anchor": [
+                1078.59,
+                674.958
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c3",
+              "anchor": [
+                1066.41,
+                647.542
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c4",
+              "anchor": [
+                956.745,
+                696.261
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            }
+          ],
+          "ease": "linear"
+        },
+        {
+          "f": 35,
+          "v": [
+            {
+              "id": "c1",
+              "anchor": [
+                1017.956,
+                712.042
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c2",
+              "anchor": [
+                1107.838,
+                632.535
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c3",
+              "anchor": [
+                1087.962,
+                610.065
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c4",
+              "anchor": [
+                998.08,
+                689.572
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            }
+          ],
+          "ease": "linear"
+        },
+        {
+          "f": 40,
+          "v": [
+            {
+              "id": "c1",
+              "anchor": [
+                1058.207,
+                686.433
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c2",
+              "anchor": [
+                1133.527,
+                593.015
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c3",
+              "anchor": [
+                1110.173,
+                574.185
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c4",
+              "anchor": [
+                1034.853,
+                667.603
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            }
+          ],
+          "ease": "linear"
+        },
+        {
+          "f": 45,
+          "v": [
+            {
+              "id": "c1",
+              "anchor": [
+                1083.572,
+                655.739
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c2",
+              "anchor": [
+                1155.026,
+                559.332
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c3",
+              "anchor": [
+                1130.924,
+                541.468
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c4",
+              "anchor": [
+                1059.47,
+                637.875
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            }
+          ],
+          "ease": "linear"
+        },
+        {
+          "f": 50,
+          "v": [
+            {
+              "id": "c1",
+              "anchor": [
+                1096.203,
+                626.746
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c2",
+              "anchor": [
+                1171.504,
+                533.313
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c3",
+              "anchor": [
+                1148.146,
+                514.487
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c4",
+              "anchor": [
+                1072.845,
+                607.92
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            }
+          ],
+          "ease": "linear"
+        },
+        {
+          "f": 55,
+          "v": [
+            {
+              "id": "c1",
+              "anchor": [
+                1100.204,
+                604.413
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c2",
+              "anchor": [
+                1181.956,
+                516.569
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c3",
+              "anchor": [
+                1159.994,
+                496.131
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c4",
+              "anchor": [
+                1078.242,
+                583.975
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            }
+          ],
+          "ease": "linear"
+        },
+        {
+          "f": 60,
+          "v": [
+            {
+              "id": "c1",
+              "anchor": [
+                1100.496,
+                595.258
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c2",
+              "anchor": [
+                1185.578,
+                510.635
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c3",
+              "anchor": [
+                1164.422,
+                489.365
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            },
+            {
+              "id": "c4",
+              "anchor": [
+                1079.34,
+                573.988
+              ],
+              "in": null,
+              "out": null,
+              "command": "line"
+            }
+          ],
+          "ease": "linear"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "f": 0,
+      "id": "camera-start",
+      "note": "camera centre at 960, arm down"
+    },
+    {
+      "f": 60,
+      "id": "camera-panned",
+      "note": "camera centre at 1440, arm pointing"
+    }
+  ]
+}
