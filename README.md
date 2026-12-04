@@ -6,6 +6,10 @@
 
 Headless Motion lets an AI agent make motion graphics in code, with no timeline or editor.
 
+![Milo on a dock at dusk, one walking, one fishing. Rendered by the engine itself, frame 24 of the dock-dusk scene.](assets/brand/hero-dock-dusk.png)
+
+*The image above is a real frame, rendered by this engine from a scene file: [docs/showcase/dock-dusk.scene.json](docs/showcase/dock-dusk.scene.json). Two characters from the draw toolkit, a rig walk pose and a sit pose, layered over sky, hills, sea, and dock.*
+
 <video src="docs/demo/demo-video-1080p.mp4" width="1280" controls poster="assets/brand/hero.png">
   <a href="docs/demo/demo-video-1080p.mp4">Watch the demo video (72 s, 1920x1080, 24 fps)</a>
 </video>

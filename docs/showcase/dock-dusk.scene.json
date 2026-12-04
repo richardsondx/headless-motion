@@ -1,0 +1,742 @@
+{
+  "schema": "hme.scene/1.0",
+  "meta": {
+    "id": "readme-hero-dock-dusk",
+    "fps": 24,
+    "width": 1920,
+    "height": 1080,
+    "duration": 48,
+    "seed": 20261204,
+    "register": "light",
+    "notes": "README hero still, frame 24 of 48. Milo walks the dock at golden hour while a second Milo fishes from the far end. Characters: src/draw toolkit (body-plan, rig walk and sit presets, face, render). Environment: scene shapes only, gradient sky and sea, layered hills, boat, and dock for parallax depth."
+  },
+  "fonts": [],
+  "palette": {
+    "ink": "#2b2b2b",
+    "wood": "#8a5a33",
+    "woodDark": "#654321",
+    "cream": "#fff3d6"
+  },
+  "nodes": [
+    {
+      "id": "sky",
+      "type": "shape",
+      "parent": null,
+      "z": 0,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 660
+      },
+      "props": {
+        "kind": "rect",
+        "fill": {
+          "type": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "at": 0,
+              "color": "#33477e"
+            },
+            {
+              "at": 0.55,
+              "color": "#a34e6b"
+            },
+            {
+              "at": 0.82,
+              "color": "#ef8340"
+            },
+            {
+              "at": 1,
+              "color": "#f7b267"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sun-halo",
+      "type": "shape",
+      "parent": null,
+      "z": 1,
+      "box": {
+        "x": 1290,
+        "y": 380,
+        "w": 340,
+        "h": 340
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "#ffd76a"
+      },
+      "transform": {
+        "opacity": 0.22
+      }
+    },
+    {
+      "id": "sun",
+      "type": "shape",
+      "parent": null,
+      "z": 1,
+      "box": {
+        "x": 1375,
+        "y": 465,
+        "w": 170,
+        "h": 170
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "#ffd76a"
+      }
+    },
+    {
+      "id": "cloud-1",
+      "type": "shape",
+      "parent": null,
+      "z": 1,
+      "box": {
+        "x": 180,
+        "y": 120,
+        "w": 560,
+        "h": 90
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "#f7d9c4"
+      },
+      "transform": {
+        "opacity": 0.35
+      }
+    },
+    {
+      "id": "cloud-2",
+      "type": "shape",
+      "parent": null,
+      "z": 1,
+      "box": {
+        "x": 900,
+        "y": 210,
+        "w": 430,
+        "h": 70
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "#f7d9c4"
+      },
+      "transform": {
+        "opacity": 0.25
+      }
+    },
+    {
+      "id": "cloud-3",
+      "type": "shape",
+      "parent": null,
+      "z": 1,
+      "box": {
+        "x": 1500,
+        "y": 90,
+        "w": 340,
+        "h": 60
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "#f7d9c4"
+      },
+      "transform": {
+        "opacity": 0.3
+      }
+    },
+    {
+      "id": "hills-far",
+      "type": "shape",
+      "parent": null,
+      "z": 2,
+      "box": {
+        "x": 0,
+        "y": 500,
+        "w": 1920,
+        "h": 150
+      },
+      "props": {
+        "kind": "polygon",
+        "fill": "#6d4260",
+        "d": "0,150 0,95 220,60 430,88 640,40 880,74 1120,34 1360,70 1600,44 1800,78 1920,58 1920,150"
+      }
+    },
+    {
+      "id": "headland",
+      "type": "shape",
+      "parent": null,
+      "z": 3,
+      "box": {
+        "x": 0,
+        "y": 545,
+        "w": 560,
+        "h": 115
+      },
+      "props": {
+        "kind": "polygon",
+        "fill": "#452a4c",
+        "d": "0,115 0,40 130,16 300,34 450,10 560,44 560,115"
+      }
+    },
+    {
+      "id": "sea",
+      "type": "shape",
+      "parent": null,
+      "z": 4,
+      "box": {
+        "x": 0,
+        "y": 620,
+        "w": 1920,
+        "h": 460
+      },
+      "props": {
+        "kind": "rect",
+        "fill": {
+          "type": "linear",
+          "angle": 180,
+          "stops": [
+            {
+              "at": 0,
+              "color": "#e08a4e"
+            },
+            {
+              "at": 0.22,
+              "color": "#8a5a74"
+            },
+            {
+              "at": 0.55,
+              "color": "#2c5570"
+            },
+            {
+              "at": 1,
+              "color": "#123c54"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "glitter-0",
+      "type": "shape",
+      "parent": null,
+      "z": 5,
+      "box": {
+        "x": 1400,
+        "y": 660,
+        "w": 120,
+        "h": 10
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "#ffd76a"
+      },
+      "transform": {
+        "opacity": 0.4
+      }
+    },
+    {
+      "id": "glitter-1",
+      "type": "shape",
+      "parent": null,
+      "z": 5,
+      "box": {
+        "x": 1370,
+        "y": 720,
+        "w": 180,
+        "h": 11
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "#ffd76a"
+      },
+      "transform": {
+        "opacity": 0.32
+      }
+    },
+    {
+      "id": "glitter-2",
+      "type": "shape",
+      "parent": null,
+      "z": 5,
+      "box": {
+        "x": 1560,
+        "y": 830,
+        "w": 240,
+        "h": 12
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "#ffd76a"
+      },
+      "transform": {
+        "opacity": 0.24
+      }
+    },
+    {
+      "id": "glitter-3",
+      "type": "shape",
+      "parent": null,
+      "z": 5,
+      "box": {
+        "x": 1600,
+        "y": 930,
+        "w": 190,
+        "h": 12
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "#ffd76a"
+      },
+      "transform": {
+        "opacity": 0.18
+      }
+    },
+    {
+      "id": "boat-hull",
+      "type": "shape",
+      "parent": null,
+      "z": 5,
+      "box": {
+        "x": 210,
+        "y": 668,
+        "w": 150,
+        "h": 26
+      },
+      "props": {
+        "kind": "polygon",
+        "fill": "#3a2340",
+        "d": "0,6 150,6 118,26 30,26"
+      }
+    },
+    {
+      "id": "boat-sail",
+      "type": "shape",
+      "parent": null,
+      "z": 5,
+      "box": {
+        "x": 262,
+        "y": 596,
+        "w": 56,
+        "h": 74
+      },
+      "props": {
+        "kind": "polygon",
+        "fill": "#f4e3ce",
+        "d": "28,0 28,74 56,74"
+      }
+    },
+    {
+      "id": "boat-sail-2",
+      "type": "shape",
+      "parent": null,
+      "z": 5,
+      "box": {
+        "x": 232,
+        "y": 612,
+        "w": 30,
+        "h": 58
+      },
+      "props": {
+        "kind": "polygon",
+        "fill": "#e8cdb2",
+        "d": "30,0 30,58 0,58"
+      }
+    },
+    {
+      "id": "post-1",
+      "type": "shape",
+      "parent": null,
+      "z": 6,
+      "box": {
+        "x": 330,
+        "y": 800,
+        "w": 38,
+        "h": 170
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "woodDark"
+      }
+    },
+    {
+      "id": "post-2",
+      "type": "shape",
+      "parent": null,
+      "z": 6,
+      "box": {
+        "x": 1380,
+        "y": 815,
+        "w": 38,
+        "h": 160
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "woodDark"
+      }
+    },
+    {
+      "id": "deck",
+      "type": "shape",
+      "parent": null,
+      "z": 7,
+      "box": {
+        "x": 0,
+        "y": 750,
+        "w": 1560,
+        "h": 330
+      },
+      "props": {
+        "kind": "polygon",
+        "fill": "wood",
+        "d": "180,0 1470,30 1560,330 0,330"
+      }
+    },
+    {
+      "id": "deck-edge",
+      "type": "shape",
+      "parent": null,
+      "z": 8,
+      "box": {
+        "x": 168,
+        "y": 742,
+        "w": 1310,
+        "h": 14
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "woodDark"
+      },
+      "transform": {
+        "rotation": 1.33,
+        "anchorX": 0,
+        "anchorY": 7
+      }
+    },
+    {
+      "id": "seam-1",
+      "type": "shape",
+      "parent": null,
+      "z": 8,
+      "box": {
+        "x": 420,
+        "y": 756,
+        "w": 7,
+        "h": 318
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "woodDark"
+      },
+      "transform": {
+        "rotation": 4,
+        "anchorX": 3,
+        "anchorY": 0
+      }
+    },
+    {
+      "id": "seam-2",
+      "type": "shape",
+      "parent": null,
+      "z": 8,
+      "box": {
+        "x": 760,
+        "y": 762,
+        "w": 7,
+        "h": 318
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "woodDark"
+      },
+      "transform": {
+        "rotation": 4,
+        "anchorX": 3,
+        "anchorY": 0
+      }
+    },
+    {
+      "id": "seam-3",
+      "type": "shape",
+      "parent": null,
+      "z": 8,
+      "box": {
+        "x": 1100,
+        "y": 770,
+        "w": 7,
+        "h": 310
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "woodDark"
+      },
+      "transform": {
+        "rotation": 4,
+        "anchorX": 3,
+        "anchorY": 0
+      }
+    },
+    {
+      "id": "bucket",
+      "type": "shape",
+      "parent": null,
+      "z": 9,
+      "box": {
+        "x": 905,
+        "y": 800,
+        "w": 86,
+        "h": 74
+      },
+      "props": {
+        "kind": "polygon",
+        "fill": "#e4572e",
+        "d": "0,0 86,0 74,74 12,74"
+      }
+    },
+    {
+      "id": "bucket-rim",
+      "type": "shape",
+      "parent": null,
+      "z": 9,
+      "box": {
+        "x": 900,
+        "y": 792,
+        "w": 96,
+        "h": 12
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "ink",
+        "radius": 5
+      }
+    },
+    {
+      "id": "milo-sit",
+      "type": "image",
+      "parent": null,
+      "z": 10,
+      "box": {
+        "x": 1190,
+        "y": 430,
+        "w": 220,
+        "h": 350
+      },
+      "props": {
+        "src": "poses/milo-sit.svg",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "milo-walk",
+      "type": "image",
+      "parent": null,
+      "z": 11,
+      "box": {
+        "x": 493,
+        "y": 108,
+        "w": 415,
+        "h": 660
+      },
+      "props": {
+        "src": "poses/milo-walk.svg",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "rod",
+      "type": "shape",
+      "parent": null,
+      "z": 12,
+      "box": {
+        "x": 1405,
+        "y": 485,
+        "w": 345,
+        "h": 200
+      },
+      "props": {
+        "kind": "polygon",
+        "fill": "ink",
+        "d": "0,200 6,200 345,12 345,0"
+      }
+    },
+    {
+      "id": "fish-line",
+      "type": "shape",
+      "parent": null,
+      "z": 12,
+      "box": {
+        "x": 1747,
+        "y": 490,
+        "w": 3,
+        "h": 288
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "#f4f1ea"
+      },
+      "transform": {
+        "opacity": 0.8
+      }
+    },
+    {
+      "id": "bobber",
+      "type": "shape",
+      "parent": null,
+      "z": 13,
+      "box": {
+        "x": 1735,
+        "y": 768,
+        "w": 26,
+        "h": 26
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "#e4572e",
+        "stroke": {
+          "color": "#f4f1ea",
+          "width": 3
+        }
+      }
+    },
+    {
+      "id": "ripple-1",
+      "type": "shape",
+      "parent": null,
+      "z": 13,
+      "box": {
+        "x": 1693,
+        "y": 786,
+        "w": 110,
+        "h": 18
+      },
+      "props": {
+        "kind": "ellipse",
+        "stroke": {
+          "color": "#f4f1ea",
+          "width": 3
+        }
+      },
+      "transform": {
+        "opacity": 0.55
+      }
+    },
+    {
+      "id": "ripple-2",
+      "type": "shape",
+      "parent": null,
+      "z": 13,
+      "box": {
+        "x": 1663,
+        "y": 800,
+        "w": 170,
+        "h": 26
+      },
+      "props": {
+        "kind": "ellipse",
+        "stroke": {
+          "color": "#f4f1ea",
+          "width": 3
+        }
+      },
+      "transform": {
+        "opacity": 0.35
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "node": "milo-walk",
+      "prop": "transform.x",
+      "keys": [
+        {
+          "f": 0,
+          "v": -70
+        },
+        {
+          "f": 48,
+          "v": 90,
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "node": "milo-walk",
+      "prop": "transform.y",
+      "keys": [
+        {
+          "f": 0,
+          "v": 0
+        },
+        {
+          "f": 12,
+          "v": -12,
+          "ease": "easeInOutSine"
+        },
+        {
+          "f": 24,
+          "v": 0,
+          "ease": "easeInOutSine"
+        },
+        {
+          "f": 36,
+          "v": -12,
+          "ease": "easeInOutSine"
+        },
+        {
+          "f": 48,
+          "v": 0,
+          "ease": "easeInOutSine"
+        }
+      ]
+    },
+    {
+      "node": "cloud-1",
+      "prop": "transform.x",
+      "keys": [
+        {
+          "f": 0,
+          "v": 0
+        },
+        {
+          "f": 48,
+          "v": 70,
+          "ease": "linear"
+        }
+      ]
+    },
+    {
+      "node": "bobber",
+      "prop": "transform.y",
+      "keys": [
+        {
+          "f": 0,
+          "v": 0
+        },
+        {
+          "f": 16,
+          "v": 7,
+          "ease": "easeInOutSine"
+        },
+        {
+          "f": 32,
+          "v": 0,
+          "ease": "easeInOutSine"
+        },
+        {
+          "f": 48,
+          "v": 7,
+          "ease": "easeInOutSine"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "mid-stride",
+      "f": 24,
+      "note": "Walker mid-stride at frame 24; this frame is the hero still."
+    }
+  ]
+}
