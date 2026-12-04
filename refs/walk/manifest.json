@@ -1,0 +1,368 @@
+{
+  "schema": "hme.walkrefset/1.0",
+  "purpose": "External walk references for the self-verification loop: killtest entries feed SV-4, heldout entries feed the SV-5 rule gates. Only numbers and provenance are stored; source frames and files were deleted after measurement.",
+  "licence": {
+    "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+    "url": "http://mocap.cs.cmu.edu/",
+    "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+  },
+  "entries": [
+    {
+      "id": "cmu-07-01",
+      "subject": "07",
+      "trial": "01",
+      "description": "walk",
+      "split": "killtest",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/07/07_01.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/007/07_01.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 64,
+      "sourceFrames": 317,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-07-01.json",
+      "numbersSha256": "d4afaba19edf809875f0d962c228b17adaaf51789bcdb686cd1c799d0efcb149",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-07-02",
+      "subject": "07",
+      "trial": "02",
+      "description": "walk",
+      "split": "killtest",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/07/07_02.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/007/07_02.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 66,
+      "sourceFrames": 330,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-07-02.json",
+      "numbersSha256": "9289c6681d9e7475153cb0a3cb0ae986d33bcc14c24fcc995e1845baa800a276",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-07-03",
+      "subject": "07",
+      "trial": "03",
+      "description": "walk",
+      "split": "killtest",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/07/07_03.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/007/07_03.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 83,
+      "sourceFrames": 416,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-07-03.json",
+      "numbersSha256": "609ec9d23bd14567c5fa888a6a82c457d52efc6dc0a7ecc7a5d1a408f868d1d0",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-07-06",
+      "subject": "07",
+      "trial": "06",
+      "description": "walk",
+      "split": "killtest",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/07/07_06.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/007/07_06.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 84,
+      "sourceFrames": 418,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-07-06.json",
+      "numbersSha256": "a15ae56cbbccfb97a721c284c50556b3773916c19ed0158b763039ae9a6649fd",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-07-07",
+      "subject": "07",
+      "trial": "07",
+      "description": "walk",
+      "split": "killtest",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/07/07_07.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/007/07_07.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 76,
+      "sourceFrames": 380,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-07-07.json",
+      "numbersSha256": "ee994de981c08089d62d478a2ad5da0bc79d0fbcd973c2e9e0600e888eee9a2d",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-07-08",
+      "subject": "07",
+      "trial": "08",
+      "description": "walk",
+      "split": "killtest",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/07/07_08.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/007/07_08.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 73,
+      "sourceFrames": 363,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-07-08.json",
+      "numbersSha256": "5ebf68c6d5e631b65ffe0d9b33feaeab1d32b9a94d449d8fe5be2db2d77b8c42",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-08-01",
+      "subject": "08",
+      "trial": "01",
+      "description": "walk",
+      "split": "killtest",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/08/08_01.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/008/08_01.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 56,
+      "sourceFrames": 278,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-08-01.json",
+      "numbersSha256": "6d60cada19b8809bb31aad711dd3196d0955cd65990bf44d4a640d555bc13cee",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-08-02",
+      "subject": "08",
+      "trial": "02",
+      "description": "walk",
+      "split": "killtest",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/08/08_02.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/008/08_02.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 62,
+      "sourceFrames": 310,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-08-02.json",
+      "numbersSha256": "23b694eb5e672b2c3de6c67dca6c40b8da049e6ed4ee317cd97aaa5cd922388a",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-08-03",
+      "subject": "08",
+      "trial": "03",
+      "description": "walk",
+      "split": "killtest",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/08/08_03.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/008/08_03.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 71,
+      "sourceFrames": 354,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-08-03.json",
+      "numbersSha256": "03265a1e9a51c40207b8fb6a5107fd8481d0ad386ed7e5a9c03221061f722ae7",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-08-06",
+      "subject": "08",
+      "trial": "06",
+      "description": "walk",
+      "split": "killtest",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/08/08_06.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/008/08_06.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 60,
+      "sourceFrames": 297,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-08-06.json",
+      "numbersSha256": "41c01d3a5856ae94c8b26330919efc09e4557946551799f73d1f8c3dd203b520",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-08-08",
+      "subject": "08",
+      "trial": "08",
+      "description": "walk",
+      "split": "killtest",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/08/08_08.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/008/08_08.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 57,
+      "sourceFrames": 284,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-08-08.json",
+      "numbersSha256": "291d16430b799775d2e147947b18b2d5a97659bf499298870da5ae9bd959741b",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-08-09",
+      "subject": "08",
+      "trial": "09",
+      "description": "walk",
+      "split": "killtest",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/08/08_09.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/008/08_09.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 59,
+      "sourceFrames": 294,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-08-09.json",
+      "numbersSha256": "dfcdb3edc7c4ecdcd0b3416bae19b2f2706a9b11218bb0bc5e4da73effd973d9",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-07-09",
+      "subject": "07",
+      "trial": "09",
+      "description": "walk",
+      "split": "heldout",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/07/07_09.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/007/07_09.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 62,
+      "sourceFrames": 307,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-07-09.json",
+      "numbersSha256": "3ba249a776ff3301bd259bd807c23f2e7e2ed6e043107474683d6adfb0b01032",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-07-10",
+      "subject": "07",
+      "trial": "10",
+      "description": "walk",
+      "split": "heldout",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/07/07_10.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/007/07_10.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 61,
+      "sourceFrames": 302,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-07-10.json",
+      "numbersSha256": "e990af8f4c8e729b97d262808084eb8eb47221e01c9896b2934f1112d9a7ee31",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-07-11",
+      "subject": "07",
+      "trial": "11",
+      "description": "walk",
+      "split": "heldout",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/07/07_11.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/007/07_11.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 63,
+      "sourceFrames": 316,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-07-11.json",
+      "numbersSha256": "36a47ba2d8e10de7c3c6cf55ee0f6f4a28e619dfb2de0887e55e70add8afec1e",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-08-10",
+      "subject": "08",
+      "trial": "10",
+      "description": "walk",
+      "split": "heldout",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/08/08_10.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/008/08_10.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 55,
+      "sourceFrames": 276,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-08-10.json",
+      "numbersSha256": "c96e515fc527bf485024ebb62ab967cdc256ca1bb1a1e9b0c0d7a4df539b19ea",
+      "sourceFileDeletedAfterMeasurement": true
+    },
+    {
+      "id": "cmu-16-15",
+      "subject": "16",
+      "trial": "15",
+      "description": "walk",
+      "split": "heldout",
+      "sourceUrl": "http://mocap.cs.cmu.edu/subjects/16/16_15.amc",
+      "measuredFromUrl": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/016/16_15.bvh",
+      "licence": {
+        "name": "CMU Motion Capture Database terms (free for all uses; no resale of the data itself)",
+        "url": "http://mocap.cs.cmu.edu/",
+        "note": "mocap.cs.cmu.edu states: this dataset of motions is free for all uses; free for use in research projects; you may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. Acknowledgement requested: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+      },
+      "accessDate": "2026-12-04",
+      "framesKept": 95,
+      "sourceFrames": 472,
+      "sourceFps": 120,
+      "numbersFile": "numbers/cmu-16-15.json",
+      "numbersSha256": "41e7e6cc2f2dd2098258ee1a05e47eae77a2ebc46aaa5c3ffc436a68e0fd6e94",
+      "sourceFileDeletedAfterMeasurement": true
+    }
+  ]
+}
