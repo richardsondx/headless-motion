@@ -28,3 +28,6 @@ __pycache__/
 
 # Scratch render work (large PNGs, never commit)
 verify-seg4/evidence/work/
+!refs/
+!refs/walk/
+!refs/walk/**
