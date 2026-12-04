@@ -15,6 +15,26 @@ Headless Motion lets an AI agent make motion graphics in code, with no timeline 
 - **Why headless:** an agent cannot scrub a timeline or drag keyframes. It can write files and read numbers.
 - **How it works:** the agent writes a scene, the engine renders it, and a checker scores every frame against a reference.
 
+## What is new, December 2026
+
+- **Show engine:** a show bible, versioned characters, and episodes, all as schemas and files. Dialogue and a storyboard compiler path sit on top, so a series is data, not a pile of scenes. Code: `src/show/`, `src/dialogue/`, `src/storyboard/`.
+- **Effort budget:** scene complexity is counted in CU, a unit of drawing and motion work. Levels carry shape targets, and a gate checks a scene against its budget before render. Code: `src/effort/`.
+- **Style engine:** named styles with measured attribute cards. A picker scores how well a style fits a scene before anyone commits to it. Code: `src/styles/`.
+- **Rig v2 in the draw path:** the character rig is wired into drawing, not a side tool. Merged December 4, 2026. Record: `docs/records/2026-12-03-rig-v2-merge.md`.
+- **DrawSteward:** an agent now trains the drawing skills themselves. Next section.
+
+## DrawSteward, the drawing student
+
+DrawSteward is an autonomous agent that trains this engine's drawing skills. It draws, gets scored, finds one error class, drills it, and retests on cases it has never seen. No image models anywhere in the path. Code, scores, and reps only.
+
+Status, stated plainly:
+
+- **Trained so far:** a nose skill and an ear skill, built and measured in a procedural gym where the true shape is known, so every error is a number.
+- **Label:** sim-only. The skills pass inside the gym. That claim goes no further yet.
+- **Transfer:** drawing real reference art is in progress and not yet passing. The gap is measured, not guessed.
+- **Cadence:** it trains every 30 minutes, on its own, and keeps a metrics chart of every scored run in its own workspace.
+- **Where the skills live:** on branches drawsteward/nose-skill and drawsteward/ear-skill. Pull requests are pending. Nothing about them is merged.
+
 ## Proof
 
 The first proof is a 1-to-1 clone of the first 30 seconds of a Kurzgesagt Short.
@@ -24,9 +44,7 @@ The first proof is a 1-to-1 clone of the first 30 seconds of a Kurzgesagt Short.
 - **Operator:** Muse Spark ran the tools. Cost was $0.
 - **Scope:** proven on one style only, flat 2D vector animation. 3D and grain are untested.
 
-<video src="docs/proof/side-by-side-30s.mp4" width="720" controls></video>
-
-Side-by-side video: **Reference on the left, Clone on the right.** 30 seconds, 24 fps.
+Side-by-side video: **Reference on the left, Clone on the right.** 30 seconds, 24 fps. The video file is not in this tree; the stills below are.
 
 An independent judge re-checked every number with its own scripts. Its verdict: **PASS WITH GAPS.**
 
@@ -331,26 +349,21 @@ verify-seg4/  the Search Party map clone: trace, numbers, reports
 Research preview. True today:
 
 - The engine renders deterministically at 1920x1080.
-- The checker runs LPIPS on every frame.
-- The layer layout check takes 31 seconds for four paired stills.
-- The fast render path is built: map final 242.6 s to 57.0 s.
-- Fifteen measurement commands run under one `hme` CLI.
-- Five authoring tools are in progress: rig, tracing, gradients and glow, particles, and fixing.
-- Untested: original work with no reference. The gate does not open for it yet.
+- The checker scores frames against references.
+- The show engine, the effort budget, and the style engine are in the tree and covered by the test suite.
+- Drawing skills are the active training frontier. DrawSteward works on them every 30 minutes (see above).
+- Untested in public: original work with no reference, at production quality.
 
-**Roadmap:** finish the five authoring tools. Then the Seg4 v5 true clone. Then ten new sequences. Then a native Skia renderer with no browser.
+**Roadmap:** bring the drawing skills to a real reference standard. Then original episodes with no reference.
 
 Full method and history: [benchmark/README.md](benchmark/README.md).
 
 ## Development
 
-The stored GitHub credential only works for `api.github.com`. Pushes go through the git database API:
-
-```bash
-~/workspace/custom-connectors/custom.legacy-github/bin/gh_push.py \
-  --repo richardsondx/headless-motion --branch main --message "msg" \
-  $(git ls-files | awk '{print $1"="$1}')
-```
+- **Node:** version 20 or newer.
+- **Install:** `npm install`.
+- **Test:** `npm test` runs the full suite.
+- **CLI:** the `hme` command starts at `src/cli/hme.mjs`.
 
 ## Author
 
