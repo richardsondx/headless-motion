@@ -46,6 +46,23 @@ export const TOPOLOGY_TOLERANCE = 0.001;
 /** Character bone -> scene node.rig field. The only mapped bones. */
 export const BONE_TO_RIG_FIELD = Object.freeze({ upperArm: "L1", forearm: "L2" });
 
+/**
+ * Character format v2 (hme.character/2.0) wiring. A v2 file has paired
+ * limbs, so there is no plain "upperArm" bone. The scene rig is still
+ * the single 2-bone arm: the RIGHT arm drives it, because the v1->v2
+ * converter (src/character/convert.mjs) remaps the v1 single chain to
+ * the right side, so a converted character keeps the arm it always had
+ * as the render-effective one. The left arm and both legs have no
+ * scene-rig field yet: their px lengths are recorded in the applied
+ * entry's `limbs` record (never dropped silently), and the bones that
+ * remain unmapped are the trunk bones (pelvis, spine, neck, head).
+ */
+export const BONE_TO_RIG_FIELD_V2 = Object.freeze({ upperArmR: "L1", forearmR: "L2" });
+export const PAIRED_LIMB_BONES_V2 = Object.freeze([
+  "upperArmL", "forearmL", "upperArmR", "forearmR",
+  "upperLegL", "lowerLegL", "upperLegR", "lowerLegR",
+]);
+
 export class CharacterLoaderError extends Error {
   constructor(code, path, message) {
     super(message);
@@ -160,8 +177,10 @@ export function resolveCharacterNodes(scene, { characters, cast, registry } = {}
       throw err("CHARACTER_RIG_INCOMPLETE", `/nodes/${node.id}/rig/figureHeight`, `node "${node.id}" for character "${characterRef(character.meta.id, character.meta.version)}" has no usable figureHeight (rig.figureHeight or node box height) to convert normalised bone lengths to px`);
     }
     const byId = new Map(character.rig.bones.map((b) => [b.id, b]));
+    const isV2 = character.schema === "hme.character/2.0";
+    const fieldMap = isV2 ? BONE_TO_RIG_FIELD_V2 : BONE_TO_RIG_FIELD;
     const bones = {};
-    for (const [boneId, field] of Object.entries(BONE_TO_RIG_FIELD)) {
+    for (const [boneId, field] of Object.entries(fieldMap)) {
       const bone = byId.get(boneId);
       if (!bone) continue;
       const expectedPx = bonePx(bone.length, figureHeight);
@@ -173,6 +192,16 @@ export function resolveCharacterNodes(scene, { characters, cast, registry } = {}
       bones[boneId] = { length: bone.length, px: expectedPx, scenePxBefore, filled: scenePxBefore === null, overridden };
       if (overridden) overrides.push({ instanceId: entry.instanceId ?? null, node: node.id, characterRef: characterRef(character.meta.id, character.meta.version), field, bone: boneId, scenePxBefore, characterPx: expectedPx });
     }
+    // V2 paired limbs with no scene-rig field: recorded with their px
+    // lengths at this figure height, so a bone change in the v2 file is
+    // visible in the report for every limb, not only the right arm.
+    const limbs = {};
+    if (isV2) {
+      for (const boneId of PAIRED_LIMB_BONES_V2) {
+        const bone = byId.get(boneId);
+        if (bone) limbs[boneId] = { length: bone.length, px: bonePx(bone.length, figureHeight) };
+      }
+    }
     applied.push({
       instanceId: entry.instanceId ?? null,
       node: node.id,
@@ -180,8 +209,11 @@ export function resolveCharacterNodes(scene, { characters, cast, registry } = {}
       characterHash,
       figureHeight,
       bones,
+      ...(isV2 ? { limbs } : {}),
       rigSnapshot: canonicalClone(character.rig),
-      unmappedBones: character.rig.bones.map((b) => b.id).filter((id) => !(id in BONE_TO_RIG_FIELD)),
+      unmappedBones: character.rig.bones
+        .map((b) => b.id)
+        .filter((id) => !(id in fieldMap) && !(id in limbs)),
       stateOverrideKeys: entry.override ? Object.keys(entry.override).sort() : [],
     });
   }

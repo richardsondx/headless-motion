@@ -84,6 +84,7 @@
 // frame. The keyframes file never edits the rig file.
 import { readFileSync } from "node:fs";
 import { validateRig } from "./validate.mjs";
+import { validateCharacter2 } from "../character/define.mjs";
 
 export const KEYFRAMES_VERSION = "hme.rig-keyframes/1.0";
 const VALUE_FIELDS = ["x", "y", "scale", "rotation", "opacity"];
@@ -369,4 +370,107 @@ export function expandRig(rig, keyframes, scene) {
       unimplemented: [],
     },
   };
+}
+
+// ---------------------------------------------------------------------------
+// Character format v2 wiring (FIRST-PR remainder, steward/rig-v2-wiring).
+//
+// A v2 character file (hme.character/2.0) carries bones with normalised
+// pivots, not a hme.rig/1.0 rig. character2ToRig bridges the two: it
+// validates the v2 file with validateCharacter2 (a bad file is refused
+// with the v2 named error, never half-converted), then builds the
+// equivalent hme.rig/1.0 rig so expandRig above runs unchanged.
+//
+// Documented choices:
+//   - One part per bone, and the part's scene node is named by the bone
+//     id (upperArmR, forearmL, ...). A scene that wants a v2 character
+//     expanded names its nodes by bone id.
+//   - One rotate joint per bone, id "<bone>-joint", parented to the
+//     parent bone's joint, so the joint chain is the bone chain.
+//   - Joint positions are the bones' proximal ends in a rest layout,
+//     NOT the v2 pivot field: that field is a within-part coordinate
+//     (0.5, 0.9 means near the bottom of the part's own box), while
+//     expandRig needs scene coordinates. The rest layout is fixed and
+//     documented here: figure box 200x400 by default, spine and head
+//     stack straight up from the pelvis joint, limbs hang straight
+//     down, shoulders sit 30 px either side of the spine top, hips
+//     14 px either side of the pelvis joint, and the pelvis joint
+//     stands one full leg length above the box bottom. Bone lengths
+//     are fractions of the box height, as in the v2 file.
+//   - Part kind is derived from the bone name: arm bones are "arm",
+//     leg bones are "leg", head is "head", everything else is "body".
+//     Those are the kinds hme.rig/1.0 allows.
+//   - Poses are the character file's own poses, states unchanged: v2
+//     pose states already name bones, and bones are the parts here.
+// Nothing about the v1 path changes: expandRig on a v1 rig produces
+// exactly the tracks it produced before this bridge existed.
+const KIND_BY_BONE = (id) =>
+  /Arm/.test(id) ? "arm" : /Leg/.test(id) ? "leg" : id === "head" ? "head" : "body";
+
+/**
+ * Build a hme.rig/1.0 rig from a hme.character/2.0 document.
+ * @param {any} doc parsed v2 character file
+ * @param {{origin?:{x:number,y:number}, width?:number, height?:number, fps?:number, duration?:number}} [opts]
+ * @returns {any} a rig that validateRig accepts and expandRig consumes
+ * @throws {Error} "CHARACTER2: <code>: <message>" on an invalid v2 file
+ */
+export function character2ToRig(doc, opts = {}) {
+  const { errors } = validateCharacter2(doc ?? {});
+  if (errors.length) {
+    fail(`CHARACTER2: ${errors[0].code}: ${errors[0].message}`);
+  }
+  const origin = opts.origin ?? { x: 0, y: 0 };
+  const width = opts.width ?? 200;
+  const height = opts.height ?? 400;
+  const len = (id) => doc.rig.bones.find((b) => b.id === id).length * height;
+  const cx = origin.x + width / 2;
+  const legLen = len("upperLegL") + len("lowerLegL");
+  const pelvisJoint = { x: cx, y: origin.y + height - legLen };
+  const spineLowerJoint = { x: cx, y: pelvisJoint.y - len("pelvis") };
+  const spineUpperJoint = { x: cx, y: spineLowerJoint.y - len("spineLower") };
+  const spineTop = spineUpperJoint.y - len("spineUpper");
+  const jointAt = {
+    pelvis: pelvisJoint,
+    spineLower: spineLowerJoint,
+    spineUpper: spineUpperJoint,
+    neck: { x: cx, y: spineTop },
+    head: { x: cx, y: spineTop - len("neck") },
+    upperArmL: { x: cx - 30, y: spineTop },
+    upperArmR: { x: cx + 30, y: spineTop },
+    forearmL: { x: cx - 30, y: spineTop + len("upperArmL") },
+    forearmR: { x: cx + 30, y: spineTop + len("upperArmR") },
+    upperLegL: { x: cx - 14, y: pelvisJoint.y },
+    upperLegR: { x: cx + 14, y: pelvisJoint.y },
+    lowerLegL: { x: cx - 14, y: pelvisJoint.y + len("upperLegL") },
+    lowerLegR: { x: cx + 14, y: pelvisJoint.y + len("upperLegR") },
+  };
+  return {
+    schema: "hme.rig/1.0",
+    meta: { id: `${doc.meta.id}-v2`, fps: opts.fps ?? 24, duration: opts.duration ?? 120 },
+    character: { id: doc.meta.id, name: doc.meta.name },
+    parts: doc.rig.bones.map((b) => ({ id: b.id, kind: KIND_BY_BONE(b.id), node: b.id })),
+    joints: doc.rig.bones.map((b) => ({
+      id: `${b.id}-joint`,
+      part: b.id,
+      pivot: { x: fmt3(jointAt[b.id].x), y: fmt3(jointAt[b.id].y) },
+      mode: "rotate",
+      parent: b.parent === null ? null : `${b.parent}-joint`,
+    })),
+    poses: (doc.poses ?? []).map((p) => ({
+      id: p.id,
+      states: p.states.map((s) => ({ ...s })),
+    })),
+  };
+}
+
+/**
+ * Expand a v2 character's poses into a scene, through character2ToRig
+ * and expandRig. `keys` is the plain key list ([{frame, pose}]); the
+ * keyframes envelope and its rig id are built here, from the character.
+ * @returns the expandRig result: {scene, summary}
+ */
+export function expandCharacter2(doc, keys, scene, opts = {}) {
+  const rig = character2ToRig(doc, opts);
+  const keyframes = { schema: KEYFRAMES_VERSION, rig: rig.meta.id, keys };
+  return expandRig(rig, keyframes, scene);
 }

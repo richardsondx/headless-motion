@@ -28,6 +28,15 @@ export const canonicalClone = (value) => JSON.parse(canonicalStringify(value));
 function resolveCast(entry, character) {
   const o = entry.override || {};
   const pose = character.poses.find((p) => p.id === (o.pose ?? character.poses[0].id));
+  // Character format v2 (hme.character/2.0) wiring: a v2 file carries
+  // no visemes and no assets (voice and asset slots are not part of the
+  // v2 format), and it carries anchors instead. Missing v1-only fields
+  // resolve to empty lists, never to a crash, and a v2 cast entry gains
+  // the character's anchors so the episode layer can name a hand or a
+  // foot without re-reading the character file. V1 cast entries keep
+  // exactly their old shape: no anchors field is added for them, so
+  // existing v1 bundles stay byte-identical.
+  const isV2 = character.schema === "hme.character/2.0";
   return {
     instanceId: entry.instanceId,
     characterId: character.meta.id,
@@ -36,8 +45,9 @@ function resolveCast(entry, character) {
     node: entry.node,
     // Topology snapshot: copied from the character file, never from a scene.
     rig: canonicalClone(character.rig),
-    visemes: character.visemes.map((v) => v.id),
-    assets: canonicalClone(character.assets),
+    visemes: (character.visemes ?? []).map((v) => v.id),
+    assets: canonicalClone(character.assets ?? []),
+    ...(isV2 ? { anchors: canonicalClone(character.anchors ?? []) } : {}),
     // State only, from the episode cast override.
     state: {
       position: o.position ?? { x: 0, y: 0 },
