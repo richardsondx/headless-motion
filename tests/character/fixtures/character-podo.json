@@ -1,0 +1,249 @@
+{
+  "anchors": [
+    {
+      "id": "handL",
+      "kind": "hand",
+      "parent": "forearmL",
+      "side": "left"
+    },
+    {
+      "id": "handR",
+      "kind": "hand",
+      "parent": "forearmR",
+      "side": "right"
+    },
+    {
+      "id": "footL",
+      "kind": "foot",
+      "parent": "lowerLegL",
+      "side": "left"
+    },
+    {
+      "id": "footR",
+      "kind": "foot",
+      "parent": "lowerLegR",
+      "side": "right"
+    }
+  ],
+  "colours": {
+    "belly": "#fefae0",
+    "fur": "#bc6c25"
+  },
+  "costumes": [
+    {
+      "id": "default",
+      "palette": {
+        "shirt": "#bc6c25"
+      }
+    }
+  ],
+  "expressions": [
+    "neutral",
+    "happy",
+    "sleepy"
+  ],
+  "meta": {
+    "id": "podo",
+    "name": "Podo",
+    "version": "2.0.0"
+  },
+  "poses": [
+    {
+      "id": "idle",
+      "states": [
+        {
+          "part": "spineUpper",
+          "rotation": 0
+        },
+        {
+          "part": "head",
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "id": "wave",
+      "states": [
+        {
+          "part": "upperArmR",
+          "rotation": -60
+        },
+        {
+          "part": "forearmR",
+          "rotation": 20
+        }
+      ]
+    },
+    {
+      "id": "point-left",
+      "states": [
+        {
+          "part": "upperArmL",
+          "rotation": -80
+        }
+      ]
+    }
+  ],
+  "rig": {
+    "bones": [
+      {
+        "id": "pelvis",
+        "length": 0.1,
+        "maxAngleDeg": 10,
+        "minAngleDeg": -10,
+        "parent": null,
+        "pivot": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      {
+        "id": "spineLower",
+        "length": 0.07,
+        "maxAngleDeg": 10,
+        "minAngleDeg": -10,
+        "parent": "pelvis",
+        "pivot": {
+          "x": 0.5,
+          "y": 0.9
+        }
+      },
+      {
+        "id": "spineUpper",
+        "length": 0.07,
+        "maxAngleDeg": 10,
+        "minAngleDeg": -10,
+        "parent": "spineLower",
+        "pivot": {
+          "x": 0.5,
+          "y": 0.9
+        }
+      },
+      {
+        "id": "neck",
+        "length": 0.03,
+        "maxAngleDeg": 20,
+        "minAngleDeg": -20,
+        "parent": "spineUpper",
+        "pivot": {
+          "x": 0.5,
+          "y": 0.2
+        }
+      },
+      {
+        "id": "head",
+        "length": 0.2,
+        "maxAngleDeg": 30,
+        "minAngleDeg": -30,
+        "parent": "neck",
+        "pivot": {
+          "x": 0.5,
+          "y": 0.1
+        }
+      },
+      {
+        "id": "upperArmL",
+        "length": 0.1,
+        "maxAngleDeg": 90,
+        "minAngleDeg": -90,
+        "parent": "spineUpper",
+        "pivot": {
+          "x": 0.2,
+          "y": 0.3
+        }
+      },
+      {
+        "id": "forearmL",
+        "length": 0.09,
+        "maxAngleDeg": 140,
+        "minAngleDeg": 0,
+        "parent": "upperArmL",
+        "pivot": {
+          "x": 0.5,
+          "y": 0.9
+        }
+      },
+      {
+        "id": "upperArmR",
+        "length": 0.1,
+        "maxAngleDeg": 90,
+        "minAngleDeg": -90,
+        "parent": "spineUpper",
+        "pivot": {
+          "x": 0.8,
+          "y": 0.3
+        }
+      },
+      {
+        "id": "forearmR",
+        "length": 0.09,
+        "maxAngleDeg": 140,
+        "minAngleDeg": 0,
+        "parent": "upperArmR",
+        "pivot": {
+          "x": 0.5,
+          "y": 0.9
+        }
+      },
+      {
+        "id": "upperLegL",
+        "length": 0.11,
+        "maxAngleDeg": 60,
+        "minAngleDeg": -60,
+        "parent": "pelvis",
+        "pivot": {
+          "x": 0.4,
+          "y": 0.9
+        }
+      },
+      {
+        "id": "lowerLegL",
+        "length": 0.1,
+        "maxAngleDeg": 120,
+        "minAngleDeg": 0,
+        "parent": "upperLegL",
+        "pivot": {
+          "x": 0.5,
+          "y": 0.9
+        }
+      },
+      {
+        "id": "upperLegR",
+        "length": 0.11,
+        "maxAngleDeg": 60,
+        "minAngleDeg": -60,
+        "parent": "pelvis",
+        "pivot": {
+          "x": 0.6,
+          "y": 0.9
+        }
+      },
+      {
+        "id": "lowerLegR",
+        "length": 0.1,
+        "maxAngleDeg": 120,
+        "minAngleDeg": 0,
+        "parent": "upperLegR",
+        "pivot": {
+          "x": 0.5,
+          "y": 0.9
+        }
+      }
+    ],
+    "headTurn": {
+      "max": 1,
+      "min": 0,
+      "views": [
+        "front",
+        "three-quarter",
+        "profile"
+      ]
+    },
+    "views": {
+      "front": {},
+      "profile": {},
+      "threeQuarter": {}
+    }
+  },
+  "schema": "hme.character/2.0"
+}
