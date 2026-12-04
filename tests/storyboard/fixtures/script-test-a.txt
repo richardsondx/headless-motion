@@ -1,0 +1,59 @@
+# Test A — preschool cartoon (hme.script/1.0).
+# 60-90s, 3 scenes, 2 characters (Milo and Nia), same house,
+# one carried prop (the toy ball) across scenes.
+# Scene 1: two characters converse. Scene 2: one runs across the
+# room. Scene 3: one picks up a toy, sits down, laughs, the other
+# reacts differently (surprise, not laughter).
+# Durations are derived by the shotlist, never written here:
+# dialogue at 2.5 words/sec, pauses as written, directions at fixed
+# clip-derived frame counts. Expected total is about 61s at 24 fps.
+
+TITLE: The Red Ball
+LOCATION: house@1.0.0
+PROP: toy-ball@1.0.0 carried by milo-1
+CAST: milo-1 = milo@1.0.0 at 700, 500
+CAST: nia-1 = nia@1.0.0 at 1200, 500
+
+SCENE 1: Milo shows the ball
+CAMERA: wide
+SFX: birds outside
+MILO: Hello Nia, look at this ball! [pause 24]
+NIA: Wow, it is so red and round! [pause 12]
+MILO: It bounces high and rolls fast.
+NIA: Can we play with it outside? [pause 24]
+[Milo looks at Nia]
+[Nia waves]
+NIA: It is my favourite colour too.
+MILO: Let us roll it back and forth. [pause 24]
+[Milo points at the ball]
+
+SCENE 2: Milo runs across the room
+CAMERA: wide
+AT: milo-1 700, 500
+AT: nia-1 1200, 500
+MILO: Watch me run across the room! [pause 12]
+[Milo runs across the room]
+NIA: You are so fast, Milo!
+[Nia looks at Milo]
+[Milo turns around]
+MILO: See, I am back already!
+NIA: Run again, but slower this time.
+MILO: Running makes my legs feel strong. [pause 24]
+NIA: Next time I will race you.
+
+SCENE 3: Milo picks up the toy
+CAMERA: medium
+AT: milo-1 700, 500
+AT: nia-1 1200, 500
+MILO: Here is the ball again.
+[Milo picks up the toy]
+[Milo sits down]
+[Milo laughs]
+[Nia reacts with surprise]
+NIA: You look so happy, Milo.
+[Milo smiles]
+MILO: The ball feels soft in my hand.
+NIA: Can I hold it after you? [pause 24]
+[Milo stands up]
+MILO: Yes, here you go. [pause 12]
+[Milo puts the toy down]

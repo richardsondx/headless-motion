@@ -1,0 +1,922 @@
+{
+  "gate": "P4 proof gate",
+  "generatedBy": "tests/qa/proof-gate-p4.mjs — run, not hand-written; exit 0 only when every expectation matched",
+  "schemaNote": "geometry reports are hme.qa/1.0 (unchanged schema); this file is the proof-gate record around them",
+  "geometry": {
+    "engine": "src/qa/engine.mjs runQA, thresholds as implemented (bone variance 0.1%, jump 15%, accel 3x + 10% absolute, loop pose 1e-4, loop velocity 1%)",
+    "cases": [
+      {
+        "id": "G-clean-walk",
+        "whatBroken": "nothing (clean compiler walk, 49 frames)",
+        "expected": "pass",
+        "verdict": "pass",
+        "framesExamined": 49,
+        "failedCodes": [],
+        "checks": [
+          {
+            "id": "bone-ik",
+            "status": "pass",
+            "measured": 0,
+            "threshold": 0.1,
+            "unit": "% of rig bone length",
+            "failures": []
+          },
+          {
+            "id": "kinematics",
+            "status": "pass",
+            "measured": 12.556,
+            "threshold": 15,
+            "unit": "% of limb length per frame",
+            "failures": []
+          },
+          {
+            "id": "loop-parity",
+            "status": "skip",
+            "measured": null,
+            "threshold": 0.0001,
+            "unit": "fraction of limb length",
+            "failures": []
+          },
+          {
+            "id": "helpers",
+            "status": "pass",
+            "measured": 0,
+            "threshold": 2,
+            "unit": "px",
+            "failures": []
+          }
+        ]
+      },
+      {
+        "id": "G-clean-loop",
+        "whatBroken": "nothing (clean 49-frame periodic in-place loop)",
+        "expected": "pass",
+        "verdict": "pass",
+        "framesExamined": 49,
+        "failedCodes": [],
+        "checks": [
+          {
+            "id": "bone-ik",
+            "status": "pass",
+            "measured": 0,
+            "threshold": 0.1,
+            "unit": "% of rig bone length",
+            "failures": []
+          },
+          {
+            "id": "kinematics",
+            "status": "pass",
+            "measured": 8.724,
+            "threshold": 15,
+            "unit": "% of limb length per frame",
+            "failures": []
+          },
+          {
+            "id": "loop-parity",
+            "status": "pass",
+            "measured": 0,
+            "threshold": 0.0001,
+            "unit": "fraction of limb length",
+            "failures": []
+          },
+          {
+            "id": "helpers",
+            "status": "pass",
+            "measured": 0,
+            "threshold": 2,
+            "unit": "px",
+            "failures": []
+          }
+        ]
+      },
+      {
+        "id": "G-broken-limb",
+        "whatBroken": "left arm target pushed to 1.5x reach at frame 24 (targetUnits {x:1.5,y:0})",
+        "expected": "fail QA_IK_UNREACHABLE frame 24",
+        "verdict": "fail",
+        "framesExamined": 49,
+        "failedCodes": [
+          "QA_IK_UNREACHABLE",
+          "QA_BONE_LENGTH_VARIANCE"
+        ],
+        "checkCode": "QA_IK_UNREACHABLE",
+        "frame": 24,
+        "measured": 1.5,
+        "threshold": 1,
+        "secondFailure": {
+          "code": "QA_BONE_LENGTH_VARIANCE",
+          "frame": 24,
+          "measured": 50,
+          "threshold": 0.1
+        },
+        "checks": [
+          {
+            "id": "bone-ik",
+            "status": "fail",
+            "measured": 50,
+            "threshold": 0.1,
+            "unit": "% of rig bone length",
+            "failures": [
+              {
+                "code": "QA_IK_UNREACHABLE",
+                "frame": 24,
+                "measured": 1.5,
+                "threshold": 1,
+                "detail": "left hand target distance 1.5 L exceeds 1 L"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 24,
+                "measured": 50,
+                "threshold": 0.1,
+                "detail": "left hand target 1.5 L would need bones stretched 50% to reach"
+              }
+            ]
+          },
+          {
+            "id": "kinematics",
+            "status": "pass",
+            "measured": 12.556,
+            "threshold": 15,
+            "unit": "% of limb length per frame",
+            "failures": []
+          },
+          {
+            "id": "loop-parity",
+            "status": "skip",
+            "measured": null,
+            "threshold": 0.0001,
+            "unit": "fraction of limb length",
+            "failures": []
+          },
+          {
+            "id": "helpers",
+            "status": "pass",
+            "measured": 0,
+            "threshold": 2,
+            "unit": "px",
+            "failures": []
+          }
+        ]
+      },
+      {
+        "id": "G-proportion-drift",
+        "whatBroken": "upper arm 52->57.2 px (+10%), forearm 48->41.8 px (-12.9%), total reach unchanged at 99 px, all 5 frames",
+        "expected": "fail QA_BONE_LENGTH_VARIANCE, no QA_IK_UNREACHABLE, kinematics pass",
+        "verdict": "fail",
+        "framesExamined": 5,
+        "failedCodes": [
+          "QA_BONE_LENGTH_VARIANCE"
+        ],
+        "checkCode": "QA_BONE_LENGTH_VARIANCE",
+        "frame": 0,
+        "measured": 12.917,
+        "threshold": 0.1,
+        "unreachablePresent": false,
+        "kinematicsStatus": "pass",
+        "checks": [
+          {
+            "id": "bone-ik",
+            "status": "fail",
+            "measured": 12.917,
+            "threshold": 0.1,
+            "unit": "% of rig bone length",
+            "failures": [
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 0,
+                "measured": 10,
+                "threshold": 0.1,
+                "detail": "upperArm shoulderleft-elbowleft measures 57.2 px vs rig 52 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 0,
+                "measured": 12.917,
+                "threshold": 0.1,
+                "detail": "forearm elbowleft-handleft measures 41.8 px vs rig 48 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 0,
+                "measured": 10,
+                "threshold": 0.1,
+                "detail": "upperArm shoulderright-elbowright measures 57.2 px vs rig 52 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 0,
+                "measured": 12.917,
+                "threshold": 0.1,
+                "detail": "forearm elbowright-handright measures 41.8 px vs rig 48 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 1,
+                "measured": 10,
+                "threshold": 0.1,
+                "detail": "upperArm shoulderleft-elbowleft measures 57.2 px vs rig 52 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 1,
+                "measured": 12.917,
+                "threshold": 0.1,
+                "detail": "forearm elbowleft-handleft measures 41.8 px vs rig 48 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 1,
+                "measured": 10,
+                "threshold": 0.1,
+                "detail": "upperArm shoulderright-elbowright measures 57.2 px vs rig 52 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 1,
+                "measured": 12.917,
+                "threshold": 0.1,
+                "detail": "forearm elbowright-handright measures 41.8 px vs rig 48 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 2,
+                "measured": 10,
+                "threshold": 0.1,
+                "detail": "upperArm shoulderleft-elbowleft measures 57.2 px vs rig 52 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 2,
+                "measured": 12.917,
+                "threshold": 0.1,
+                "detail": "forearm elbowleft-handleft measures 41.8 px vs rig 48 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 2,
+                "measured": 10,
+                "threshold": 0.1,
+                "detail": "upperArm shoulderright-elbowright measures 57.2 px vs rig 52 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 2,
+                "measured": 12.917,
+                "threshold": 0.1,
+                "detail": "forearm elbowright-handright measures 41.8 px vs rig 48 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 3,
+                "measured": 10,
+                "threshold": 0.1,
+                "detail": "upperArm shoulderleft-elbowleft measures 57.2 px vs rig 52 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 3,
+                "measured": 12.917,
+                "threshold": 0.1,
+                "detail": "forearm elbowleft-handleft measures 41.8 px vs rig 48 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 3,
+                "measured": 10,
+                "threshold": 0.1,
+                "detail": "upperArm shoulderright-elbowright measures 57.2 px vs rig 52 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 3,
+                "measured": 12.917,
+                "threshold": 0.1,
+                "detail": "forearm elbowright-handright measures 41.8 px vs rig 48 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 4,
+                "measured": 10,
+                "threshold": 0.1,
+                "detail": "upperArm shoulderleft-elbowleft measures 57.2 px vs rig 52 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 4,
+                "measured": 12.917,
+                "threshold": 0.1,
+                "detail": "forearm elbowleft-handleft measures 41.8 px vs rig 48 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 4,
+                "measured": 10,
+                "threshold": 0.1,
+                "detail": "upperArm shoulderright-elbowright measures 57.2 px vs rig 52 px"
+              },
+              {
+                "code": "QA_BONE_LENGTH_VARIANCE",
+                "frame": 4,
+                "measured": 12.917,
+                "threshold": 0.1,
+                "detail": "forearm elbowright-handright measures 41.8 px vs rig 48 px"
+              }
+            ]
+          },
+          {
+            "id": "kinematics",
+            "status": "pass",
+            "measured": 0,
+            "threshold": 15,
+            "unit": "% of limb length per frame",
+            "failures": []
+          },
+          {
+            "id": "loop-parity",
+            "status": "skip",
+            "measured": null,
+            "threshold": 0.0001,
+            "unit": "fraction of limb length",
+            "failures": []
+          },
+          {
+            "id": "helpers",
+            "status": "pass",
+            "measured": 0,
+            "threshold": 2,
+            "unit": "px",
+            "failures": []
+          }
+        ]
+      },
+      {
+        "id": "G-broken-loop",
+        "whatBroken": "loop last frame (48) left shoulder +2 deg vs frame 0",
+        "expected": "fail QA_LOOP_POSE_DELTA frame 48",
+        "verdict": "fail",
+        "framesExamined": 49,
+        "failedCodes": [
+          "QA_LOOP_POSE_DELTA",
+          "QA_LOOP_VELOCITY"
+        ],
+        "checkCode": "QA_LOOP_POSE_DELTA",
+        "frame": 48,
+        "measured": 0.018,
+        "threshold": 0.0001,
+        "checks": [
+          {
+            "id": "bone-ik",
+            "status": "pass",
+            "measured": 0,
+            "threshold": 0.1,
+            "unit": "% of rig bone length",
+            "failures": []
+          },
+          {
+            "id": "kinematics",
+            "status": "pass",
+            "measured": 12.091,
+            "threshold": 15,
+            "unit": "% of limb length per frame",
+            "failures": []
+          },
+          {
+            "id": "loop-parity",
+            "status": "fail",
+            "measured": 0.034,
+            "threshold": 0.0001,
+            "unit": "fraction of limb length",
+            "failures": [
+              {
+                "code": "QA_LOOP_POSE_DELTA",
+                "frame": 48,
+                "measured": 0.018,
+                "threshold": 0.0001,
+                "detail": "elbowleft differs by 1.815 px (0.018 of limb) between frame 0 and frame 48"
+              },
+              {
+                "code": "QA_LOOP_VELOCITY",
+                "frame": 48,
+                "measured": 1.812,
+                "threshold": 1,
+                "detail": "elbowleft boundary velocity differs by 1.812% of limb per frame (out of frame 0: 4.696%, into frame 48: 6.509%)"
+              },
+              {
+                "code": "QA_LOOP_POSE_DELTA",
+                "frame": 48,
+                "measured": 0.034,
+                "threshold": 0.0001,
+                "detail": "handleft differs by 3.372 px (0.034 of limb) between frame 0 and frame 48"
+              },
+              {
+                "code": "QA_LOOP_VELOCITY",
+                "frame": 48,
+                "measured": 3.367,
+                "threshold": 1,
+                "detail": "handleft boundary velocity differs by 3.367% of limb per frame (out of frame 0: 8.724%, into frame 48: 12.091%)"
+              }
+            ]
+          },
+          {
+            "id": "helpers",
+            "status": "pass",
+            "measured": 0,
+            "threshold": 2,
+            "unit": "px",
+            "failures": []
+          }
+        ]
+      },
+      {
+        "id": "G-joint-jump",
+        "whatBroken": "left shoulder +60 deg for one frame only (frame 12)",
+        "expected": "fail QA_JOINT_JUMP frame 12",
+        "verdict": "fail",
+        "framesExamined": 49,
+        "failedCodes": [
+          "QA_IK_POP",
+          "QA_POLE_FLIP",
+          "QA_JOINT_JUMP",
+          "QA_ACCELERATION_SPIKE"
+        ],
+        "checkCode": "QA_JOINT_JUMP",
+        "frame": 12,
+        "measured": 47.88,
+        "threshold": 15,
+        "checks": [
+          {
+            "id": "bone-ik",
+            "status": "fail",
+            "measured": 0,
+            "threshold": 0.1,
+            "unit": "% of rig bone length",
+            "failures": [
+              {
+                "code": "QA_IK_POP",
+                "frame": 12,
+                "measured": 54.824,
+                "threshold": 30,
+                "detail": "left arm angle changed 54.824 deg in one frame (limit 30)"
+              },
+              {
+                "code": "QA_IK_POP",
+                "frame": 13,
+                "measured": 65.176,
+                "threshold": 30,
+                "detail": "left arm angle changed 65.176 deg in one frame (limit 30)"
+              },
+              {
+                "code": "QA_POLE_FLIP",
+                "frame": 13,
+                "measured": 65.176,
+                "threshold": 30,
+                "detail": "left elbow side flipped with a 65.176 deg shoulder jump in one frame"
+              }
+            ]
+          },
+          {
+            "id": "kinematics",
+            "status": "fail",
+            "measured": 104.055,
+            "threshold": 15,
+            "unit": "% of limb length per frame",
+            "failures": [
+              {
+                "code": "QA_JOINT_JUMP",
+                "frame": 12,
+                "measured": 47.88,
+                "threshold": 15,
+                "detail": "elbowleft moved 47.88 px (47.88% of 100 px limb) in one frame"
+              },
+              {
+                "code": "QA_JOINT_JUMP",
+                "frame": 13,
+                "measured": 56.014,
+                "threshold": 15,
+                "detail": "elbowleft moved 56.014 px (56.014% of 100 px limb) in one frame"
+              },
+              {
+                "code": "QA_ACCELERATION_SPIKE",
+                "frame": 11,
+                "measured": 48.217,
+                "threshold": 3,
+                "detail": "elbowleft acceleration 51.879 px/frame^2 (51.879% of limb) is 48.217x the local baseline 1.076 px/frame^2"
+              },
+              {
+                "code": "QA_ACCELERATION_SPIKE",
+                "frame": 12,
+                "measured": 96.462,
+                "threshold": 3,
+                "detail": "elbowleft acceleration 103.789 px/frame^2 (103.789% of limb) is 96.462x the local baseline 1.076 px/frame^2"
+              },
+              {
+                "code": "QA_ACCELERATION_SPIKE",
+                "frame": 13,
+                "measured": 48.784,
+                "threshold": 3,
+                "detail": "elbowleft acceleration 52.489 px/frame^2 (52.489% of limb) is 48.784x the local baseline 1.076 px/frame^2"
+              },
+              {
+                "code": "QA_JOINT_JUMP",
+                "frame": 12,
+                "measured": 88.944,
+                "threshold": 15,
+                "detail": "handleft moved 88.944 px (88.944% of 100 px limb) in one frame"
+              },
+              {
+                "code": "QA_JOINT_JUMP",
+                "frame": 13,
+                "measured": 104.055,
+                "threshold": 15,
+                "detail": "handleft moved 104.055 px (104.055% of 100 px limb) in one frame"
+              },
+              {
+                "code": "QA_ACCELERATION_SPIKE",
+                "frame": 11,
+                "measured": 48.217,
+                "threshold": 3,
+                "detail": "handleft acceleration 96.374 px/frame^2 (96.374% of limb) is 48.217x the local baseline 1.999 px/frame^2"
+              },
+              {
+                "code": "QA_ACCELERATION_SPIKE",
+                "frame": 12,
+                "measured": 96.462,
+                "threshold": 3,
+                "detail": "handleft acceleration 192.804 px/frame^2 (192.804% of limb) is 96.462x the local baseline 1.999 px/frame^2"
+              },
+              {
+                "code": "QA_ACCELERATION_SPIKE",
+                "frame": 13,
+                "measured": 48.784,
+                "threshold": 3,
+                "detail": "handleft acceleration 97.507 px/frame^2 (97.507% of limb) is 48.784x the local baseline 1.999 px/frame^2"
+              }
+            ]
+          },
+          {
+            "id": "loop-parity",
+            "status": "skip",
+            "measured": null,
+            "threshold": 0.0001,
+            "unit": "fraction of limb length",
+            "failures": []
+          },
+          {
+            "id": "helpers",
+            "status": "pass",
+            "measured": 0,
+            "threshold": 2,
+            "unit": "px",
+            "failures": []
+          }
+        ]
+      }
+    ]
+  },
+  "pixel": {
+    "cli": "python3 src/qa/cli.py, checks 4-7",
+    "lpips": "UNMEASURED everywhere: torch/lpips is not installed; LPIPS blocks a PASS gate by design (gate UNMEASURED, never a fake pass)",
+    "cases": [
+      {
+        "id": "P-clean-static",
+        "whatBroken": "nothing (8 identical frames)",
+        "expected": "flicker PASS, seam PASS, LPIPS UNMEASURED, gate UNMEASURED, exit 1",
+        "gate": "UNMEASURED",
+        "exitCode": 1,
+        "flickerSsim": {
+          "code": "P4-FLICKER-SSIM",
+          "frame": null,
+          "value": 0,
+          "threshold": 0.05,
+          "comparator": "<=",
+          "status": "PASS",
+          "detail": "worst consecutive SSIM 1.0000"
+        },
+        "loopSeamSsim": {
+          "code": "P4-LOOP-SEAM-SSIM",
+          "frame": 7,
+          "value": 1,
+          "threshold": 0.98,
+          "comparator": ">=",
+          "status": "PASS",
+          "detail": "final frame vs frame 0"
+        },
+        "loopSeamLpips": {
+          "code": "P4-LOOP-SEAM-LPIPS",
+          "frame": 7,
+          "value": null,
+          "threshold": 0.02,
+          "comparator": "<=",
+          "status": "UNMEASURED",
+          "detail": "final frame vs frame 0; LPIPS unavailable (torch/lpips not installed)"
+        }
+      },
+      {
+        "id": "P-flash",
+        "whatBroken": "frame 4 replaced with solid black (one-frame flash)",
+        "expected": "fail P4-FLICKER-SSIM frame 5, drop >0.05, gate FAIL",
+        "gate": "FAIL",
+        "exitCode": 1,
+        "checkCode": "P4-FLICKER-SSIM",
+        "frame": 5,
+        "measured": 0.9998,
+        "threshold": 0.05,
+        "status": "FAIL"
+      },
+      {
+        "id": "P-open-loop",
+        "whatBroken": "final frame (7) replaced with solid black (loop does not close)",
+        "expected": "fail P4-LOOP-SEAM-SSIM frame 7, SSIM <0.98, gate FAIL",
+        "gate": "FAIL",
+        "exitCode": 1,
+        "checkCode": "P4-LOOP-SEAM-SSIM",
+        "frame": 7,
+        "measured": 0.0002,
+        "threshold": 0.98,
+        "status": "FAIL"
+      },
+      {
+        "id": "P-determinism-clean",
+        "whatBroken": "nothing (two identical 6-frame runs)",
+        "expected": "P4-DETERMINISM PASS, 100% hashes, 0 diff pixels",
+        "gate": "UNMEASURED",
+        "exitCode": 1,
+        "checkCode": "P4-DETERMINISM",
+        "frame": null,
+        "measured": {
+          "hash_match_pct": 100,
+          "diff_pixels": 0
+        },
+        "threshold": {
+          "hash_match_pct": 100,
+          "diff_pixels_max": 0
+        },
+        "status": "PASS"
+      },
+      {
+        "id": "P-determinism-one-pixel",
+        "whatBroken": "one pixel (0,0) in frame 3 of run B changed to red",
+        "expected": "fail P4-DETERMINISM frame 3, diff_pixels 1, gate FAIL",
+        "gate": "FAIL",
+        "exitCode": 1,
+        "checkCode": "P4-DETERMINISM",
+        "frame": 3,
+        "measured": {
+          "hash_match_pct": 83.33,
+          "diff_pixels": 1
+        },
+        "threshold": {
+          "hash_match_pct": 100,
+          "diff_pixels_max": 0
+        },
+        "status": "FAIL"
+      }
+    ]
+  },
+  "renderDiff": {
+    "scene": "tests/show/fixtures/scene-milo.json (node milo, rig role upper, shoulder [1000,600])",
+    "profile": "previs (854x480)",
+    "frames": "0-11 (12 frames)",
+    "boneChange": {
+      "node": "milo",
+      "rig": "L1",
+      "fromPx": 52,
+      "toPx": 60,
+      "change": "+15.4% (max valid: validate.mjs caps L1 to 0.11-0.15 of figureHeight, 44-60 px)"
+    },
+    "characterFileNote": "character-milo.json rig.bones upperArm 0.13 is NOT read by renderScene (no hme.character loader in src/renderer; grep: 0 character references in src/renderer/*.mjs outside asset absolutizing). The render-effective copy of that bone is the scene node rig.L1 (52 px, matching 0.13 x 400 px figure height). Changing only the character file cannot change pixels; the change was made where the renderer reads it, and this is recorded as a gap, not hidden.",
+    "renders": {
+      "base_s": 36.68,
+      "base_repeat_s": 28.64,
+      "long_arm_s": 24.56,
+      "total_s": 89.88
+    },
+    "controlBaseVsBaseRepeat": {
+      "totalDiffPixels": 0,
+      "framesWithDiff": 0
+    },
+    "baseVsLongArm": {
+      "totalDiffPixels": 231904,
+      "framesWithDiff": 12,
+      "unionBbox": [
+        774,
+        472,
+        1127,
+        910
+      ],
+      "diffPixelsOutsideMiloZone": 0,
+      "perFrame": [
+        {
+          "frame": 0,
+          "diff_pixels": 19329,
+          "diff_pct_of_frame": 0.9321,
+          "bbox": [
+            774,
+            472,
+            1127,
+            909
+          ],
+          "diff_pixels_inside_zone": 19329
+        },
+        {
+          "frame": 1,
+          "diff_pixels": 19329,
+          "diff_pct_of_frame": 0.9321,
+          "bbox": [
+            774,
+            472,
+            1127,
+            909
+          ],
+          "diff_pixels_inside_zone": 19329
+        },
+        {
+          "frame": 2,
+          "diff_pixels": 19320,
+          "diff_pct_of_frame": 0.9317,
+          "bbox": [
+            774,
+            472,
+            1127,
+            909
+          ],
+          "diff_pixels_inside_zone": 19320
+        },
+        {
+          "frame": 3,
+          "diff_pixels": 19320,
+          "diff_pct_of_frame": 0.9317,
+          "bbox": [
+            774,
+            472,
+            1127,
+            909
+          ],
+          "diff_pixels_inside_zone": 19320
+        },
+        {
+          "frame": 4,
+          "diff_pixels": 19318,
+          "diff_pct_of_frame": 0.9316,
+          "bbox": [
+            774,
+            472,
+            1127,
+            909
+          ],
+          "diff_pixels_inside_zone": 19318
+        },
+        {
+          "frame": 5,
+          "diff_pixels": 19492,
+          "diff_pct_of_frame": 0.94,
+          "bbox": [
+            775,
+            472,
+            1126,
+            910
+          ],
+          "diff_pixels_inside_zone": 19492
+        },
+        {
+          "frame": 6,
+          "diff_pixels": 19475,
+          "diff_pct_of_frame": 0.9392,
+          "bbox": [
+            776,
+            472,
+            1127,
+            910
+          ],
+          "diff_pixels_inside_zone": 19475
+        },
+        {
+          "frame": 7,
+          "diff_pixels": 19278,
+          "diff_pct_of_frame": 0.9297,
+          "bbox": [
+            776,
+            473,
+            1127,
+            909
+          ],
+          "diff_pixels_inside_zone": 19278
+        },
+        {
+          "frame": 8,
+          "diff_pixels": 19263,
+          "diff_pct_of_frame": 0.929,
+          "bbox": [
+            776,
+            473,
+            1127,
+            909
+          ],
+          "diff_pixels_inside_zone": 19263
+        },
+        {
+          "frame": 9,
+          "diff_pixels": 19262,
+          "diff_pct_of_frame": 0.9289,
+          "bbox": [
+            777,
+            473,
+            1126,
+            909
+          ],
+          "diff_pixels_inside_zone": 19262
+        },
+        {
+          "frame": 10,
+          "diff_pixels": 19259,
+          "diff_pct_of_frame": 0.9288,
+          "bbox": [
+            778,
+            473,
+            1127,
+            909
+          ],
+          "diff_pixels_inside_zone": 19259
+        },
+        {
+          "frame": 11,
+          "diff_pixels": 19259,
+          "diff_pct_of_frame": 0.9288,
+          "bbox": [
+            779,
+            473,
+            1126,
+            909
+          ],
+          "diff_pixels_inside_zone": 19259
+        }
+      ]
+    },
+    "frameSize": {
+      "width": 1920,
+      "height": 1080,
+      "note": "kept PNGs are scene size (1920x1080); only the encoded video is previs 854x480, so zones are scaled from the PNG header"
+    },
+    "zones": {
+      "miloSwept": [
+        684,
+        284,
+        1316,
+        916
+      ],
+      "barOnlyStrip": [
+        160,
+        600,
+        683,
+        840
+      ],
+      "title": [
+        160,
+        120,
+        1760,
+        280
+      ]
+    },
+    "barOnlyStrip": {
+      "zone": [
+        160,
+        600,
+        683,
+        840
+      ],
+      "diffPixelsInside": 0,
+      "note": "bar swept area west of the Milo zone; any pixels here would mean the bar (a different node) changed"
+    },
+    "titleStrip": {
+      "zone": [
+        160,
+        120,
+        1760,
+        280
+      ],
+      "diffPixelsInside": 0,
+      "note": "static title text box; any pixels here would mean a node other than Milo changed"
+    },
+    "verdict": "PROVED: the bone change changed only Milo pixels"
+  },
+  "mouth": {
+    "faceSignature": "face(head, view, expression) in src/draw/face.mjs: mouth type comes only from EXPRESSIONS[expression].mouth (smile/open/o); no mouthShape/mouthOpen parameter",
+    "mouthShapeConsumersOutsideDialogue": [],
+    "mouthShapeHitsInRendererOrDraw": 0,
+    "compileSilhouetteUnionCallersInSrc": [],
+    "renderCharacterCallersInSrc": [],
+    "mouthMjsClaim": "src/dialogue/mouth.mjs header says 'The renderer reads mouthShape where it exists' — no code in src/renderer or src/draw does; the claim is not true in code",
+    "renderPath": "renderScene renders hme.scene nodes (text/shape/image) only; motion-compiler frames (which carry face.mouthShape) are never drawn by the renderer, and compileSilhouetteUnion (the only renderer fn taking faceSvg) is called only from tests",
+    "stillTrue": true,
+    "hookBuilt": false,
+    "reason": "A pixel lip-sync proof needs three things that do not exist: (1) face() accepting a mouthShape/mouthOpen override (src/draw/face.mjs, editing it is out of scope: new files only under tests/qa/ and src/qa/), (2) a per-frame character-draw path in the renderer (renderScene never draws motion frames or actors), (3) a scene-node face channel to carry the mouth per frame. That is a new pipeline, not a minimal additive hook, so per the task rule it was NOT built."
+  },
+  "gaps": [
+    "LPIPS unmeasured (torch/lpips not installed): no pixel check can report a PASS gate until it is installed; all pixel gates here are UNMEASURED or FAIL as measured.",
+    "Character file is disconnected from the renderer: character-milo.json rig.bones is not read by renderScene; the render-effective bone lives in the scene node rig. A bone change in the character file alone changes zero pixels.",
+    "Mouth/lip-sync on pixels is still unproved: renderer does not read face.mouthShape/mouthOpen, and no per-frame character-draw path exists in the renderer. Needs a new pipeline, not a minimal hook."
+  ],
+  "mismatches": [],
+  "pass": true
+}

@@ -15,6 +15,7 @@ import { sampleScene } from "../../src/scene/evaluate.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
 const FIXTURE = resolve(HERE, "..", "fixtures", "scene-min.json");
+const FIXTURE_POP_TAIL = resolve(HERE, "..", "fixtures", "scene-pop-tail.json");
 const CLI = resolve(ROOT, "src", "renderer", "cli.mjs");
 
 function runCli(args, env = {}) {
@@ -79,6 +80,19 @@ test("page equals evaluator at frames 0, 1, 119, 239", async () => {
 test("determinism on previs, 12 frames, two runs match", async () => {
   const out = resolve(ROOT, ".tmp", "test-det");
   const r = await runCli(["render", FIXTURE, "--profile", "previs", "--out", out, "--frames", "0:12", "--verify-determinism"]);
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stdout, /OK deterministic/);
+});
+
+// GAP-17: a scale pop that settles into a long static tail. The tail is
+// one dedup group, so the two capture workers must agree on its pixels.
+// Before the fix the workers shared one dedup promise and the capturing
+// worker varied run to run, and each worker's page renders the same
+// settled state a few edge pixels differently (compositor raster cache
+// from the pop), so the two runs disagreed on the tail.
+test("GAP-17 determinism: scale pop then static tail renders identically twice", async () => {
+  const out = resolve(ROOT, ".tmp", "test-gap17-pop-tail");
+  const r = await runCli(["render", FIXTURE_POP_TAIL, "--profile", "previs", "--out", out, "--verify-determinism"]);
   assert.equal(r.code, 0, r.stderr);
   assert.match(r.stdout, /OK deterministic/);
 });

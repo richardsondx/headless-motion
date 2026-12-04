@@ -1,0 +1,189 @@
+{
+  "gate": "P2 proof gate",
+  "parts": {
+    "identity": {
+      "refs": [
+        [
+          "milo@1.0.0"
+        ],
+        [
+          "nia@1.0.0"
+        ],
+        [
+          "milo@1.0.0"
+        ]
+      ],
+      "miloCharacterHash": "8bbb15daaf06c4bf4693b48c05e418caaca62b695fbadaf8bee873144bd90d8d",
+      "miloRigSnapshotS1EqualsS3": true,
+      "miloRigEqualsDoc": true,
+      "niaRigEqualsDoc": true,
+      "bundleDeterministic": true,
+      "bundleHash": "5786ba329a9e807d10a85199383fb10e6d28d9e0333a232cedbad2280006c647"
+    },
+    "location": {
+      "locationRef": "house@1.0.0",
+      "hashes": [
+        "cb476d1e62c1c96c6c2ce8d7b90de07ba191a1f319bff3d11e403969d9ae08f4",
+        "cb476d1e62c1c96c6c2ce8d7b90de07ba191a1f319bff3d11e403969d9ae08f4",
+        "cb476d1e62c1c96c6c2ce8d7b90de07ba191a1f319bff3d11e403969d9ae08f4"
+      ],
+      "allHashesEqual": true,
+      "nodesDeepEqual": true,
+      "layerCount": 3,
+      "depths": [
+        0.4,
+        0.8,
+        1.4
+      ],
+      "usage": [
+        {
+          "episodeId": "ep01",
+          "sceneId": "s1"
+        },
+        {
+          "episodeId": "ep01",
+          "sceneId": "s2"
+        },
+        {
+          "episodeId": "ep01",
+          "sceneId": "s3"
+        }
+      ],
+      "usageScenes": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "deleteRefusedWhileInUse": true,
+      "deleteRefusal": {
+        "code": "LOCATION_IN_USE",
+        "path": "/locations/house@1.0.0",
+        "message": "location \"house@1.0.0\" is used by ep01/s1, ep01/s2, ep01/s3; remove it from those scenes before deleting"
+      }
+    },
+    "prop": {
+      "propRef": "red-ball@1.0.0",
+      "hashes": [
+        "e0fff4d232aa2259a66cc3ce2141f99e357f16cf2b05e9032b0ddf0f06e0311d",
+        "e0fff4d232aa2259a66cc3ce2141f99e357f16cf2b05e9032b0ddf0f06e0311d",
+        "e0fff4d232aa2259a66cc3ce2141f99e357f16cf2b05e9032b0ddf0f06e0311d"
+      ],
+      "allHashesEqual": true,
+      "propDocHash": "36cefb2b7a3a95f678627c89c99ed6b26c05d85c09354148748e438b258bea1a",
+      "toyBallDocHash": "51585545d5f60edfe48b63beabcb82f78e89f2dfa50b88946d45149c94059d0b",
+      "usageScenes": [
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    "palette": {
+      "maxDeltaE": 0,
+      "perColour": {
+        "milo.belly": 0,
+        "milo.fur": 0,
+        "nia.belly": 0,
+        "nia.fur": 0
+      },
+      "controlDeltaE": 54.907,
+      "svgFillDeltaE": 0,
+      "ballFill": "#e84a3a"
+    },
+    "motionAndProp": {
+      "auditMetrics": {
+        "boneVarianceMaxPct": 0,
+        "footSlipMaxPx": 0,
+        "maxAngleDeltaDeg": 22.435,
+        "poleFlips": 0,
+        "unreachableCount": 0
+      },
+      "graspFrame": 48,
+      "releaseFrame": 90,
+      "held": {
+        "f47": false,
+        "f48": true,
+        "f60": true,
+        "f89": true,
+        "f90": false
+      },
+      "propNode": {
+        "id": "prop-red-ball-v1.0.0-milo-1",
+        "parent": "milo",
+        "type": "image"
+      },
+      "propNodesReport": {
+        "version": "hme.prop-nodes/1.0",
+        "nodes": [
+          {
+            "nodeId": "prop-red-ball-v1.0.0-milo-1",
+            "propId": "red-ball",
+            "propVersion": "1.0.0",
+            "propRef": "red-ball@1.0.0",
+            "instanceId": "milo-1",
+            "characterNode": "milo",
+            "parentNode": "milo",
+            "parentKind": "character",
+            "nodeResolution": "cast",
+            "windows": [
+              {
+                "graspFrame": 48,
+                "releaseFrame": 90,
+                "restBefore": {
+                  "x": 1136,
+                  "y": 820.44
+                },
+                "restAfter": {
+                  "x": 1135.8,
+                  "y": 809.94
+                },
+                "unclosed": false
+              }
+            ],
+            "heldTracking": "per-frame",
+            "hideWhenAtRest": false,
+            "boxPx": {
+              "w": 153.6,
+              "h": 129.6
+            },
+            "attachPx": {
+              "hand": {
+                "x": 76.8,
+                "y": 64.8
+              },
+              "ground": {
+                "x": 76.8,
+                "y": 129.6
+              }
+            },
+            "keyFrames": [
+              0,
+              91
+            ]
+          }
+        ],
+        "skipped": []
+      },
+      "finalSceneErrors": 0,
+      "finalSceneErrorCodes": [],
+      "finalSceneNodeCount": 7,
+      "finalSceneNodeIds": [
+        "house--foreground",
+        "house--furniture",
+        "house--wall",
+        "title",
+        "bar",
+        "milo",
+        "prop-red-ball-v1.0.0-milo-1"
+      ],
+      "deterministic": true
+    }
+  },
+  "pass": true,
+  "limits": [
+    "Checks are at bundle/expansion/compiled-state level, not rendered pixels: no Playwright render was run, so nothing here proves the house or ball is visible on screen.",
+    "toSceneNode() strips library metadata from projected scene nodes (closed imageProps), so location/prop hashes are checked at expansion level, where the metadata lives, not by reading scene nodes.",
+    "Palette Delta E is measured on resolved colour tokens, not on rendered pixels.",
+    "The P1 report carries no propPos, so the ball's rest point is the solved hand position at grasp, not the directive's propPos (1082, 750) — see P1 open item; the gate checks no-teleport, not the directive position."
+  ],
+  "failures": []
+}

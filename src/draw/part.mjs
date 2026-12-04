@@ -1,0 +1,451 @@
+// part.mjs — tool 2 of the Milo toolkit.
+//
+// One call per part: build a closed path for one body part or prop,
+// sized by body_plan, shaped by view. No strokes are painted here.
+// Render owns paint order and outline. Every shape comes from a small
+// fixed vocabulary, so the right shape is the only shape available.
+//
+// Sources: M39-M45, M59, M62-M65, M75, probes B1, B2, B6, B7.
+// Closes B2 (head turn), B6 (capsule plus foot), B7 (tail S-curve).
+// Props trace to M63-M65 and M68-M75.
+//
+// Curve fit: circles and ellipses are drawn as fitted bezier curves
+// whose control points come from the measured radii and widths only.
+// The head, trunk, and belly keep their measured extents, so the
+// measured numbers hold. Two curves could not be fitted from the
+// measurements alone, and stay circles: the trunk side straightness
+// ("sides nearly straight", spec part 3) has no measured number, and
+// the head cheek fullness has none either. Sampling the PNG outline
+// to extract a path would be tracing, so it is never done. If a later
+// measurement gives the side straightness, the trunk fit changes then.
+
+const r1 = (n) => Math.round(n * 10) / 10;
+
+// Layout, in units of U, relative to the figure origin: the ground
+// line centre under the trunk centre. x right, y down. Numbers are the
+// spec front-pose coordinates divided by 128. At U 128 they reproduce
+// the sheet exactly.
+export const LAYOUT = Object.freeze({
+  groundLine: { x0: -1.055, x1: 0.914, y: 0 }, // M87: x 65 to 317, y 584 to 588.
+  // Trunk centre. The trunk ends at the hips (figure y -86), not at
+  // the ankles: on the model sheet the trunk ends at the hip split
+  // (panel y 500, figure -85) and the legs show below it. A trunk
+  // centred lower covers the legs, so every pose reads as the same
+  // standing front figure. The drawn bottom is drawnCy plus half
+  // the drawn height, which lands at -86 with this centre.
+  trunk: { cx: 0, cy: -1.432, w: 1, h: 1.52 }, // M8, M10; bottom at the hips.
+  belly: { cx: -0.004, cy: -1.137, w: 0.72, h: 0.88 }, // M12, M13.
+  head: { cx: -0.023, cy: -2.469, w: 1.7, h: 1.6875 }, // M4, M6.
+  earLeft: { baseX: -0.68, baseY: -3.17, tipX: -0.66, tipY: -3.54, w: 0.32 }, // M16, M18.
+  earRight: { baseX: 0.527, baseY: -3.17, tipX: 0.55, tipY: -3.59, w: 0.375 }, // M17, M18.
+  legLeft: { x: -0.281 }, // M20: left leg x 146 to 182.
+  legRight: { x: 0.262 }, // M20: right leg x 216 to 251.
+  hipY: -0.672, // M21: hip split y 500.
+  ankleY: -0.055, // M21: fill bottom y 579.
+  footBottomY: 0.047, // M89: dark foot bottom y 591 to 593.
+  shoulderLeft: { x: -0.469, y: -1.844 }, // M24: shoulder y 350.
+  shoulderRight: { x: 0.469, y: -1.844 },
+  tailBase: { x: -0.469, y: -0.711 }, // M26: trunk left edge at y 495.
+});
+
+// Head width by turn. Turn 0 is front, 0.5 three-quarter, 1 profile.
+// Measured widths at U 128: 217, 182, 169 (M39-M41). Piecewise linear
+// between them, so a turn halfway between front and three-quarter
+// reads halfway between. Height stays 216 in every view (probe B2).
+export function headTurnWidth(plan, turn) {
+  if (typeof turn !== "number" || turn < 0 || turn > 1) {
+    throw new Error(`PART: head turn must be 0 to 1, got ${turn}`);
+  }
+  const U = plan.U;
+  const w0 = 1.7 * U; // 217 at U 128.
+  const w05 = 1.4219 * U; // 182 at U 128.
+  const w1 = 1.3203 * U; // 169 at U 128.
+  if (turn <= 0.5) return r1(w0 + (w05 - w0) * (turn / 0.5));
+  return r1(w05 + (w1 - w05) * ((turn - 0.5) / 0.5));
+}
+
+// Far eye radius by turn. Front both eyes 6 px, three-quarter far eye
+// 4 px, profile far eye hidden (probe B2). Near eye stays 6 px.
+export function farEyeRadius(plan, turn) {
+  if (turn >= 0.9) return 0;
+  if (turn <= 0.1) return r1(0.047 * plan.U);
+  return r1(0.031 * plan.U);
+}
+
+// View name from a turn value, so the head shape never disagrees
+// with the pose. The rig passes the turn; part names the view.
+export function viewFromTurn(turn) {
+  if (turn < 0.25) return "front";
+  if (turn < 0.75) return "three-quarter";
+  return "profile";
+}
+
+function ellipsePath(cx, cy, rx, ry) {
+  return bezierEllipsePath(cx, cy, rx, ry);
+}
+
+// Curve fit: an ellipse drawn as four cubic beziers, with control
+// points computed from the measured radii (kappa 0.5523). The
+// extents are exactly the measured width and height, so every number
+// the spec measures still holds. No pixel was sampled to place a
+// control point: the control points come from the radii alone.
+export function bezierEllipsePath(cx, cy, rx, ry) {
+  const k = 0.5522847498;
+  const kx = r1(rx * k);
+  const ky = r1(ry * k);
+  const x0 = r1(cx - rx);
+  const x1 = r1(cx + rx);
+  const y0 = r1(cy - ry);
+  const y1 = r1(cy + ry);
+  return (
+    `M ${r1(cx)},${y0}` +
+    ` C ${r1(cx + kx)},${y0} ${x1},${r1(cy - ky)} ${x1},${r1(cy)}` +
+    ` C ${x1},${r1(cy + ky)} ${r1(cx + kx)},${y1} ${r1(cx)},${y1}` +
+    ` C ${r1(cx - kx)},${y1} ${x0},${r1(cy + ky)} ${x0},${r1(cy)}` +
+    ` C ${x0},${r1(cy - ky)} ${r1(cx - kx)},${y0} ${r1(cx)},${y0} Z`
+  );
+}
+
+// Curve fit: a smooth closed path through anchor points, Catmull-Rom
+// to cubic beziers. The anchors come from measurements only. Used
+// for the profile head, where the snout bump is part of the outline
+// instead of a separate overlapping circle (probe B2).
+export function smoothClosedPath(pts) {
+  const p = pts.map(([x, y]) => [r1(x), r1(y)]);
+  const n = p.length;
+  const get = (i) => p[((i % n) + n) % n];
+  let d = `M ${p[0][0]},${p[0][1]}`;
+  for (let s = 0; s < n; s++) {
+    const p0 = get(s - 1);
+    const p1 = get(s);
+    const p2 = get(s + 1);
+    const p3 = get(s + 2);
+    d += ` C ${r1(p1[0] + (p2[0] - p0[0]) / 6)},${r1(p1[1] + (p2[1] - p0[1]) / 6)} ${r1(p2[0] - (p3[0] - p1[0]) / 6)},${r1(p2[1] - (p3[1] - p1[1]) / 6)} ${p2[0]},${p2[1]}`;
+  }
+  return d + " Z";
+}
+
+function scaleLayout(box, U) {
+  const out = {};
+  for (const [k, v] of Object.entries(box)) out[k] = typeof v === "number" ? v * U : v;
+  return out;
+}
+
+// Ground line: one straight grey rect, drawn before the feet (M87-M88).
+export function groundLinePath(plan) {
+  const g = scaleLayout(LAYOUT.groundLine, plan.U);
+  const t = plan.groundThick / 2;
+  return {
+    d:
+      `M ${r1(g.x0)},${r1(-t)} L ${r1(g.x1)},${r1(-t)}` +
+      ` L ${r1(g.x1)},${r1(t)} L ${r1(g.x0)},${r1(t)} Z`,
+    kind: "groundLine",
+  };
+}
+
+// Trunk: one tall oval, 1.52 times as tall as wide (M8, M10, M60).
+// The measured height 194 is belly top to feet: the trunk top is
+// hidden behind the head, so the drawn trunk extends 0.125U above
+// the measured top, and the visible height stays 194.
+// bodyTurn foreshortens the width: 1 front, 0.65 three-quarter,
+// 0.32 profile, from the measured belly widths M39-M41 (92, 60, 29).
+export function trunkPath(plan, bodyTurn = 0) {
+  const t = scaleLayout(LAYOUT.trunk, plan.U);
+  const foreshorten = bodyTurn <= 0.5 ? 1 - 0.7 * bodyTurn : 0.65 - 0.66 * (bodyTurn - 0.5);
+  const w = plan.trunkW * foreshorten;
+  const extendTop = 0.125 * plan.U;
+  const drawnH = plan.trunkH + extendTop;
+  const drawnCy = t.cy - extendTop / 2;
+  return {
+    d: ellipsePath(t.cx, drawnCy, w / 2, drawnH / 2),
+    kind: "trunk",
+    cx: t.cx,
+    cy: r1(drawnCy),
+    w: r1(w),
+    h: r1(drawnH),
+    visibleH: plan.trunkH,
+    visibleTopY: r1(t.cy - plan.trunkH / 2),
+    foreshorten: r1(foreshorten * 1000) / 1000,
+  };
+}
+
+// Belly: one upright cream oval, no stroke of its own (M12-M15, M75).
+// It foreshortens with the trunk turn, never by changing shape.
+export function bellyPath(plan, bodyTurn = 0) {
+  const b = scaleLayout(LAYOUT.belly, plan.U);
+  const foreshorten = bodyTurn <= 0.5 ? 1 - 0.7 * bodyTurn : 0.65 - 0.66 * (bodyTurn - 0.5);
+  const w = plan.bellyW * foreshorten;
+  return {
+    d: ellipsePath(b.cx, b.cy, w / 2, plan.bellyH / 2),
+    kind: "belly",
+    cx: b.cx,
+    cy: b.cy,
+    w: r1(w),
+    h: plan.bellyH,
+    noStroke: true,
+  };
+}
+
+// Head: near circle in front, ellipse by turn, snout bump in profile.
+// Never one head shape across views (spec part 7, probe B2).
+// Curve fit: the profile head is one bezier outline through measured
+// anchors, with the snout bump built into the outline instead of a
+// separate overlapping circle. Anchors, in units of U, from M41
+// (profile width 169 at the eye row) and probe B2 (bump r 16 at
+// +78, +38 rel the head centre). At the eye row the outline sits at
+// x +0.67U, so the eye-row width reads 169 px at U 128.
+// What the measurements do not support stays a circle: the front
+// head is a near circle (M7 ratio 1.00), and no measurement gives the
+// cheek fullness, so the front and three-quarter heads stay bezier
+// ellipses with the measured extents.
+const PROFILE_HEAD_ANCHORS = Object.freeze([
+  [0, -0.844],
+  [0.484, -0.688],
+  [0.656, -0.234],
+  [0.672, -0.039],
+  [0.719, 0.062],
+  [0.734, 0.297],
+  [0.672, 0.508],
+  [0.43, 0.742],
+  [0, 0.844],
+  [-0.43, 0.742],
+  [-0.656, 0.312],
+  [-0.656, -0.312],
+  [-0.484, -0.688],
+]);
+
+export function headPath(plan, turn = 0) {
+  const h = scaleLayout(LAYOUT.head, plan.U);
+  const w = headTurnWidth(plan, turn);
+  const view = viewFromTurn(turn);
+  if (view === "profile") {
+    const pts = PROFILE_HEAD_ANCHORS.map(([ax, ay]) => [h.cx + ax * plan.U, h.cy + ay * plan.U]);
+    return [{ d: smoothClosedPath(pts), kind: "head", cx: h.cx, cy: h.cy, w, h: plan.headH, view }];
+  }
+  return [
+    { d: bezierEllipsePath(h.cx, h.cy, w / 2, plan.headH / 2), kind: "head", cx: h.cx, cy: h.cy, w, h: plan.headH, view },
+  ];
+}
+
+// One ear: curved triangle with a rounded tip, tilted outward.
+// The right ear is 1.17 times the left by default (M17 over M16),
+// and exact mirroring is forbidden. Ears are part of the head
+// outline: one continuous line runs around ears and head (M74).
+export function earPaths(plan) {
+  const out = [];
+  for (const [key, side] of [
+    ["earLeft", -1],
+    ["earRight", 1],
+  ]) {
+    // scaleLayout already multiplies every number by U: use the
+    // scaled values directly, never multiply again.
+    const e = scaleLayout(LAYOUT[key], plan.U);
+    const w = e.w;
+    const baseY = e.baseY;
+    const hw = w / 2;
+    const tipX = e.tipX;
+    const tipY = e.tipY;
+    const baseX = e.baseX;
+    // Curved triangle: base left, tip, base right, curved base back.
+    // Tip leans outward a little, like the sheet ears.
+    const d =
+      `M ${r1(baseX - hw)},${r1(baseY)}` +
+      ` Q ${r1(baseX - hw * 0.9)},${r1(baseY - (baseY - tipY) * 0.55)} ${r1(tipX)},${r1(tipY)}` +
+      ` Q ${r1(baseX + hw * 0.95)},${r1(baseY - (baseY - tipY) * 0.5)} ${r1(baseX + hw)},${r1(baseY)}` +
+      ` Q ${r1(baseX)},${r1(baseY + (baseY - tipY) * 0.28)} ${r1(baseX - hw)},${r1(baseY)} Z`;
+    out.push({ d, kind: side < 0 ? "earLeft" : "earRight", cx: r1(baseX), cy: r1(baseY), w: r1(w), side });
+  }
+  return out;
+}
+
+// Capsule between two points: a rectangle with semicircular ends.
+// One width rule for all limbs (M63). Used for arms.
+export function capsulePath(x1, y1, x2, y2, width) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = (-dy / len) * (width / 2);
+  const ny = (dx / len) * (width / 2);
+  const r = width / 2;
+  return (
+    `M ${r1(x1 + nx)},${r1(y1 + ny)}` +
+    ` L ${r1(x2 + nx)},${r1(y2 + ny)}` +
+    ` A ${r1(r)},${r1(r)} 0 0 1 ${r1(x2 - nx)},${r1(y2 - ny)}` +
+    ` L ${r1(x1 - nx)},${r1(y1 - ny)}` +
+    ` A ${r1(r)},${r1(r)} 0 0 1 ${r1(x1 + nx)},${r1(y1 + ny)} Z`
+  );
+}
+
+// Leg plus foot as ONE silhouette (probe B6 v2). The v1 failure was a
+// leg outline crossing the foot, so the foot read as a separate ring.
+// Spine: hip, knee, ankle. The foot flares at the ankle and ends in a
+// flat bottom. A straight spine gives a standing leg; a bent spine
+// gives a folded sit leg. No internal lines anywhere.
+export function legPath(hip, knee, ankle, footBottomY, limbW, footW) {
+  const r = limbW / 2;
+  const fr = footW / 2;
+  // Unit normals along each segment, for the outline offsets.
+  const norm = (a, b) => {
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy) || 1;
+    return [-dy / len, dx / len];
+  };
+  const n1 = norm(hip, knee);
+  const n2 = norm(knee, ankle);
+  // Left side points (one side of the spine), right side points.
+  const L = (p, n, w) => [p[0] + n[0] * w, p[1] + n[1] * w];
+  const R = (p, n, w) => [p[0] - n[0] * w, p[1] - n[1] * w];
+  const hipL = L(hip, n1, r);
+  const hipR = R(hip, n1, r);
+  const kneeL = L(knee, n1, r);
+  const kneeR = R(knee, n1, r);
+  const ankL = L(ankle, n2, r);
+  const ankR = R(ankle, n2, r);
+  // Foot flare: the foot widens from the ankle to footBottomY.
+  // Foot centre x follows the ankle x; the flat bottom is footW wide.
+  const footCx = ankle[0];
+  const footTopY = ankle[1] + r * 0.4;
+  const footL = [footCx - fr, footBottomY];
+  const footR = [footCx + fr, footBottomY];
+  const footLT = [footCx - fr, footTopY];
+  const footRT = [footCx + fr, footTopY];
+  const p = (pt) => `${r1(pt[0])},${r1(pt[1])}`;
+  const d =
+    `M ${p(hipL)}` +
+    ` A ${r1(r)},${r1(r)} 0 0 1 ${p(hipR)}` + // rounded hip top
+    ` L ${p(kneeR)}` +
+    ` L ${p(ankR)}` +
+    ` C ${p([ankR[0] + (footRT[0] - ankR[0]) * 0.7, ankR[1] + 6])},${p([footRT[0], footRT[1] - 8])} ${p(footRT)}` +
+    ` L ${p(footR)}` +
+    ` L ${p(footL)}` +
+    ` L ${p(footLT)}` +
+    ` C ${p([footLT[0], footLT[1] - 8])},${p([ankL[0] + (footLT[0] - ankL[0]) * 0.7, ankL[1] + 6])} ${p(ankL)}` +
+    ` L ${p(kneeL)}` +
+    ` L ${p(hipL)} Z`;
+  return { d, kind: "leg", hip, knee, ankle, footBottomY };
+}
+
+// Tapered tube along a spine: a filled path whose width follows the
+// widths list, smoothed closed with round caps. Used for the tail
+// (tapering widths) and for arms (one width, bent at the elbow).
+// A tube never shows an internal line at a bend, because the outline
+// is one path around the whole spine.
+export function tubePath(spine, widths) {
+  if (!spine || spine.length < 2) {
+    throw new Error("PART: tube needs a spine of at least 2 points");
+  }
+  if (!widths || widths.length !== spine.length) {
+    throw new Error("PART: tube widths must match the spine point for point");
+  }
+  const sample = (t) => {
+    const n = spine.length;
+    if (n === 2) {
+      return [spine[0][0] + (spine[1][0] - spine[0][0]) * t, spine[0][1] + (spine[1][1] - spine[0][1]) * t];
+    }
+    const seg = Math.min(n - 2, Math.floor(t * (n - 1)));
+    const u = Math.min(1, t * (n - 1) - seg);
+    const get = (i) => spine[Math.max(0, Math.min(n - 1, i))];
+    const p0 = get(seg - 1);
+    const p1 = get(seg);
+    const p2 = get(seg + 1);
+    const p3 = get(seg + 2);
+    const u2 = u * u;
+    const u3 = u2 * u;
+    return [
+      0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3),
+      0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3),
+    ];
+  };
+  const widthAt = (t) => {
+    const n = widths.length;
+    const pos = t * (n - 1);
+    const i = Math.min(n - 2, Math.floor(pos));
+    const u = pos - i;
+    return widths[i] * (1 - u) + widths[i + 1] * u;
+  };
+  const N = 24;
+  const left = [];
+  const right = [];
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1);
+    const p = sample(t);
+    const pA = sample(Math.max(0, t - 0.02));
+    const pB = sample(Math.min(1, t + 0.02));
+    let dx = pB[0] - pA[0];
+    let dy = pB[1] - pA[1];
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len;
+    dy /= len;
+    const hw = widthAt(t) / 2;
+    left.push([p[0] - dy * hw, p[1] + dx * hw]);
+    right.push([p[0] + dy * hw, p[1] - dx * hw]);
+  }
+  return smoothClosedPath([...left, ...right.reverse()]);
+}
+
+// Tail: tapered stroke along a sideways S spine. Base 24 px at U 128,
+// tapering to a rounded tip, 112 px long (M26, probe B7). The spine
+// must carry two curvature sign changes, or it reads as a banana arc
+// (probe B7 v1 failure). Widths fall slowly at the base and only
+// narrow near the tip.
+export function tailPath(plan, spine, widths) {
+  if (!spine || spine.length < 4) {
+    throw new Error("PART: tail needs a spine of at least 4 points for an S-curve");
+  }
+  if (!widths || widths.length !== spine.length) {
+    throw new Error("PART: tail widths must match the spine point for point");
+  }
+  return { d: tubePath(spine, widths), kind: "tail", spine, widths };
+}
+
+// Default front-pose tail spine, in figure coordinates at U 128
+// scaled by U. Base at the trunk lower back, sweeping left and down,
+// then hooking the tip back up (probe B7 v2). The five points turn
+// twice: the spine dips, flattens, then hooks up at the tip, so the
+// curvature changes sign twice. Straight-line tip to trunk is 112 px
+// (M26).
+export function defaultTailSpine(plan) {
+  const s = plan.U / 128;
+  const base = scaleLayout(LAYOUT.tailBase, plan.U);
+  return {
+    spine: [
+      [base.x, base.y],
+      [base.x - 26 * s, base.y + 23 * s],
+      [base.x - 68 * s, base.y + 10 * s],
+      [base.x - 108 * s, base.y + 5 * s],
+      [base.x - 112 * s, base.y - 25 * s],
+    ],
+    widths: [plan.tailBaseW, r1(plan.tailBaseW * 0.8), r1(plan.tailBaseW * 0.6), r1(plan.tailBaseW * 0.45), r1(plan.tailBaseW * 0.35)],
+  };
+}
+
+// Props use the same shape vocabulary and the same outline and
+// palette rules as body parts (toolkit.md, tool 2). No prop brings
+// its own outline weight or palette.
+export function propPath(kind, plan, opts = {}) {
+  const U = plan.U;
+  if (kind === "backpack") {
+    const w = (opts.w ?? 0.59) * U;
+    const h = (opts.h ?? 0.72) * U;
+    const cx = opts.cx ?? 0;
+    const cy = opts.cy ?? -0.81 * U;
+    const x = cx - w / 2;
+    const y = cy - h / 2;
+    const r = 0.14 * U;
+    const d =
+      `M ${r1(x + r)},${r1(y)} H ${r1(x + w - r)} Q ${r1(x + w)},${r1(y)} ${r1(x + w)},${r1(y + r)}` +
+      ` V ${r1(y + h - r)} Q ${r1(x + w)},${r1(y + h)} ${r1(x + w - r)},${r1(y + h)}` +
+      ` H ${r1(x + r)} Q ${r1(x)},${r1(y + h)} ${r1(x)},${r1(y + h - r)}` +
+      ` V ${r1(y + r)} Q ${r1(x)},${r1(y)} ${r1(x + r)},${r1(y)} Z`;
+    return { d, kind: "backpack", cx, cy, w: r1(w), h: r1(h) };
+  }
+  if (kind === "alarmClock") {
+    const r = (opts.r ?? 0.28) * U;
+    const cx = opts.cx ?? 0;
+    const cy = opts.cy ?? 0;
+    const d = ellipsePath(cx, cy, r, r);
+    return { d, kind: "alarmClock", cx, cy, w: r1(r * 2), h: r1(r * 2) };
+  }
+  throw new Error(`PART: unknown prop "${kind}"; known props: backpack, alarmClock`);
+}

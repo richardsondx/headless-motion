@@ -32,7 +32,7 @@ test("a static camera validates and samples", () => {
   assert.deepEqual(sampleScene(s, 108).camera, { zoom: 1.5, center: [1360, 540] });
 });
 
-test("camera zoom 0, negative zoom, and center outside the canvas are rejected", () => {
+test("camera zoom 0 and negative zoom are rejected, center beyond the canvas is accepted (GAP-03)", () => {
   const zero = base();
   zero.timeline = [];
   zero.camera = { center: [960, 540], zoom: 0 };
@@ -43,12 +43,13 @@ test("camera zoom 0, negative zoom, and center outside the canvas are rejected",
   assert.ok(validateScene(neg).errors.some((e) => e.path === "/camera/zoom"), "negative zoom rejected");
   const wide = base();
   wide.timeline = [];
-  wide.camera = { center: [2000, 540], zoom: 2 };
-  assert.ok(validateScene(wide).errors.some((e) => e.path === "/camera/center/0"), "center x outside rejected");
+  wide.camera = { center: [2500, 540], zoom: 1 };
+  assert.deepEqual(validateScene(wide).errors, [], "center x past the canvas is accepted");
+  assert.deepEqual(sampleScene(wide, 0).camera, { zoom: 1, center: [2500, 540] });
   const tall = base();
   tall.timeline = [];
-  tall.camera = { center: [960, 1200], zoom: 2 };
-  assert.ok(validateScene(tall).errors.some((e) => e.path === "/camera/center/1"), "center y outside rejected");
+  tall.camera = { center: [960, 1500], zoom: 1 };
+  assert.deepEqual(validateScene(tall).errors, [], "center y past the canvas is accepted");
   const edge = base();
   edge.timeline = [];
   edge.camera = { center: [1920, 1080], zoom: 2 };
@@ -59,9 +60,10 @@ test("camera track values are range checked", () => {
   const zero = base();
   zero.timeline[0].keys[1].v = 0;
   assert.ok(validateScene(zero).errors.some((e) => e.path === "/timeline/0/keys/1/v"), "track zoom 0 rejected");
-  const bad = base();
-  bad.timeline = [{ node: "camera", prop: "center.x", keys: [{ f: 0, v: 0 }, { f: 108, v: 2500 }] }];
-  assert.ok(validateScene(bad).errors.some((e) => e.path === "/timeline/0/keys/1/v"), "track center x outside rejected");
+  const far = base();
+  far.timeline = [{ node: "camera", prop: "center.x", keys: [{ f: 0, v: 0 }, { f: 108, v: 2500 }] }];
+  assert.deepEqual(validateScene(far).errors, [], "track center x past the canvas is accepted (GAP-03)");
+  assert.equal(sampleScene(far, 108).camera.center[0], 2500);
   const unknown = base();
   unknown.timeline = [{ node: "camera", prop: "bearing", keys: [{ f: 0, v: 0 }] }];
   assert.equal(validateScene(unknown).errors[0].code, "UNKNOWN_FIELD");

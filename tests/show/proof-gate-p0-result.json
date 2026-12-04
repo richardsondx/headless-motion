@@ -1,0 +1,48 @@
+{
+  "gate": "P0 proof gate",
+  "date": "2026-11-20T17:23:15.954Z",
+  "parts": {
+    "a_scene_bone_change_rejected": {
+      "changed": "scene-milo.json nodes[2] (milo) rig.L1 52 -> 70",
+      "rejected": true,
+      "error": {
+        "code": "TOPOLOGY_OVERRIDE",
+        "path": "/scenes/0/scene/nodes/2/rig/L1",
+        "message": "scene rig L1 70 / figureHeight 400 = 0.1750 does not match character \"milo@1.0.0\" bone \"upperArm\" 0.1300: bone lengths live in the character file, not the scene"
+      },
+      "allErrors": [
+        {
+          "code": "PROP_TYPE",
+          "path": "/scenes/0/scene/nodes/2/rig/L1",
+          "message": "L1 70 is outside 0.11-0.15 of figure height 400"
+        },
+        {
+          "code": "TOPOLOGY_OVERRIDE",
+          "path": "/scenes/0/scene/nodes/2/rig/L1",
+          "message": "scene rig L1 70 / figureHeight 400 = 0.1750 does not match character \"milo@1.0.0\" bone \"upperArm\" 0.1300: bone lengths live in the character file, not the scene"
+        }
+      ]
+    },
+    "b_character_bone_change_propagates": {
+      "changed": "character-milo.json rig.bones upperArm.length 0.13 -> 0.14",
+      "hashBefore": "35db7bb27a1e9a54022b7eaa50f86047401d85275a523905d719be0ea7cc7466",
+      "hashAfter": "38ef994e48b9f28eebd8eea837f13a96f34a842ee6b3ea59dc77e2e806369ead",
+      "hashChanged": true,
+      "diffPathCount": 4,
+      "diffPaths": [
+        "/characters/0/characterHash",
+        "/characters/0/rig/bones/2/length",
+        "/hash",
+        "/scenes/0/cast/0/rig/bones/2/length"
+      ],
+      "onlyMiloPaths": true,
+      "sceneUsingMiloChanged": true,
+      "sceneUsingNiaByteIdentical": true
+    }
+  },
+  "pass": true,
+  "limits": [
+    "Diff is at resolved-bundle level (the renderer's input), not pixel level: no Playwright render was run in this gate, so a pixel-level 'render diff is only that character' claim is NOT proven here.",
+    "Scene-side rejection only applies when the scene is bound to a character via the episode cast; a standalone scene has no character to compare against, and plain `hme validate` on it is unchanged by design."
+  ]
+}

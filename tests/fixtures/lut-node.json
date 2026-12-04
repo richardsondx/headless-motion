@@ -1,0 +1,377 @@
+{
+  "schema": "hme.scene/1.0",
+  "meta": {
+    "id": "lut-day-night",
+    "fps": 24,
+    "width": 1920,
+    "height": 1080,
+    "duration": 240,
+    "seed": 7,
+    "register": "light",
+    "notes": "LUT proof scene: house, tree, path, sun. One palette node moves day to night and back. Row 0 holds 10 colours."
+  },
+  "fonts": [],
+  "palette": {
+    "ground": "#87ceeb",
+    "sky": "#87ceeb",
+    "grass": "#58a447",
+    "wall": "#f2d8a7",
+    "roof": "#b3402e",
+    "door": "#7a4a21",
+    "window": "#3a4a5a",
+    "trunk": "#6b4423",
+    "foliage": "#2f7a33",
+    "path": "#c9b18a",
+    "sun": "#ffd94a"
+  },
+  "nodes": [
+    {
+      "id": "sky",
+      "type": "shape",
+      "parent": null,
+      "z": 0,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "sky"
+      }
+    },
+    {
+      "id": "grass",
+      "type": "shape",
+      "parent": null,
+      "z": 1,
+      "box": {
+        "x": 0,
+        "y": 760,
+        "w": 1920,
+        "h": 320
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "grass"
+      }
+    },
+    {
+      "id": "path",
+      "type": "shape",
+      "parent": null,
+      "z": 2,
+      "box": {
+        "x": 880,
+        "y": 760,
+        "w": 160,
+        "h": 320
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "path"
+      }
+    },
+    {
+      "id": "wall",
+      "type": "shape",
+      "parent": null,
+      "z": 3,
+      "box": {
+        "x": 700,
+        "y": 380,
+        "w": 520,
+        "h": 380
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "wall"
+      }
+    },
+    {
+      "id": "roof",
+      "type": "shape",
+      "parent": null,
+      "z": 4,
+      "box": {
+        "x": 660,
+        "y": 300,
+        "w": 600,
+        "h": 90
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "roof"
+      }
+    },
+    {
+      "id": "chimney",
+      "type": "shape",
+      "parent": null,
+      "z": 4,
+      "box": {
+        "x": 1130,
+        "y": 220,
+        "w": 70,
+        "h": 90
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "roof"
+      }
+    },
+    {
+      "id": "door",
+      "type": "shape",
+      "parent": null,
+      "z": 5,
+      "box": {
+        "x": 920,
+        "y": 560,
+        "w": 90,
+        "h": 200
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "door"
+      }
+    },
+    {
+      "id": "windowL",
+      "type": "shape",
+      "parent": null,
+      "z": 5,
+      "box": {
+        "x": 760,
+        "y": 450,
+        "w": 110,
+        "h": 110
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "window"
+      }
+    },
+    {
+      "id": "windowR",
+      "type": "shape",
+      "parent": null,
+      "z": 5,
+      "box": {
+        "x": 1050,
+        "y": 450,
+        "w": 110,
+        "h": 110
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "window"
+      }
+    },
+    {
+      "id": "trunk",
+      "type": "shape",
+      "parent": null,
+      "z": 3,
+      "box": {
+        "x": 1450,
+        "y": 520,
+        "w": 60,
+        "h": 240
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "trunk"
+      }
+    },
+    {
+      "id": "foliage",
+      "type": "shape",
+      "parent": null,
+      "z": 4,
+      "box": {
+        "x": 1380,
+        "y": 380,
+        "w": 200,
+        "h": 160
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "foliage"
+      }
+    },
+    {
+      "id": "sun",
+      "type": "shape",
+      "parent": null,
+      "z": 2,
+      "box": {
+        "x": 1650,
+        "y": 120,
+        "w": 110,
+        "h": 110
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "sun"
+      }
+    },
+    {
+      "id": "lut",
+      "type": "palette",
+      "parent": null,
+      "z": 99,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "props": {
+        "rows": [
+          [
+            "#87ceeb",
+            "#58a447",
+            "#f2d8a7",
+            "#b3402e",
+            "#7a4a21",
+            "#3a4a5a",
+            "#6b4423",
+            "#2f7a33",
+            "#c9b18a",
+            "#ffd94a"
+          ],
+          [
+            "#64abd3",
+            "#3d8c59",
+            "#bcb4a1",
+            "#904043",
+            "#614539",
+            "#ffcc60",
+            "#554038",
+            "#1f6a46",
+            "#9c9589",
+            "#c6b667"
+          ],
+          [
+            "#4088ba",
+            "#217363",
+            "#889199",
+            "#6d3d51",
+            "#483e48",
+            "#ffcc60",
+            "#3f3a46",
+            "#0e5a53",
+            "#717a86",
+            "#8f9474"
+          ],
+          [
+            "#206ba5",
+            "#005e68",
+            "#5d738f",
+            "#503759",
+            "#323752",
+            "#ffcc60",
+            "#2b3450",
+            "#004b5b",
+            "#4d6281",
+            "#617677"
+          ],
+          [
+            "#64abd3",
+            "#3d8c59",
+            "#bcb4a1",
+            "#904043",
+            "#614539",
+            "#2b425d",
+            "#554038",
+            "#1f6a46",
+            "#9c9589",
+            "#c6b667"
+          ]
+        ],
+        "rowNames": [
+          "day",
+          "dusk",
+          "blue-hour",
+          "night",
+          "dawn"
+        ],
+        "targets": [
+          "sky",
+          "grass",
+          "path",
+          "wall",
+          "roof",
+          "chimney",
+          "door",
+          "windowL",
+          "windowR",
+          "trunk",
+          "foliage",
+          "sun"
+        ],
+        "timeOfDay": 0
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "node": "lut",
+      "prop": "props.timeOfDay",
+      "keys": [
+        {
+          "f": 0,
+          "v": 0
+        },
+        {
+          "f": 48,
+          "v": 1
+        },
+        {
+          "f": 96,
+          "v": 2
+        },
+        {
+          "f": 120,
+          "v": 3
+        },
+        {
+          "f": 168,
+          "v": 4
+        },
+        {
+          "f": 240,
+          "v": 5
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "day",
+      "f": 0
+    },
+    {
+      "id": "dusk",
+      "f": 48
+    },
+    {
+      "id": "blue-hour",
+      "f": 96
+    },
+    {
+      "id": "night",
+      "f": 120
+    },
+    {
+      "id": "dawn",
+      "f": 168
+    },
+    {
+      "id": "day-again",
+      "f": 240
+    }
+  ]
+}

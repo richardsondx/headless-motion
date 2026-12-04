@@ -11,8 +11,13 @@ import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateScene, loadScene } from "../scene/validate.mjs";
+import { resolveCharacterNodes, loadCharactersForScene, CharacterLoaderError } from "./character-loader.mjs";
+import { faceChannelScriptTag } from "./face-channel.mjs";
+import { FACE_CHANNEL_SCHEMA } from "./face-channel.mjs"; // U3 R17: #82 merged into #57
+import { validatePartsGate } from "../effort/cu.mjs";
 import { computeMapState } from "../map/compile.mjs";
 import { cameraMatrix } from "../map/project.mjs";
+import { STYLE_RULES, resolveStrokeStyle, buildStyleDefsSvg } from "../drawing.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -31,6 +36,13 @@ export function resolveAsset(sceneDir, src) {
 
 function dataUri(path) {
   return `data:${MIME[extname(path).toLowerCase()] || "application/octet-stream"};base64,${readFileSync(path).toString("base64")}`;
+}
+
+/** PNG pixel size from the IHDR chunk, or null when not a PNG. Width sits at offset 16, height at 20, both big-endian. */
+export function pngSize(path) {
+  const buf = readFileSync(path);
+  if (buf.length < 24 || buf[0] !== 0x89 || buf[1] !== 0x50 || buf[2] !== 0x4e || buf[3] !== 0x47) return null;
+  return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
 }
 
 /** Inline the evaluator bundle: easing + evaluate, with the import removed. */
@@ -219,13 +231,52 @@ function polygonToPath(d) {
   return `M ${pts[0]} L ${pts.slice(1).join(" L ")} Z`;
 }
 
-function nodeHtml(node, sceneDir, palette) {
+/** Inline a pure module the way the evaluator bundle does: read it as text, strip import lines. */
+function stripImports(file) {
+  return readFileSync(resolve(ROOT, file), "utf8").split("\n").filter((l) => !l.startsWith("import ")).join("\n");
+}
+
+/** Drawing style for one node: its own props.style wins, else the scene style, else none. */
+function styleIdForNode(node, scene) {
+  return (node.props && node.props.style) || scene.style || null;
+}
+
+/**
+ * Paper grain overlay for a styled scene, as a stage child. The
+ * turbulence seed is fixed at 7, so the grain is deterministic. The
+ * div opacity is the style's paperGrain, so the grain strength follows
+ * the style. Unstyled scenes get no div at all.
+ */
+function grainOverlayHtml(styleId) {
+  const rule = STYLE_RULES[styleId];
+  if (!rule) return "";
+  return `<div style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:9999;pointer-events:none;opacity:${rule.paperGrain}"><svg width="1920" height="1080" viewBox="0 0 1920 1080"><filter id="hm-grain-filter"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1920" height="1080" filter="url(#hm-grain-filter)"/></svg></div>`;
+}
+
+/**
+ * Text stroke and shadow CSS for a text node (GAP-08). "" when the
+ * node has neither, so plain text compiles exactly as before. The
+ * stroke paints the outline and paint-order keeps the fill on top of
+ * the stroke's inner half.
+ */
+function textStrokeCss(p, palette) {
+  if (!p.stroke) return "";
+  return `;-webkit-text-stroke:${p.stroke.width}px ${resolvePalette(p.stroke.color, palette)};paint-order:stroke fill`;
+}
+
+function textShadowCss(p, palette) {
+  if (!p.shadow) return "";
+  const sh = p.shadow;
+  return `;text-shadow:${sh.offsetX ?? 0}px ${sh.offsetY ?? 2}px ${sh.blur ?? 4}px ${resolvePalette(sh.color, palette)}`;
+}
+
+function nodeHtml(node, sceneDir, palette, scene) {
   const b = node.box || { x: 0, y: 0, w: 0, h: 0 };
   const base = `data-node="${esc(node.id)}"`;
   if (node.type === "text") {
     const f = node.props.font;
     const color = node.props.color;
-    return `<div ${base} style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;z-index:${node.z};font-family:'${esc(f.family)}';font-weight:${f.weight};font-size:${f.size}px;letter-spacing:${f.letterSpacing ?? 0}px;line-height:${f.lineHeight ?? 1.2};color:${esc(resolvePalette(color, palette))};text-align:${node.props.align || "left"};font-kerning:normal;text-rendering:geometricPrecision;white-space:pre-wrap">${esc(node.props.text)}</div>`;
+    return `<div ${base} style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;z-index:${node.z};font-family:'${esc(f.family)}';font-weight:${f.weight};font-size:${f.size}px;letter-spacing:${f.letterSpacing ?? 0}px;line-height:${f.lineHeight ?? 1.2};color:${esc(resolvePalette(color, palette))};text-align:${node.props.align || "left"};font-kerning:normal;text-rendering:geometricPrecision;white-space:pre-wrap${textStrokeCss(node.props, palette)}${textShadowCss(node.props, palette)}">${esc(node.props.text)}</div>`;
   }
   if (node.type === "shape") {
     const p = node.props;
@@ -239,8 +290,20 @@ function nodeHtml(node, sceneDir, palette) {
       const extra = [];
       const bg = gradientCss(p.fill, palette, b);
       if (bg) extra.push(`background:${bg}`);
+      // U1 drawing: a style adds an outline border and a bloom halo.
+      // No style means neither, so the output is unchanged.
+      const styleId = styleIdForNode(node, scene);
+      const filters = [];
+      if (styleId) {
+        const rule = STYLE_RULES[styleId];
+        const fillHex = typeof p.fill === "string" ? resolvePalette(p.fill, palette) : "#000000";
+        const ss = resolveStrokeStyle({ fill: fillHex, stroke: p.stroke ? resolvePalette(p.stroke.color, palette) : undefined, strokeWidth: p.stroke ? p.stroke.width : undefined }, styleId);
+        if (ss.strokeWidth > 0) extra.push(`border:${ss.strokeWidth}px solid ${ss.stroke}`);
+        if (rule.bloomRadius > 0) filters.push(`drop-shadow(0 0 ${rule.bloomRadius}px ${fillHex})`);
+      }
       const filter = shapeFilterCss(p, palette);
-      if (filter) extra.push(`filter:${filter}`);
+      if (filter) filters.push(filter);
+      if (filters.length) extra.push(`filter:${filters.join(" ")}`);
       const tail = extra.length ? `;${extra.join(";")}` : "";
       return `<div ${base} style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;z-index:${node.z};border-radius:${radius}${tail}"></div>`;
     }
@@ -251,8 +314,41 @@ function nodeHtml(node, sceneDir, palette) {
     // of them this string is byte-identical to the pre-change output.
     const defs = shapeSvgDefs(node, palette);
     const fillAttr = p.fill && typeof p.fill === "object" && (p.fill.type === "linear" || p.fill.type === "radial") ? ` fill="url(#grad-${esc(node.id)})"` : "";
-    const filterAttr = p.glow || p.soft ? ` filter="url(#fx-${esc(node.id)})"` : "";
-    return `<div ${base} style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;z-index:${node.z}"><svg width="${b.w}" height="${b.h}" viewBox="0 0 ${b.w} ${b.h}" style="overflow:visible">${defs}<path d="${esc(pointsD ?? d)}" stroke-linejoin="round" stroke-linecap="round"${fillAttr}${filterAttr} /></svg></div>`;
+    // U1 drawing: a style adds an outline stroke and a boil or bloom
+    // filter. Filter ids are namespaced per node, so two styled nodes
+    // never share one filter. A glow/soft filter keeps its own fx
+    // filter; the style filter is skipped there, never stacked.
+    // No style means no stroke and no filter, as before.
+    let styleDefs = "";
+    let strokeAttr = "";
+    let styleFilterAttr = "";
+    const styleId = styleIdForNode(node, scene);
+    if (styleId) {
+      const rule = STYLE_RULES[styleId];
+      const fillHex = typeof p.fill === "string" ? resolvePalette(p.fill, palette) : p.fill && p.fill.stops && p.fill.stops[0] ? resolvePalette(p.fill.stops[0].color, palette) : "#000000";
+      const ss = resolveStrokeStyle({ fill: fillHex, stroke: p.stroke ? resolvePalette(p.stroke.color, palette) : undefined, strokeWidth: p.stroke ? p.stroke.width : undefined }, styleId);
+      strokeAttr = ` stroke="${esc(ss.stroke)}" stroke-width="${ss.strokeWidth}"`;
+      styleDefs = `<defs>${buildStyleDefsSvg(styleId, 0).replaceAll('id="hm-boil"', `id="hm-boil-${esc(node.id)}"`).replaceAll('id="hm-bloom"', `id="hm-bloom-${esc(node.id)}"`)}</defs>`;
+      if (rule.bloomRadius > 0) styleFilterAttr = ` filter="url(#hm-bloom-${esc(node.id)})"`;
+      else if (rule.wobbleScale > 0) styleFilterAttr = ` filter="url(#hm-boil-${esc(node.id)})"`;
+    }
+    const filterAttr = p.glow || p.soft ? ` filter="url(#fx-${esc(node.id)})"` : styleFilterAttr;
+    return `<div ${base} style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;z-index:${node.z}"><svg width="${b.w}" height="${b.h}" viewBox="0 0 ${b.w} ${b.h}" style="overflow:visible">${defs}${styleDefs}<path d="${esc(pointsD ?? d)}" stroke-linejoin="round" stroke-linecap="round"${fillAttr}${filterAttr}${strokeAttr} /></svg></div>`;
+  }
+  // LUT palette node: no pixels of its own. The evaluator remaps the
+  // target nodes per frame and the runtime paints those sampled
+  // colours, so this node only needs a zero-size anchor div for the
+  // runtime to find. Its box is 0x0 by schema use, never drawn.
+  if (node.type === "palette") {
+    return `<div ${base} style="position:absolute;left:0;top:0;width:0;height:0;z-index:${node.z}"></div>`;
+  }
+  // Stack node: a canvas the runtime draws the slices on, one per
+  // frame, plus the sheet as a hidden img holding the embedded data
+  // URI. The canvas is the node box, so the stack draws in scene px.
+  if (node.type === "stack") {
+    const a = resolveAsset(sceneDir, node.props.src);
+    const src = a.external ? a.url : a.path && existsSync(a.path) ? dataUri(a.path) : node.props.src;
+    return `<div ${base} style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;z-index:${node.z}"><canvas width="${b.w}" height="${b.h}" style="width:100%;height:100%;display:block;image-rendering:pixelated"></canvas><img data-stack-sheet src="${esc(src)}" style="display:none" /></div>`;
   }
   if (node.type === "image") {
     const a = resolveAsset(sceneDir, node.props.src);
@@ -281,10 +377,39 @@ function nodeHtml(node, sceneDir, palette) {
 /**
  * @param {object} scene validated scene
  * @param {string} sceneDir directory the scene file lives in, for asset paths
- * @returns {{html:string, errors:{code:string,path:string,message:string}[]}}
+ * @param {object} [opts] optional character loading: {bundle} (a P0
+ *   resolved bundle, hme.bundle/1.0 — its scene is matched by
+ *   opts.sceneId or scene.meta.id) or {characters, cast, registry}
+ *   (character objects + episode-cast entries for this scene). With
+ *   neither, the scene compiles exactly as before: no loader runs.
+ *   With either, the loader replaces each bound node's rig.L1/L2
+ *   from its character before anything else compiles, and a scene
+ *   rig that disagrees is overridden from the character and recorded
+ *   in the loader report (never silently mixed, never a render
+ *   failure). The loader report is returned as `characters` and
+ *   embedded as window.__hmeCharacters.
+ * @returns {{html:string, errors:{code:string,path:string,message:string}[], characters:object|null}}
  */
-export function compileScene(scene, sceneDir) {
+export function compileScene(scene, sceneDir, opts = {}) {
   const errors = [];
+  // Gap 1 character loader: resolve character topology into the scene
+  // nodes first, so the compiled page (window.__hmeScene) carries the
+  // character's bone lengths and the in-page rig IK reads them. The
+  // reassignment below is the only change to the rest of compile: it
+  // works on the resolved scene exactly as it worked on the input.
+  let characterReport = null;
+  if (opts.bundle || opts.characters) {
+    try {
+      const loaded = opts.bundle
+        ? loadCharactersForScene(opts.bundle, opts.sceneId, scene)
+        : resolveCharacterNodes(scene, { characters: opts.characters, cast: opts.cast, registry: opts.registry });
+      scene = loaded.scene;
+      characterReport = loaded.report;
+    } catch (e) {
+      if (e instanceof CharacterLoaderError) return { html: "", errors: [{ code: e.code, path: e.path, message: e.message }], characters: null };
+      throw e;
+    }
+  }
   for (const font of scene.fonts) {
     const a = resolveAsset(sceneDir, font.src);
     if (!a.external && !existsSync(a.path)) {
@@ -298,6 +423,66 @@ export function compileScene(scene, sceneDir) {
       errors.push({ code: "ASSET_MISSING", path: `/nodes/${node.id}/props/src`, message: `image file not found: ${node.props.src}` });
     }
   }
+  // Stack nodes: the sheet must exist and its pixel size must match
+  // the slice grid, sliceCount times sliceW wide and sliceH tall, or
+  // slice i would read the wrong pixels. A non-PNG sheet cannot be
+  // sized from its IHDR and fails the same way.
+  for (const node of scene.nodes) {
+    if (node.type !== "stack") continue;
+    const a = resolveAsset(sceneDir, node.props.src);
+    if (a.external || !existsSync(a.path)) {
+      errors.push({ code: "ASSET_MISSING", path: `/nodes/${node.id}/props/src`, message: `slice sheet not found: ${node.props.src}` });
+      continue;
+    }
+    const size = pngSize(a.path);
+    const wantW = node.props.sliceCount * node.props.sliceW;
+    const wantH = node.props.sliceH;
+    if (!size || size.w !== wantW || size.h !== wantH) {
+      errors.push({ code: "STACK_SHEET_SIZE", path: `/nodes/${node.id}/props/src`, message: `slice sheet must be ${wantW}x${wantH} for ${node.props.sliceCount} slices of ${node.props.sliceW}x${node.props.sliceH}, got ${size ? `${size.w}x${size.h}` : "not a PNG"}` });
+    }
+  }
+  // Props.src timeline values: embed each one as a data URI in
+  // window.__hmeSrcMap, so the runtime can swap between local files
+  // per frame. The static src is already embedded in the <img>, so
+  // only timeline values go in the map. A missing timeline file is
+  // ASSET_MISSING, like a missing static src. No props.src track
+  // means no map and no extra script, so other scenes compile as
+  // before. External URLs map to themselves.
+  let srcMap = null;
+  const srcValues = new Set();
+  for (const t of scene.timeline || []) {
+    if (t.prop !== "props.src") continue;
+    for (const k of t.keys || []) if (typeof k.v === "string") srcValues.add(k.v);
+  }
+  if (srcValues.size) {
+    srcMap = {};
+    for (const v of srcValues) {
+      const a = resolveAsset(sceneDir, v);
+      if (a.external) {
+        srcMap[v] = v;
+      } else if (!existsSync(a.path)) {
+        errors.push({ code: "ASSET_MISSING", path: `/timeline/props.src`, message: `image file not found: ${v}` });
+      } else {
+        srcMap[v] = dataUri(a.path);
+      }
+    }
+  }
+  // U1 drawing and physics: bundle the two patch modules the same way
+  // the evaluator bundle is built, imports stripped, only when the
+  // scene uses them. A scene with no style and no physics compiles
+  // exactly as before: no new code is inlined and the HTML is unchanged.
+  const needsDrawing = Boolean(scene.style) || scene.nodes.some((n) => n.props && n.props.style);
+  const needsPhysics = scene.nodes.some((n) => n.physics);
+  let drawingPhysicsBundle = "";
+  if (needsDrawing) drawingPhysicsBundle += stripImports("src/drawing.mjs") + "\n";
+  if (needsPhysics) drawingPhysicsBundle += stripImports("src/physics.mjs") + "\n";
+  // U2 world and rig: bundle the rig IK module plus the adapted world
+  // module the same way, imports stripped, only when a scene uses a
+  // depth plane or a rig. IK is inlined before world, so world can
+  // call solveTwoBone. A scene with neither compiles exactly as before.
+  const needsWorld = scene.nodes.some((n) => (n.depth !== undefined && n.depth !== 1) || n.rig);
+  let worldBundle = "";
+  if (needsWorld) worldBundle = stripImports("src/rig/ik.mjs") + "\n" + stripImports("src/world.mjs") + "\n";
   // Text and chart nodes: bundle the pure modules plus the in-page
   // runtimes. The runtimes run after the renderer runtime, so they can
   // register waiters on window.__hme.
@@ -328,7 +513,14 @@ export function compileScene(scene, sceneDir) {
     particleBundle = strip("src/scene/random.mjs") + "\n" + strip("src/scene/particles.mjs");
     particleRuntime = strip("src/particle/runtime.mjs");
   }
-  if (errors.length) return { html: "", errors };
+  // Gap 2 face channel: opts.faceChannel is an hme.face-channel/1.0
+  // object (buildFaceChannel). A wrong schema is a compile error, not
+  // a silently dropped channel; a missing one compiles exactly as
+  // before, with no extra script in the page.
+  if (opts.faceChannel !== null && opts.faceChannel !== undefined && opts.faceChannel.schema !== FACE_CHANNEL_SCHEMA) {
+    errors.push({ code: "FACE_CHANNEL_SCHEMA", path: "/faceChannel", message: `faceChannel schema must be "${FACE_CHANNEL_SCHEMA}", got ${JSON.stringify(opts.faceChannel.schema)}` });
+  }
+  if (errors.length) return { html: "", errors, characters: characterReport };
 
   const fontCss = scene.fonts
     .map((font) => {
@@ -380,7 +572,7 @@ export function compileScene(scene, sceneDir) {
       mapBundle = strip("src/shared/color.mjs") + "\n" + strip("src/map/project.mjs") + "\n" + strip("src/map/compile.mjs");
     }
   }
-  if (errors.length) return { html: "", errors };
+  if (errors.length) return { html: "", errors, characters: characterReport };
 
   const ground = scene.palette.ground;
   const bg = typeof ground === "string" ? ground : ground && ground.color ? ground.color : "#000000";
@@ -389,8 +581,15 @@ export function compileScene(scene, sceneDir) {
   const testHang = process.env.HME_TEST_HANG_WAITER === "1" ? "window.__hmeTestHangWaiter=true;" : "";
   const mapRuntime = mapData ? readFileSync(resolve(HERE, "..", "map", "runtime.mjs"), "utf8") : "";
   const mapScript = mapData ? `<script>window.__hmeMapData=${JSON.stringify(mapData)};</script>` : "";
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:${bg}}#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:${bg}}${fontCss}</style></head><body><div id="stage">${scene.nodes.map((n) => nodeHtml(n, sceneDir, scene.palette)).join("")}</div><script>${gsap}</script><script>window.__hmeScene=${JSON.stringify(scene)};${testHang}</script>${mapScript}<script type="module">${evaluatorBundle()}\n${mapBundle}\n${textChartBundle}\n${particleBundle ? particleBundle + "\n" : ""}${runtime}\n${mapRuntime}\n${textRuntime}\n${chartRuntime}${particleRuntime ? "\n" + particleRuntime : ""}</script></body></html>`;
-  return { html, errors, mapCache: mapData ? mapData.mapCache : false };
+  const srcScript = srcMap ? `<script>window.__hmeSrcMap=${JSON.stringify(srcMap)};</script>` : "";
+  const charScript = characterReport ? `<script>window.__hmeCharacters=${JSON.stringify(characterReport)};</script>` : "";
+  // Gap 2: embed the face channel so the compiled page carries the
+  // per-frame mouths as window.__hmeFaceChannel. Absent channel means
+  // no script tag at all, so the page is byte-identical to before.
+  const faceScript = opts.faceChannel ? faceChannelScriptTag(opts.faceChannel) : "";
+  const grainStyleId = scene.style || (scene.nodes.find((n) => n.props && n.props.style) || {}).props?.style || null;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:${bg}}#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:${bg}}${fontCss}</style></head><body><div id="stage">${scene.nodes.map((n) => nodeHtml(n, sceneDir, scene.palette, scene)).join("")}${grainStyleId ? grainOverlayHtml(grainStyleId) : ""}</div><script>${gsap}</script><script>window.__hmeScene=${JSON.stringify(scene)};${testHang}</script>${mapScript}${srcScript}${charScript}${faceScript}<script type="module">${evaluatorBundle()}\n${mapBundle}\n${drawingPhysicsBundle}${textChartBundle}\n${particleBundle ? particleBundle + "\n" : ""}${worldBundle}${runtime}\n${mapRuntime}\n${textRuntime}\n${chartRuntime}${particleRuntime ? "\n" + particleRuntime : ""}</script></body></html>`;
+  return { html, errors, mapCache: mapData ? mapData.mapCache : false, characters: characterReport };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -402,8 +601,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   } else {
     const scene = loadScene(file);
     const { errors } = validateScene(scene);
-    if (errors.length) {
-      for (const e of errors) console.log(`${e.code} ${e.path} ${e.message}`);
+    // CU inflation, Nov 20 2026: effort-budgeted scenes need a parts list.
+    const gateErrors = scene.effort ? validatePartsGate(scene, { round: 1 }).errors : [];
+    const allErrors = [...errors, ...gateErrors];
+    if (allErrors.length) {
+      for (const e of allErrors) console.log(`${e.code} ${e.path} ${e.message}`);
       process.exitCode = 1;
     } else {
       const { html, errors: cErr } = compileScene(scene, dirname(resolve(file)));
@@ -418,4 +620,148 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       }
     }
   }
+}
+
+// ---------------------------------------------------------------------
+// V5 Hybrid (law 6): true 3-pass silhouette union compiler.
+// Appended 2026-11-19, U3. compileScene above is unchanged.
+//
+// Pass 1: outer keyline union. Every connected body primitive with
+//   fill none, stroke actorOutline, strokeWidth = lineWeight * 2.05,
+//   round joins and caps. Audit mode adds a stroke-free fill pass of
+//   the same shapes: the true unbroken silhouette.
+// Pass 2: seamless depth-sorted fills plus clipped cel light, stroke
+//   none, strict Z-order (PASS2_RANK). Behind-skull ears and
+//   behind-belly standing hips are enforced by rank, not by trust:
+//   a standing leg may never sort after the torso, an ear may never
+//   sort after the skull.
+// Pass 3: selective open creases and appeal only: toe creases, chin
+//   tuck, belly hint, eye patches, brows, eyes, nose, mouth, blush,
+//   fur ticks. Region-matched coloured keylines, never flat #000.
+// ---------------------------------------------------------------------
+
+/** Strict Pass 2 Z-order, lowest (furthest back) first. */
+export const PASS2_RANK = Object.freeze({
+  tail: 0,
+  backLeg: 1,
+  frontLegStanding: 2,
+  backArm: 3,
+  torso: 4,
+  belly: 5,
+  frontLegSeated: 6,
+  prop: 7,
+  frontArm: 8,
+  farEar: 9,
+  nearEar: 10,
+  skull: 11,
+  snout: 12,
+  face: 13,
+});
+
+/**
+ * Sort Pass 2 layers into the strict Z-order. Unknown slots throw:
+ * a layer with no rank is a layer whose depth is a guess, and a
+ * guess is how an ear ends up on top of a forehead (V4 lesson).
+ * Stable: layers sharing a slot keep their input order.
+ */
+export function sortPass2Layers(layers) {
+  if (!Array.isArray(layers)) throw new Error("UNION: pass2 layers must be an array");
+  for (const l of layers) {
+    if (!(l.slot in PASS2_RANK)) {
+      throw new Error(`UNION: unknown pass2 slot "${l.slot}"; known: ${Object.keys(PASS2_RANK).join(", ")}`);
+    }
+  }
+  return [...layers]
+    .map((l, i) => ({ l, i }))
+    .sort((a, b) => PASS2_RANK[a.l.slot] - PASS2_RANK[b.l.slot] || a.i - b.i)
+    .map(({ l }) => l);
+}
+
+/**
+ * Compile one V5 actor into a 3-pass SVG.
+ *
+ * @param {object} actor
+ * @param {string} actor.id actor id, used in element ids
+ * @param {string} actor.viewBox SVG viewBox, e.g. "0 0 400 480"
+ * @param {number} actor.width SVG width px
+ * @param {number} actor.height SVG height px
+ * @param {number} [actor.lineWeight=9] outline weight px (M68-M71: 8-11)
+ * @param {string} [actor.outline="#000b39"] keyline colour (M81)
+ * @param {string[]} actor.pass1Shapes path d strings for the outer keyline union
+ * @param {Array<{slot:string,d:string,fill:string,clip?:string}>} actor.pass2Layers depth-sorted fills
+ * @param {string} [actor.torsoClipD] torso outline d, for the belly/garment clipPath
+ * @param {Array<{d:string,stroke?:string,width?:number}>} [actor.pass3Creases] open creases
+ * @param {string} [actor.faceSvg] face-mark fragments (eyes, nose, mouth, whiskers)
+ * @param {string} [actor.background="#ffffff"]
+ * @returns {{svg:string, pass1Svg:string, silhouetteSvg:string, pass1StrokeWidth:number, order:string[]}}
+ *   svg is the full 3-pass render. pass1Svg is the Pass 1 keyline
+ *   alone. silhouetteSvg is the audit fill pass: every Pass 1 shape
+ *   filled solid with no stroke, the true unbroken silhouette the
+ *   seam-leak gate inspects.
+ */
+export function compileSilhouetteUnion(actor) {
+  if (!actor || typeof actor !== "object") throw new Error("UNION: actor must be an object");
+  if (!actor.id) throw new Error("UNION: actor needs an id");
+  if (!Array.isArray(actor.pass1Shapes) || actor.pass1Shapes.length === 0) {
+    throw new Error("UNION: actor needs at least one pass1 shape");
+  }
+  if (!Array.isArray(actor.pass2Layers) || actor.pass2Layers.length === 0) {
+    throw new Error("UNION: actor needs at least one pass2 layer");
+  }
+  const lineWeight = actor.lineWeight ?? 9;
+  if (!(lineWeight >= 8 && lineWeight <= 11)) {
+    throw new Error(`UNION: lineWeight ${lineWeight} outside the spec 8-11 px (M68-M71)`);
+  }
+  const outline = actor.outline ?? "#000b39";
+  const pass1StrokeWidth = Number((lineWeight * 2.05).toFixed(3));
+  const ordered = sortPass2Layers(actor.pass2Layers);
+  const vb = actor.viewBox ?? `0 0 ${actor.width ?? 400} ${actor.height ?? 480}`;
+  const w = actor.width ?? 400;
+  const h = actor.height ?? 480;
+  const bg = actor.background ?? "#ffffff";
+
+  const pass1Paths = actor.pass1Shapes
+    .map((d) => `<path d="${esc(d)}" fill="none" stroke="${esc(outline)}" stroke-width="${pass1StrokeWidth}" stroke-linejoin="round" stroke-linecap="round"/>`)
+    .join("\n");
+  const auditPaths = actor.pass1Shapes
+    .map((d) => `<path d="${esc(d)}" fill="#000000" stroke="none"/>`)
+    .join("\n");
+
+  const clipDef = actor.torsoClipD
+    ? `<defs><clipPath id="${esc(actor.id)}-torso-clip"><path d="${esc(actor.torsoClipD)}"/></clipPath></defs>`
+    : "";
+  const pass2Paths = ordered
+    .map((l) => {
+      const clip = l.clip ? ` clip-path="url(#${esc(actor.id)}-torso-clip)"` : "";
+      return `<path d="${esc(l.d)}" fill="${esc(l.fill)}" stroke="none"${clip}/>`;
+    })
+    .join("\n");
+  const pass3Paths = (actor.pass3Creases ?? [])
+    .map((c) => `<path d="${esc(c.d)}" fill="none" stroke="${esc(c.stroke ?? outline)}" stroke-width="${c.width ?? 2}" stroke-linecap="round"/>`)
+    .join("\n");
+  const face = actor.faceSvg ?? "";
+
+  const pass1Svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${esc(vb)}" width="${w}" height="${h}">` +
+    `<rect width="100%" height="100%" fill="${esc(bg)}"/>` +
+    `<g stroke-linejoin="round" stroke-linecap="round">\n${pass1Paths}\n</g>\n</svg>`;
+  const silhouetteSvg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${esc(vb)}" width="${w}" height="${h}">` +
+    `<rect width="100%" height="100%" fill="${esc(bg)}"/>` +
+    `<g>\n${auditPaths}\n</g>\n</svg>`;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${esc(vb)}" width="${w}" height="${h}">` +
+    `<rect width="100%" height="100%" fill="${esc(bg)}"/>` +
+    `${clipDef}` +
+    `<g id="${esc(actor.id)}-pass1" stroke-linejoin="round" stroke-linecap="round">\n${pass1Paths}\n</g>\n` +
+    `<g id="${esc(actor.id)}-pass2">\n${pass2Paths}\n</g>\n` +
+    `<g id="${esc(actor.id)}-pass3" stroke-linecap="round">\n${pass3Paths}\n${face}\n</g>\n` +
+    `</svg>`;
+  return {
+    svg,
+    pass1Svg,
+    silhouetteSvg,
+    pass1StrokeWidth,
+    order: ordered.map((l) => l.slot),
+  };
 }

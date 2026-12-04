@@ -61,3 +61,29 @@ test("compile: missing image file is ASSET_MISSING", () => {
   const { errors } = compileScene(scene, dirname(FIXTURE));
   assert.equal(errors[0].code, "ASSET_MISSING");
 });
+
+test("compile: text stroke and shadow compile to CSS, plain text has neither", () => {
+  const scene = loadScene(FIXTURE);
+  scene.nodes[0].props.stroke = { color: "ink", width: 2 };
+  scene.nodes[0].props.shadow = { color: "#000000", offsetX: 0, offsetY: 2, blur: 4 };
+  assert.deepEqual(validateScene(scene).errors, []);
+  const { html, errors } = compileScene(scene, dirname(FIXTURE));
+  assert.deepEqual(errors, []);
+  const div = html.match(/<div data-node="title"[^>]*>/)[0];
+  assert.match(div, /-webkit-text-stroke:2px #f4f1ea/);
+  assert.match(div, /paint-order:stroke fill/);
+  assert.match(div, /text-shadow:0px 2px 4px #000000/);
+
+  const plain = loadScene(FIXTURE);
+  assert.deepEqual(validateScene(plain).errors, []);
+  const { html: plainHtml } = compileScene(plain, dirname(FIXTURE));
+  const plainDiv = plainHtml.match(/<div data-node="title"[^>]*>/)[0];
+  assert.doesNotMatch(plainDiv, /-webkit-text-stroke/);
+  assert.doesNotMatch(plainDiv, /text-shadow/);
+});
+
+test("validate: text stroke with an unknown colour fails", () => {
+  const scene = loadScene(FIXTURE);
+  scene.nodes[0].props.stroke = { color: "nope", width: 2 };
+  assert.ok(validateScene(scene).errors.length > 0);
+});

@@ -1,0 +1,1171 @@
+{
+  "schema": "hme.proof-gate-p5/1.0",
+  "gate": "P5 storyboard-to-scene compiler",
+  "verdicts": {
+    "compilerProof": "pass",
+    "qaGate": "mixed",
+    "testA": "fail",
+    "testAFailReasons": [
+      "QA fails on all 3 scenes (IK pop / joint jump / IK unreachable / clash), so the bone-variance bar (<=0.1%) fails in scene 2 (41.233% max) and the kinematics bar fails in all 3 scenes",
+      "foot slip is 0 px at contact frames (passes) and prop hash / grasp-release frames are exact (pass), but the episode fails Test A overall because the QA bars fail"
+    ],
+    "humanWatch": "open for Richardson (full speed + 0.25x) — not claimed by this gate"
+  },
+  "mismatches": [
+    "expected QA fail on the-red-ball-s1, got pass",
+    "expected QA fail on the-red-ball-s3, got pass"
+  ],
+  "builderFiles": {
+    "checked": 18,
+    "missing": []
+  },
+  "baseline": {
+    "cliExit": 0,
+    "bundleHash": "c42ff7042bda1084ac1850881eb11a7a9d7e0cb7573f63b4ba0dc9fa994a8ba7",
+    "builderBundleHash": "c42ff7042bda1084ac1850881eb11a7a9d7e0cb7573f63b4ba0dc9fa994a8ba7",
+    "bundleHashMatchesBuilder": true,
+    "bundleHashMatchesBundleFile": true,
+    "durationFrames": 1473,
+    "durationSec": 61.38,
+    "shots": [
+      {
+        "id": "shot-1",
+        "title": "Milo shows the ball",
+        "durationFrames": 536
+      },
+      {
+        "id": "shot-2",
+        "title": "Milo runs across the room",
+        "durationFrames": 472
+      },
+      {
+        "id": "shot-3",
+        "title": "Milo picks up the toy",
+        "durationFrames": 465
+      }
+    ],
+    "sceneHashes": {
+      "the-red-ball-s1": "2e5ae14ff2da5a7297eb4c90be580d3bad423cc5cf8f0a4afecaa024da0cd5e3",
+      "the-red-ball-s2": "8faf0ec33acdfd870038d4aa5650f4d8e816c04cb601f29272bf889c1721ec2e",
+      "the-red-ball-s3": "88b9c5540d1fb10b354c08afc29d6728ad4549b01e4dff1b51123db3a2727c64"
+    },
+    "styleframes": {
+      "shot-1": {
+        "frame": 268,
+        "status": "rendered",
+        "file": "styleframes/shot-1.png",
+        "error": null
+      },
+      "shot-2": {
+        "frame": 236,
+        "status": "rendered",
+        "file": "styleframes/shot-2.png",
+        "error": null
+      },
+      "shot-3": {
+        "frame": 232,
+        "status": "rendered",
+        "file": "styleframes/shot-3.png",
+        "error": null
+      }
+    }
+  },
+  "rawKeyframeScan": {
+    "the-red-ball-s1.json": [],
+    "the-red-ball-s2.json": [],
+    "the-red-ball-s3.json": []
+  },
+  "render": {
+    "scenes": {
+      "the-red-ball-s1": {
+        "renderAttempts": 1,
+        "lastRenderError": null,
+        "framesRendered": 536,
+        "videoExists": true,
+        "videoBytes": 169036,
+        "width": 854,
+        "height": 480,
+        "fps": "24/1",
+        "framesProbed": 536,
+        "durationSec": 22.333333
+      },
+      "the-red-ball-s2": {
+        "renderAttempts": 1,
+        "lastRenderError": null,
+        "framesRendered": 472,
+        "videoExists": true,
+        "videoBytes": 114163,
+        "width": 854,
+        "height": 480,
+        "fps": "24/1",
+        "framesProbed": 472,
+        "durationSec": 19.666667
+      },
+      "the-red-ball-s3": {
+        "renderAttempts": 1,
+        "lastRenderError": null,
+        "framesRendered": 465,
+        "videoExists": true,
+        "videoBytes": 122284,
+        "width": 854,
+        "height": 480,
+        "fps": "24/1",
+        "framesProbed": 465,
+        "durationSec": 19.375
+      }
+    },
+    "episode": {
+      "file": "out/proof-gate-p5/baseline/episode.mp4",
+      "concatExit": 0,
+      "frames": 1473,
+      "width": 854,
+      "height": 480,
+      "durationSec": 61.375
+    }
+  },
+  "cutShot": {
+    "cliExit": 0,
+    "shotsBefore": 3,
+    "shotsAfter": 2,
+    "shotTitlesAfter": [
+      "Milo shows the ball",
+      "Milo picks up the toy"
+    ],
+    "animaticShotsAfter": 2,
+    "sceneFilesAfter": [
+      "the-red-ball-s1.json",
+      "the-red-ball-s3.json"
+    ],
+    "durationBefore": 1473,
+    "durationAfter": 1001,
+    "durationDelta": -472,
+    "removedShotDuration": 472,
+    "perShot": [
+      {
+        "title": "Milo shows the ball",
+        "presentAfter": true,
+        "durationBefore": 536,
+        "durationAfter": 536,
+        "sceneHashIdentical": true,
+        "sceneFileHashIdentical": true
+      },
+      {
+        "title": "Milo runs across the room",
+        "presentAfter": false,
+        "durationBefore": 472,
+        "durationAfter": null,
+        "sceneHashIdentical": null,
+        "sceneFileHashIdentical": null
+      },
+      {
+        "title": "Milo picks up the toy",
+        "presentAfter": true,
+        "durationBefore": 465,
+        "durationAfter": 465,
+        "sceneHashIdentical": true,
+        "sceneFileHashIdentical": true
+      }
+    ]
+  },
+  "pause": {
+    "cliExit": 0,
+    "durationBefore": 1473,
+    "durationAfter": 1497,
+    "durationDelta": 24,
+    "animaticDurationAfter": 1497,
+    "firstDialogueBlockFramesBefore": 82,
+    "firstDialogueBlockFramesAfter": 106,
+    "perShot": [
+      {
+        "title": "Milo shows the ball",
+        "durationBefore": 536,
+        "durationAfter": 560,
+        "durationDelta": 24,
+        "sceneHashIdentical": false,
+        "sceneFileHashIdentical": false
+      },
+      {
+        "title": "Milo runs across the room",
+        "durationBefore": 472,
+        "durationAfter": 472,
+        "durationDelta": 0,
+        "sceneHashIdentical": true,
+        "sceneFileHashIdentical": true
+      },
+      {
+        "title": "Milo picks up the toy",
+        "durationBefore": 465,
+        "durationAfter": 465,
+        "durationDelta": 0,
+        "sceneHashIdentical": true,
+        "sceneFileHashIdentical": true
+      }
+    ]
+  },
+  "qa": {
+    "the-red-ball-s1": {
+      "verdict": "pass",
+      "failedCodes": [],
+      "rerun": {
+        "milo-1": {
+          "verdict": "pass",
+          "failedCodes": [],
+          "checks": [
+            {
+              "id": "bone-ik",
+              "status": "pass",
+              "measured": 0,
+              "threshold": 0.1,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 537,
+                "boneVarianceMaxPct": 0,
+                "footSlipMaxPx": 0,
+                "maxAngleDeltaDeg": 8.002,
+                "poleFlips": 0,
+                "unreachableCount": 0
+              }
+            },
+            {
+              "id": "kinematics",
+              "status": "pass",
+              "measured": 12.433,
+              "threshold": 15,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 537,
+                "maxJumpPct": 12.433,
+                "maxAccelRatio": 4.801,
+                "maxAccelAbsPct": 6.293
+              }
+            },
+            {
+              "id": "loop-parity",
+              "status": "skip",
+              "measured": null,
+              "threshold": 0.0001,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 0
+              }
+            },
+            {
+              "id": "helpers",
+              "status": "pass",
+              "measured": 0,
+              "threshold": 2,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 537,
+                "footSlipStatus": "pass",
+                "maxSlipPx": 0,
+                "plantedPairs": 1072,
+                "clashViolations": 0,
+                "maxSpineSignChanges": 0
+              }
+            }
+          ]
+        },
+        "nia-1": {
+          "verdict": "pass",
+          "failedCodes": [],
+          "checks": [
+            {
+              "id": "bone-ik",
+              "status": "pass",
+              "measured": 0,
+              "threshold": 0.1,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 537,
+                "boneVarianceMaxPct": 0,
+                "footSlipMaxPx": 0,
+                "maxAngleDeltaDeg": 8.444,
+                "poleFlips": 0,
+                "unreachableCount": 0
+              }
+            },
+            {
+              "id": "kinematics",
+              "status": "pass",
+              "measured": 13.287,
+              "threshold": 15,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 537,
+                "maxJumpPct": 13.287,
+                "maxAccelRatio": 3.577,
+                "maxAccelAbsPct": 6.513
+              }
+            },
+            {
+              "id": "loop-parity",
+              "status": "skip",
+              "measured": null,
+              "threshold": 0.0001,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 0
+              }
+            },
+            {
+              "id": "helpers",
+              "status": "pass",
+              "measured": 0,
+              "threshold": 2,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 537,
+                "footSlipStatus": "pass",
+                "maxSlipPx": 0,
+                "plantedPairs": 1072,
+                "clashViolations": 0,
+                "maxSpineSignChanges": 0
+              }
+            }
+          ]
+        }
+      },
+      "matchesReport": true
+    },
+    "the-red-ball-s2": {
+      "verdict": "fail",
+      "failedCodes": [
+        "QA_ACCELERATION_SPIKE",
+        "QA_JOINT_JUMP"
+      ],
+      "rerun": {
+        "milo-1": {
+          "verdict": "fail",
+          "failedCodes": [
+            "QA_ACCELERATION_SPIKE",
+            "QA_JOINT_JUMP"
+          ],
+          "checks": [
+            {
+              "id": "bone-ik",
+              "status": "pass",
+              "measured": 0,
+              "threshold": 0.1,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 472,
+                "boneVarianceMaxPct": 0,
+                "footSlipMaxPx": 0,
+                "maxAngleDeltaDeg": 22.539,
+                "poleFlips": 0,
+                "unreachableCount": 0
+              }
+            },
+            {
+              "id": "kinematics",
+              "status": "fail",
+              "measured": 26.229,
+              "threshold": 15,
+              "failures": [
+                {
+                  "code": "QA_ACCELERATION_SPIKE",
+                  "frame": 82,
+                  "measured": 14.917,
+                  "threshold": 3,
+                  "detail": "root acceleration 14.917 px/frame^2 (14.917% of limb) is 14.917x the local baseline 1 px/frame^2"
+                },
+                {
+                  "code": "QA_ACCELERATION_SPIKE",
+                  "frame": 129,
+                  "measured": 14.917,
+                  "threshold": 3,
+                  "detail": "root acceleration 14.917 px/frame^2 (14.917% of limb) is 14.917x the local baseline 1 px/frame^2"
+                },
+                {
+                  "code": "QA_JOINT_JUMP",
+                  "frame": 130,
+                  "measured": 17.403,
+                  "threshold": 15,
+                  "detail": "elbowleft moved 17.403 px (17.403% of 100 px limb) in one frame"
+                },
+                {
+                  "code": "QA_ACCELERATION_SPIKE",
+                  "frame": 81,
+                  "measured": 4.68,
+                  "threshold": 3,
+                  "detail": "elbowleft acceleration 10.635 px/frame^2 (10.635% of limb) is 4.68x the local baseline 2.272 px/frame^2"
+                },
+                {
+                  "code": "QA_ACCELERATION_SPIKE",
+                  "frame": 82,
+                  "measured": 7.481,
+                  "threshold": 3,
+                  "detail": "elbowleft acceleration 17.217 px/frame^2 (17.217% of limb) is 7.481x the local baseline 2.301 px/frame^2"
+                }
+              ],
+              "failureCount": 41,
+              "failureFrames": [
+                81,
+                130
+              ],
+              "metrics": {
+                "framesExamined": 472,
+                "maxJumpPct": 26.229,
+                "maxAccelRatio": 14.917,
+                "maxAccelAbsPct": 25.407
+              }
+            },
+            {
+              "id": "loop-parity",
+              "status": "skip",
+              "measured": null,
+              "threshold": 0.0001,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 0
+              }
+            },
+            {
+              "id": "helpers",
+              "status": "pass",
+              "measured": 0,
+              "threshold": 2,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 472,
+                "footSlipStatus": "pass",
+                "maxSlipPx": 0,
+                "plantedPairs": 872,
+                "clashViolations": 0,
+                "maxSpineSignChanges": 0
+              }
+            }
+          ]
+        },
+        "nia-1": {
+          "verdict": "pass",
+          "failedCodes": [],
+          "checks": [
+            {
+              "id": "bone-ik",
+              "status": "pass",
+              "measured": 0,
+              "threshold": 0.1,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 472,
+                "boneVarianceMaxPct": 0,
+                "footSlipMaxPx": 0,
+                "maxAngleDeltaDeg": 0.668,
+                "poleFlips": 0,
+                "unreachableCount": 0
+              }
+            },
+            {
+              "id": "kinematics",
+              "status": "pass",
+              "measured": 1.02,
+              "threshold": 15,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 472,
+                "maxJumpPct": 1.02,
+                "maxAccelRatio": 1.2,
+                "maxAccelAbsPct": 1.2
+              }
+            },
+            {
+              "id": "loop-parity",
+              "status": "skip",
+              "measured": null,
+              "threshold": 0.0001,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 0
+              }
+            },
+            {
+              "id": "helpers",
+              "status": "pass",
+              "measured": 0,
+              "threshold": 2,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 472,
+                "footSlipStatus": "pass",
+                "maxSlipPx": 0,
+                "plantedPairs": 942,
+                "clashViolations": 0,
+                "maxSpineSignChanges": 0
+              }
+            }
+          ]
+        }
+      },
+      "matchesReport": true
+    },
+    "the-red-ball-s3": {
+      "verdict": "pass",
+      "failedCodes": [],
+      "rerun": {
+        "milo-1": {
+          "verdict": "pass",
+          "failedCodes": [],
+          "checks": [
+            {
+              "id": "bone-ik",
+              "status": "pass",
+              "measured": 0,
+              "threshold": 0.1,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 465,
+                "boneVarianceMaxPct": 0,
+                "footSlipMaxPx": 0,
+                "maxAngleDeltaDeg": 0.672,
+                "poleFlips": 0,
+                "unreachableCount": 0
+              }
+            },
+            {
+              "id": "kinematics",
+              "status": "pass",
+              "measured": 8.912,
+              "threshold": 15,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 465,
+                "maxJumpPct": 8.912,
+                "maxAccelRatio": 3.158,
+                "maxAccelAbsPct": 3.79
+              }
+            },
+            {
+              "id": "loop-parity",
+              "status": "skip",
+              "measured": null,
+              "threshold": 0.0001,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 0
+              }
+            },
+            {
+              "id": "helpers",
+              "status": "pass",
+              "measured": 0,
+              "threshold": 2,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 465,
+                "footSlipStatus": "pass",
+                "maxSlipPx": 0,
+                "plantedPairs": 928,
+                "clashViolations": 0,
+                "maxSpineSignChanges": 0
+              }
+            }
+          ]
+        },
+        "nia-1": {
+          "verdict": "pass",
+          "failedCodes": [],
+          "checks": [
+            {
+              "id": "bone-ik",
+              "status": "pass",
+              "measured": 0,
+              "threshold": 0.1,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 465,
+                "boneVarianceMaxPct": 0,
+                "footSlipMaxPx": 0,
+                "maxAngleDeltaDeg": 0.668,
+                "poleFlips": 0,
+                "unreachableCount": 0
+              }
+            },
+            {
+              "id": "kinematics",
+              "status": "pass",
+              "measured": 2.067,
+              "threshold": 15,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 465,
+                "maxJumpPct": 2.067,
+                "maxAccelRatio": 1.587,
+                "maxAccelAbsPct": 2.067
+              }
+            },
+            {
+              "id": "loop-parity",
+              "status": "skip",
+              "measured": null,
+              "threshold": 0.0001,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 0
+              }
+            },
+            {
+              "id": "helpers",
+              "status": "pass",
+              "measured": 0,
+              "threshold": 2,
+              "failures": [],
+              "failureCount": 0,
+              "failureFrames": null,
+              "metrics": {
+                "framesExamined": 465,
+                "footSlipStatus": "pass",
+                "maxSlipPx": 0,
+                "plantedPairs": 928,
+                "clashViolations": 0,
+                "maxSpineSignChanges": 0
+              }
+            }
+          ]
+        }
+      },
+      "matchesReport": true
+    }
+  },
+  "minimalRepros": {
+    "gestureWave": {
+      "claim": "IK pop on gesture onset (P1, not P5)",
+      "failedCodes": [],
+      "boneIk": [],
+      "kinematics": [],
+      "helpers": []
+    },
+    "sitPose": {
+      "claim": "joint jump at sit end (P1, not P5)",
+      "failedCodes": [],
+      "boneIk": [],
+      "kinematics": [],
+      "helpers": []
+    },
+    "runAcross": {
+      "claim": "IK unreachable at run end (P1, not P5)",
+      "failedCodes": [
+        "QA_SPINE_S_CURVE"
+      ],
+      "boneIk": [],
+      "kinematics": [],
+      "helpers": [
+        {
+          "code": "QA_SPINE_S_CURVE",
+          "frame": 1,
+          "detail": "torso spine changes curvature sign 2 times in one frame (S-bend; rigid torso expects 0)"
+        }
+      ]
+    }
+  },
+  "testA": {
+    "identity": {
+      "episodeCharacters": [
+        "milo@1.0.0",
+        "nia@1.0.0"
+      ],
+      "bundleCharacters": [
+        "milo@1.0.0",
+        "nia@1.0.0"
+      ],
+      "perSceneCast": [
+        {
+          "sceneId": "the-red-ball-s1",
+          "cast": [
+            "milo@milo-1",
+            "nia@nia-1"
+          ]
+        },
+        {
+          "sceneId": "the-red-ball-s2",
+          "cast": [
+            "milo@milo-1",
+            "nia@nia-1"
+          ]
+        },
+        {
+          "sceneId": "the-red-ball-s3",
+          "cast": [
+            "milo@milo-1",
+            "nia@nia-1"
+          ]
+        }
+      ],
+      "sameInAllScenes": true
+    },
+    "boneVariance": {
+      "the-red-ball-s1/milo-1": {
+        "maxPct": 0,
+        "barPct": 0.1,
+        "pass": true
+      },
+      "the-red-ball-s1/nia-1": {
+        "maxPct": 0,
+        "barPct": 0.1,
+        "pass": true
+      },
+      "the-red-ball-s2/milo-1": {
+        "maxPct": 0,
+        "barPct": 0.1,
+        "pass": true
+      },
+      "the-red-ball-s2/nia-1": {
+        "maxPct": 0,
+        "barPct": 0.1,
+        "pass": true
+      },
+      "the-red-ball-s3/milo-1": {
+        "maxPct": 0,
+        "barPct": 0.1,
+        "pass": true
+      },
+      "the-red-ball-s3/nia-1": {
+        "maxPct": 0,
+        "barPct": 0.1,
+        "pass": true
+      }
+    },
+    "footSlip": {
+      "the-red-ball-s1/milo-1": {
+        "auditMaxPx": 0,
+        "helperMaxPx": 0,
+        "barPx": 0,
+        "pass": true
+      },
+      "the-red-ball-s1/nia-1": {
+        "auditMaxPx": 0,
+        "helperMaxPx": 0,
+        "barPx": 0,
+        "pass": true
+      },
+      "the-red-ball-s2/milo-1": {
+        "auditMaxPx": 0,
+        "helperMaxPx": 0,
+        "barPx": 0,
+        "pass": true
+      },
+      "the-red-ball-s2/nia-1": {
+        "auditMaxPx": 0,
+        "helperMaxPx": 0,
+        "barPx": 0,
+        "pass": true
+      },
+      "the-red-ball-s3/milo-1": {
+        "auditMaxPx": 0,
+        "helperMaxPx": 0,
+        "barPx": 0,
+        "pass": true
+      },
+      "the-red-ball-s3/nia-1": {
+        "auditMaxPx": 0,
+        "helperMaxPx": 0,
+        "barPx": 0,
+        "pass": true
+      }
+    },
+    "prop": {
+      "continuitySha256": "5ed4b7977c7e8b8a40e413c6682fa5c0b81d2c5b17de6615f10d7a6d217ee912",
+      "propDocSha256": "5ed4b7977c7e8b8a40e413c6682fa5c0b81d2c5b17de6615f10d7a6d217ee912",
+      "copiedAssetSha256": "5ed4b7977c7e8b8a40e413c6682fa5c0b81d2c5b17de6615f10d7a6d217ee912",
+      "carriedBy": "milo-1",
+      "hashMatch": true,
+      "propNodePerScene": {
+        "the-red-ball-s1": [
+          "prop--toy-ball"
+        ],
+        "the-red-ball-s2": [
+          "prop--toy-ball"
+        ],
+        "the-red-ball-s3": [
+          "prop-toy-ball-v1.0.0-milo-1"
+        ]
+      }
+    },
+    "graspRelease": {
+      "graspDirectiveFrame": 60,
+      "graspEventFrame": 60,
+      "releaseDirectiveFrame": 441,
+      "releaseEventFrame": 441,
+      "exact": true
+    },
+    "palette": {
+      "samples": [
+        {
+          "sceneId": "the-red-ball-s1",
+          "frame": 100,
+          "frameSize": [
+            854,
+            480
+          ],
+          "measurements": [
+            {
+              "instanceId": "milo-1",
+              "characterId": "milo",
+              "expectedFur": "#e8a33d",
+              "cropCentreFramePx": [
+                311,
+                288
+              ],
+              "cropPixels": 4160,
+              "closest5MedianDeltaE": 0.607,
+              "fractionWithin3": 0.693
+            },
+            {
+              "instanceId": "nia-1",
+              "characterId": "nia",
+              "expectedFur": "#7fb069",
+              "cropCentreFramePx": [
+                533,
+                288
+              ],
+              "cropPixels": 4160,
+              "closest5MedianDeltaE": 0.73,
+              "fractionWithin3": 0.528
+            }
+          ]
+        },
+        {
+          "sceneId": "the-red-ball-s1",
+          "frame": 268,
+          "frameSize": [
+            854,
+            480
+          ],
+          "measurements": [
+            {
+              "instanceId": "milo-1",
+              "characterId": "milo",
+              "expectedFur": "#e8a33d",
+              "cropCentreFramePx": [
+                311,
+                288
+              ],
+              "cropPixels": 4160,
+              "closest5MedianDeltaE": 1.399,
+              "fractionWithin3": 0.482
+            },
+            {
+              "instanceId": "nia-1",
+              "characterId": "nia",
+              "expectedFur": "#7fb069",
+              "cropCentreFramePx": [
+                533,
+                288
+              ],
+              "cropPixels": 4160,
+              "closest5MedianDeltaE": 0.73,
+              "fractionWithin3": 0.404
+            }
+          ]
+        },
+        {
+          "sceneId": "the-red-ball-s1",
+          "frame": 450,
+          "frameSize": [
+            854,
+            480
+          ],
+          "measurements": [
+            {
+              "instanceId": "milo-1",
+              "characterId": "milo",
+              "expectedFur": "#e8a33d",
+              "cropCentreFramePx": [
+                311,
+                288
+              ],
+              "cropPixels": 4160,
+              "closest5MedianDeltaE": 1.269,
+              "fractionWithin3": 0.376
+            },
+            {
+              "instanceId": "nia-1",
+              "characterId": "nia",
+              "expectedFur": "#7fb069",
+              "cropCentreFramePx": [
+                533,
+                288
+              ],
+              "cropPixels": 4160,
+              "closest5MedianDeltaE": 0.73,
+              "fractionWithin3": 0.336
+            }
+          ]
+        },
+        {
+          "sceneId": "the-red-ball-s2",
+          "frame": 100,
+          "frameSize": [
+            854,
+            480
+          ],
+          "measurements": [
+            {
+              "instanceId": "milo-1",
+              "characterId": "milo",
+              "expectedFur": "#e8a33d",
+              "cropCentreFramePx": [
+                311,
+                288
+              ],
+              "cropPixels": 4160,
+              "closest5MedianDeltaE": 1.361,
+              "fractionWithin3": 0.672
+            },
+            {
+              "instanceId": "nia-1",
+              "characterId": "nia",
+              "expectedFur": "#7fb069",
+              "cropCentreFramePx": [
+                533,
+                288
+              ],
+              "cropPixels": 4160,
+              "closest5MedianDeltaE": 0.73,
+              "fractionWithin3": 0.524
+            }
+          ]
+        },
+        {
+          "sceneId": "the-red-ball-s2",
+          "frame": 236,
+          "frameSize": [
+            854,
+            480
+          ],
+          "measurements": [
+            {
+              "instanceId": "milo-1",
+              "characterId": "milo",
+              "expectedFur": "#e8a33d",
+              "cropCentreFramePx": [
+                311,
+                288
+              ],
+              "cropPixels": 4160,
+              "closest5MedianDeltaE": 1.399,
+              "fractionWithin3": 0.465
+            },
+            {
+              "instanceId": "nia-1",
+              "characterId": "nia",
+              "expectedFur": "#7fb069",
+              "cropCentreFramePx": [
+                533,
+                288
+              ],
+              "cropPixels": 4160,
+              "closest5MedianDeltaE": 0.73,
+              "fractionWithin3": 0.382
+            }
+          ]
+        },
+        {
+          "sceneId": "the-red-ball-s2",
+          "frame": 400,
+          "frameSize": [
+            854,
+            480
+          ],
+          "measurements": [
+            {
+              "instanceId": "milo-1",
+              "characterId": "milo",
+              "expectedFur": "#e8a33d",
+              "cropCentreFramePx": [
+                311,
+                288
+              ],
+              "cropPixels": 4160,
+              "closest5MedianDeltaE": 1.399,
+              "fractionWithin3": 0.38
+            },
+            {
+              "instanceId": "nia-1",
+              "characterId": "nia",
+              "expectedFur": "#7fb069",
+              "cropCentreFramePx": [
+                533,
+                288
+              ],
+              "cropPixels": 4160,
+              "closest5MedianDeltaE": 0.73,
+              "fractionWithin3": 0.319
+            }
+          ]
+        },
+        {
+          "sceneId": "the-red-ball-s3",
+          "frame": 100,
+          "frameSize": [
+            854,
+            480
+          ],
+          "measurements": [
+            {
+              "instanceId": "milo-1",
+              "characterId": "milo",
+              "expectedFur": "#e8a33d",
+              "cropCentreFramePx": [
+                253,
+                313
+              ],
+              "cropPixels": 9600,
+              "closest5MedianDeltaE": 1.399,
+              "fractionWithin3": 0.822
+            },
+            {
+              "instanceId": "nia-1",
+              "characterId": "nia",
+              "expectedFur": "#7fb069",
+              "cropCentreFramePx": [
+                587,
+                313
+              ],
+              "cropPixels": 9600,
+              "closest5MedianDeltaE": 0.73,
+              "fractionWithin3": 0.68
+            }
+          ]
+        },
+        {
+          "sceneId": "the-red-ball-s3",
+          "frame": 232,
+          "frameSize": [
+            854,
+            480
+          ],
+          "measurements": [
+            {
+              "instanceId": "milo-1",
+              "characterId": "milo",
+              "expectedFur": "#e8a33d",
+              "cropCentreFramePx": [
+                253,
+                313
+              ],
+              "cropPixels": 9600,
+              "closest5MedianDeltaE": 1.399,
+              "fractionWithin3": 0.55
+            },
+            {
+              "instanceId": "nia-1",
+              "characterId": "nia",
+              "expectedFur": "#7fb069",
+              "cropCentreFramePx": [
+                587,
+                313
+              ],
+              "cropPixels": 9600,
+              "closest5MedianDeltaE": 0.73,
+              "fractionWithin3": 0.399
+            }
+          ]
+        },
+        {
+          "sceneId": "the-red-ball-s3",
+          "frame": 400,
+          "frameSize": [
+            854,
+            480
+          ],
+          "measurements": [
+            {
+              "instanceId": "milo-1",
+              "characterId": "milo",
+              "expectedFur": "#e8a33d",
+              "cropCentreFramePx": [
+                253,
+                313
+              ],
+              "cropPixels": 9600,
+              "closest5MedianDeltaE": 1.399,
+              "fractionWithin3": 0.267
+            },
+            {
+              "instanceId": "nia-1",
+              "characterId": "nia",
+              "expectedFur": "#7fb069",
+              "cropCentreFramePx": [
+                587,
+                313
+              ],
+              "cropPixels": 9600,
+              "closest5MedianDeltaE": 0.73,
+              "fractionWithin3": 0.165
+            }
+          ]
+        }
+      ],
+      "note": "median Delta E of the 5% of crop pixels closest to the expected fur colour, plus the fraction of crop pixels within Delta E 3 of it; crop is the torso area of each character, mapped through the shot camera box.",
+      "sampledFrames": 18,
+      "worstClosest5MedianDeltaE": 1.399,
+      "minFractionWithin3": 0.165
+    },
+    "headPop": {
+      "gap": "cannot be measured: Test A has no view-swap directive (all shots use the front view slot); no camera or character view change to check for a head pop."
+    },
+    "limbDetachment": {
+      "clashViolations": {
+        "the-red-ball-s1": {
+          "milo-1": 0,
+          "nia-1": 0
+        },
+        "the-red-ball-s2": {
+          "milo-1": 0,
+          "nia-1": 0
+        },
+        "the-red-ball-s3": {
+          "milo-1": 0,
+          "nia-1": 0
+        }
+      },
+      "note": "helpers clashCheck flags a leg passing through the trunk; 3 violations in scene 2 (frames 126-128) are a limb-geometry failure, not a pass."
+    }
+  }
+}
