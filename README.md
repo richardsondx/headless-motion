@@ -85,6 +85,8 @@ npm install
 node src/renderer/cli.mjs render tests/fixtures/scene-min.json --profile draft --out out/scene-min
 ```
 
+Run `npm install` before `npm test` on any fresh copy of this repo. The test command does not install packages, and a fresh clone starts with none: without that step the renderer and scene suites fail for missing packages, not for broken code. With packages installed, the full suite is 527 tests, 526 pass, 0 fail, 1 skipped (verified 3 December 2026).
+
 That renders the scene-min fixture: 10 seconds, 1920x1080, 24 fps.
 
 | Profile | Size | Supersample | Preset | CRF | Use |
