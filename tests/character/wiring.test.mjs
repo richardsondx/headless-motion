@@ -88,7 +88,7 @@ test("expand: the wave pose composes the paired-arm chain (shoulder -60, forearm
 
 test("expand: point-left moves only the left arm", () => {
   const { scene: out } = expandCharacter2(tallo, [{ frame: 0, pose: "point-left" }], boneScene(tallo));
-  assert.deepEqual(track(out, "upperArmL", "transform.rotation").keys, [{ f: 0, v: -80 }]);
+  assert.deepEqual(track(out, "upperArmL", "transform.rotation").keys, [{ f: 0, v: 80 }]);
   assert.equal(track(out, "upperArmR", "transform.rotation"), undefined);
 });
 

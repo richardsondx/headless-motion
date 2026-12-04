@@ -79,7 +79,7 @@
       "states": [
         {
           "part": "upperArmL",
-          "rotation": -80
+          "rotation": 80
         }
       ]
     }
