@@ -227,11 +227,155 @@ export function headPath(plan, turn = 0) {
   ];
 }
 
+// DV-5 ear turn model (Dec 5, 2026), shared by part.mjs (ear
+// paths) and face.mjs (ear descriptors) so the two cannot drift.
+// This module owns it because face.mjs already imports from
+// part.mjs, and part.mjs must not import face.mjs (cycle). The
+// turned outline width comes from headTurnWidth above, which
+// computes the same widths as face.mjs turnedWidthFrac.
+//
+// Front offsets, relative to the head centre, in fractions of
+// head width H (H = 1.7U): near (side -1) base -0.657U, far
+// (side +1) base +0.55U, from LAYOUT earLeft/earRight minus
+// LAYOUT head cx. Front ear heights: near 0.37U, far 0.42U
+// (baseY -3.17U to tipY -3.54U / -3.59U, M16-M18), in H units.
+//
+// Migration formula (stated, DV-5): each base offset moves
+// linearly with turn from its front offset to a profile offset,
+//   offsetH(turn) = frontOffsetH * (1 - turn) + profileOffsetH * turn
+// with profile offsets near -0.06H and far 0H, so at profile
+// (turn >= 0.95) both bases sit at or behind head centre + 0.02H
+// (refs/face EXT-1, EXT-5, EXT-6, EXT-11 to EXT-13). The near ear
+// migrates toward the facing side; the far ear migrates toward
+// and behind the centre. Per 0.05 sample the largest base move
+// is about 0.017H, under the 0.05H continuity bar.
+//
+// Foreshortening: near ear width and height scales stay 1. Far
+// ear height scale is the band earFarScale, 1 - 0.3 * turn. Far
+// ear width scale is max(0.55, 1 - 0.6 * turn): width-only
+// foreshortening past the height scale, the same pattern as the
+// far eye (width scale 1 - 0.55 * turn, height unscaled).
+//
+// Absolute size (fix, Dec 5, 2026): the legacy front far ear is
+// wider and taller than the near ear (width 0.375U over 0.32U,
+// height 0.42U over 0.37U, M17 over M16), so scaling each ear
+// from its own front size leaves the DRAWN far ear bigger than
+// the near ear at small turns, scales notwithstanding. For
+// turn above 0 the far ear's absolute width and height are
+// therefore defined from the NEAR ear's front dimensions times
+// the scales: farWidth = nearFrontWidth * farWidthScale and
+// farHeight = nearFrontHeight * earFarScale, so the far ear is
+// strictly smaller than the near ear in the drawing itself at
+// every turn above 0. The near ear keeps its own front
+// dimensions. Turn 0 keeps the legacy front dimensions per ear.
+export const EAR_TURN_MODEL = Object.freeze([
+  Object.freeze({ side: -1, frontOffsetH: -0.657 / 1.7, profileOffsetH: -0.06, frontHeightH: 0.37 / 1.7, frontWidthU: 0.32 }),
+  Object.freeze({ side: 1, frontOffsetH: 0.55 / 1.7, profileOffsetH: 0, frontHeightH: 0.42 / 1.7, frontWidthU: 0.375 }),
+]);
+
+export function earTurnParams(turn) {
+  if (typeof turn !== "number" || !Number.isFinite(turn) || turn < 0 || turn > 1) {
+    throw new Error(`PART: ear turn must be a finite number in 0..1, got ${turn}`);
+  }
+  const near = EAR_TURN_MODEL.find((m) => m.side === -1);
+  return EAR_TURN_MODEL.map((m) => {
+    const far = m.side === 1;
+    const heightScale = far ? Math.round((1 - 0.3 * turn) * 1000) / 1000 : 1;
+    const widthScale = far ? Math.round(Math.max(0.55, 1 - 0.6 * turn) * 1000) / 1000 : 1;
+    // For turn above 0 the far ear's effective front size is the
+    // NEAR ear's front size (see the absolute size note above);
+    // at turn 0 each ear keeps its own legacy front size.
+    const fromNear = far && turn > 0;
+    return {
+      side: m.side,
+      offsetH: m.frontOffsetH * (1 - turn) + m.profileOffsetH * turn,
+      frontHeightH: fromNear ? near.frontHeightH : m.frontHeightH,
+      frontWidthU: fromNear ? near.frontWidthU : m.frontWidthU,
+      widthScale,
+      heightScale,
+      scale: heightScale,
+    };
+  });
+}
+
+// Ear base point on the turned head outline ellipse, and the tip
+// past it. Centre (hx, hy), radii (rx, ry), all in the caller's
+// units. The base centre sits ON the ellipse: baseY is the top
+// half of the ellipse at baseX. The tip lies outward from the
+// head centre through the base point, at the front ear height
+// times the height scale, tilted outward by side (0.1 of the
+// length sideways), the same slight outward lean the sheet ears
+// have (M16-M18).
+export function earBaseTip(hx, hy, rx, ry, param, H) {
+  const baseX = hx + param.offsetH * H;
+  const frac = Math.min(1, Math.max(-1, (baseX - hx) / rx));
+  const baseY = hy - ry * Math.sqrt(Math.max(0, 1 - frac * frac));
+  const dx = baseX - hx;
+  const dy = baseY - hy;
+  const dist = Math.hypot(dx, dy) || 1;
+  const len = param.frontHeightH * H * param.heightScale;
+  const tipX = baseX + (dx / dist) * len + param.side * 0.1 * len;
+  const tipY = baseY + (dy / dist) * len;
+  return { baseX, baseY, tipX, tipY };
+}
+
 // One ear: curved triangle with a rounded tip, tilted outward.
 // The right ear is 1.17 times the left by default (M17 over M16),
 // and exact mirroring is forbidden. Ears are part of the head
 // outline: one continuous line runs around ears and head (M74).
-export function earPaths(plan) {
+// DV-5: earPaths(plan, turn). Turn 0 (or omitted) returns exactly
+// the legacy front layout below, byte-identical. Turn above 0
+// builds both ears from earTurnParams / earBaseTip: the bases
+// migrate toward the centre on the turned outline ellipse and
+// the far ear foreshortens in width and height.
+export function earPaths(plan, turn = 0) {
+  if (typeof turn !== "number" || !Number.isFinite(turn) || turn < 0 || turn > 1) {
+    throw new Error(`PART: ear turn must be a finite number in 0..1, got ${turn}`);
+  }
+  if (turn > 0) {
+    const U = plan.U;
+    const h = scaleLayout(LAYOUT.head, U);
+    const H = plan.headW;
+    const rx = headTurnWidth(plan, turn) / 2;
+    const ry = (H * (1.6875 / 1.7)) / 2;
+    const out = [];
+    for (const param of earTurnParams(turn)) {
+      const base = earBaseTip(h.cx, h.cy, rx, ry, param, H);
+      // Absolute width from the effective front width: for the
+      // far ear above turn 0 that is the near ear's front width
+      // times the far width scale (see earTurnParams).
+      const w = param.frontWidthU * U * param.widthScale;
+      // Drawn ear height: the effective front height times the
+      // height scale, the same length earBaseTip gives the tip.
+      const drawnH = param.frontHeightH * H * param.heightScale;
+      const hw = w / 2;
+      const { baseX, baseY, tipX, tipY } = base;
+      const d =
+        `M ${r1(baseX - hw)},${r1(baseY)}` +
+        ` Q ${r1(baseX - hw * 0.9)},${r1(baseY - (baseY - tipY) * 0.55)} ${r1(tipX)},${r1(tipY)}` +
+        ` Q ${r1(baseX + hw * 0.95)},${r1(baseY - (baseY - tipY) * 0.5)} ${r1(baseX + hw)},${r1(baseY)}` +
+        ` Q ${r1(baseX)},${r1(baseY + (baseY - tipY) * 0.28)} ${r1(baseX - hw)},${r1(baseY)} Z`;
+      out.push({
+        d,
+        kind: param.side < 0 ? "earLeft" : "earRight",
+        cx: r1(baseX),
+        cy: r1(baseY),
+        w: r1(w),
+        // Turn above 0 only: the drawn height, so a checker can
+        // grade the drawn area. The legacy turn-0 path below adds
+        // no field, keeping its output byte-identical.
+        h: r1(drawnH),
+        side: param.side,
+        baseX: r1(baseX),
+        baseY: r1(baseY),
+        tipX: r1(tipX),
+        tipY: r1(tipY),
+        widthScale: param.widthScale,
+        heightScale: param.heightScale,
+      });
+    }
+    return out;
+  }
   const out = [];
   for (const [key, side] of [
     ["earLeft", -1],

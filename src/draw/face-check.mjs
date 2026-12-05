@@ -16,6 +16,12 @@
 //   against its own band table, so a wrong table passed.
 // - EAR_AREA_ORDER: at every turn sample from 0.05 to 1 the far
 //   ear (side +1) area is strictly smaller than the near ear area.
+//   Graded on the ABSOLUTE descriptor size (width * height in
+//   px) at samples 0.05 to 0.95, not only on descriptor scales:
+//   the legacy front far ear is wider and taller than the near
+//   ear, so scale-only grading passed a drawn far ear that was
+//   bigger than the near ear at small turns. The scale check is
+//   kept as well, so a swapped scale still fails by this name.
 // - TURN_COHERENCE: at every turn sample, the outline class
 //   matches the band, and every directional part agrees on the
 //   facing side (+1). In profile: the one eye and the one brow sit
@@ -26,6 +32,28 @@
 //   nose stay inside that edge. Added Dec 5, 2026 with owner
 //   correction 2: count checks alone passed a front oval wearing
 //   profile marks, with whiskers opposite the muzzle.
+// - EAR_POSITION (DV-5): each ear base sits within 2 px of the
+//   turned head outline ellipse, recomputed here from the head
+//   geometry (rx from the turned width, ry from the head aspect),
+//   never from a flag on the descriptor.
+// - EAR_FORESHORTEN (DV-5): at samples 0.05 to 0.9 the far ear
+//   width scale is under the near ear width scale, and the far
+//   width scale strictly decreases as turn grows (while it is
+//   above its 0.55 floor; at the floor it may hold, never rise).
+//   It also fails when the far ear's ABSOLUTE width (descriptor
+//   width, px) is at or over the near ear's at any of those
+//   samples, whatever the scales say.
+// - BROW_FORESHORTEN (DV-5): for brow expressions at samples
+//   0.05 to 0.9 the far brow is narrower than the near brow, and
+//   the far/near rx ratio matches band.browFarScale within 0.05.
+// - CHEEK_FADE (DV-5): the far whisker opacity matches
+//   band.cheekFadeFar within 0.02 before profile, near whiskers
+//   never carry opacity under 0.99, and the fade strictly
+//   decreases between turn 0 and 0.9.
+// - TURN_STEP_CONTINUITY (DV-5): between consecutive 0.05
+//   samples, no count (eyes, ears, brows, whisker sides) changes
+//   except across the profile boundary (crossing 0.95), and no
+//   ear base jumps by more than 0.05 of head width.
 // - EYE_PLACEMENT: each eye centre sits within 0.016 of head width
 //   of the model target (eyeTargets).
 // - GAZE_DIRECTION: with a named look target, the gaze offset
@@ -36,7 +64,7 @@
 //
 // No bar here moves a bar from the SV set or from B1 to B9.
 
-import { faceAtTurn, bandFor, eyeTargets, EXPRESSIONS } from "./face.mjs";
+import { faceAtTurn, bandFor, eyeTargets, turnedWidthFrac, PROFILE_TURN, EXPRESSIONS } from "./face.mjs";
 
 export const FACE_CHECK_BARS = Object.freeze({
   eyePlacementFrac: 0.016,
@@ -45,7 +73,29 @@ export const FACE_CHECK_BARS = Object.freeze({
   turnStep: 0.05,
   farEyeMinAreaRatioAt085: 0.6,
   farEyeTurn: 0.85,
+  earOutlineTolPx: 2,
+  browFarRatioTol: 0.05,
+  cheekFadeTol: 0.02,
+  earBaseJumpFrac: 0.05,
 });
+
+// Radial distance from a point to an ellipse centred at
+// (cx, cy) with radii (rx, ry): the ellipse radius in the
+// point's own direction, against the point's distance. This is
+// recomputed from the head geometry at each call.
+function ellipseRadialDistance(x, y, cx, cy, rx, ry) {
+  const dx = x - cx;
+  const dy = y - cy;
+  const dist = Math.hypot(dx, dy);
+  if (dist === 0) return Math.min(rx, ry);
+  const cos = dx / dist;
+  const sin = dy / dist;
+  const rEllipse = 1 / Math.sqrt((cos / rx) ** 2 + (sin / ry) ** 2);
+  return Math.abs(dist - rEllipse);
+}
+
+const whiskerSideOf = (w, head) => (typeof w.side === "number" ? w.side : w.x1 >= head.cx ? 1 : -1);
+const browSideOf = (b, head) => (typeof b.side === "number" ? b.side : b.x >= head.cx ? 1 : -1);
 
 const angleDiff = (a, b) => {
   let d = Math.abs(a - b) % 360;
@@ -103,6 +153,10 @@ export function checkFaceModel(head, faceFn = faceAtTurn) {
 
   for (const expression of expressions) {
     const expr = EXPRESSIONS[expression];
+    // DV-5 continuity state, per expression, across the samples.
+    let prevSample = null;
+    let prevFarWidthScale = null;
+    let prevFade = 1;
     for (let i = 0; i <= 20; i++) {
       const turn = i / 20;
       samples++;
@@ -122,8 +176,12 @@ export function checkFaceModel(head, faceFn = faceAtTurn) {
         findings.push({ fault: "EAR_COUNT_AT_TURN", turn, expression, detail: `ears ${earsVisible}, band wants ${band.ears}` });
       }
       // Ear area order: far ear (side +1) strictly smaller than the
-      // near ear (side -1) at every sample from 0.05 to 0.95. Area
-      // scales with the square of the descriptor scale.
+      // near ear (side -1) at every sample from 0.05. Graded on
+      // the absolute descriptor area proxy (width * height, px)
+      // at samples 0.05 to 0.95, and on the descriptor scale as
+      // before: either one out of order fails by this name. A
+      // descriptor with no absolute width/height cannot prove the
+      // drawn order, so it fails here too.
       if (turn >= 0.05) {
         const farEar = f.ears.find((e) => e.side === 1);
         const nearEar = f.ears.find((e) => e.side === -1);
@@ -132,6 +190,18 @@ export function checkFaceModel(head, faceFn = faceAtTurn) {
           const nearArea = nearEar.scale * nearEar.scale;
           if (!(farArea < nearArea)) {
             findings.push({ fault: "EAR_AREA_ORDER", turn, expression, detail: `far ear area ratio ${farArea.toFixed(3)}, near ${nearArea.toFixed(3)}` });
+          }
+          if (turn <= 0.95) {
+            const hasAbs = [farEar, nearEar].every((e) => typeof e.width === "number" && typeof e.height === "number");
+            if (!hasAbs) {
+              findings.push({ fault: "EAR_AREA_ORDER", turn, expression, detail: `ear descriptors carry no absolute width/height (far ${farEar.width}x${farEar.height}, near ${nearEar.width}x${nearEar.height})` });
+            } else {
+              const farAbsArea = farEar.width * farEar.height;
+              const nearAbsArea = nearEar.width * nearEar.height;
+              if (!(farAbsArea < nearAbsArea)) {
+                findings.push({ fault: "EAR_AREA_ORDER", turn, expression, detail: `far ear absolute area ${farAbsArea.toFixed(1)}, near ${nearAbsArea.toFixed(1)}` });
+              }
+            }
           }
         }
       }
@@ -203,6 +273,123 @@ export function checkFaceModel(head, faceFn = faceAtTurn) {
         if (d > FACE_CHECK_BARS.eyePlacementFrac * H) {
           findings.push({ fault: "EYE_PLACEMENT", turn, expression, detail: `eye side ${t.side} off by ${d.toFixed(2)} px, bar ${(FACE_CHECK_BARS.eyePlacementFrac * H).toFixed(2)}` });
         }
+      }
+      // ---- DV-5 checks ----
+      const earNear = f.ears.find((e) => e.side === -1);
+      const earFar = f.ears.find((e) => e.side === 1);
+      // EAR_POSITION: recompute the turned outline ellipse from
+      // the head geometry and measure each visible ear base
+      // against it. A descriptor with no base point fails here:
+      // an unpositioned ear is not on the outline.
+      {
+        const rx = (turnedWidthFrac(turn) * H) / 2;
+        const ry = (H * (1.6875 / 1.7)) / 2;
+        for (const e of f.ears.filter((x) => x.visible)) {
+          if (typeof e.baseX !== "number" || typeof e.baseY !== "number") {
+            findings.push({ fault: "EAR_POSITION", turn, expression, detail: `ear side ${e.side} has no base point` });
+            continue;
+          }
+          const dist = ellipseRadialDistance(e.baseX, e.baseY, head.cx, head.cy, rx, ry);
+          if (dist > FACE_CHECK_BARS.earOutlineTolPx) {
+            findings.push({ fault: "EAR_POSITION", turn, expression, detail: `ear side ${e.side} base ${dist.toFixed(2)} px off the turned outline, bar ${FACE_CHECK_BARS.earOutlineTolPx}` });
+          }
+        }
+      }
+      // EAR_FORESHORTEN at samples 0.05 to 0.9.
+      if (turn >= 0.05 && turn <= 0.9 && earNear && earFar) {
+        const nearW = typeof earNear.widthScale === "number" ? earNear.widthScale : 1;
+        const farW = typeof earFar.widthScale === "number" ? earFar.widthScale : 1;
+        if (typeof earFar.widthScale !== "number" || !(farW < nearW)) {
+          findings.push({ fault: "EAR_FORESHORTEN", turn, expression, detail: `far ear width scale ${earFar.widthScale}, near ${earNear.widthScale}` });
+        }
+        // Absolute width: the drawn far ear must be narrower than
+        // the drawn near ear, whatever the scales say. Missing
+        // absolute widths cannot prove that, so they fail too.
+        if (typeof earFar.width !== "number" || typeof earNear.width !== "number" || !(earFar.width < earNear.width)) {
+          findings.push({ fault: "EAR_FORESHORTEN", turn, expression, detail: `far ear absolute width ${earFar.width}, near ${earNear.width}` });
+        }
+        if (prevFarWidthScale !== null) {
+          if (farW > prevFarWidthScale + 1e-9) {
+            findings.push({ fault: "EAR_FORESHORTEN", turn, expression, detail: `far ear width scale rose from ${prevFarWidthScale} to ${farW}` });
+          } else if (prevFarWidthScale > 0.551 && !(farW < prevFarWidthScale)) {
+            findings.push({ fault: "EAR_FORESHORTEN", turn, expression, detail: `far ear width scale not strictly decreasing: ${prevFarWidthScale} to ${farW}` });
+          }
+        }
+        prevFarWidthScale = farW;
+      }
+      // BROW_FORESHORTEN at samples 0.05 to 0.9, brow expressions.
+      if (expr.brows && turn >= 0.05 && turn <= 0.9) {
+        const browMarks = f.marks.filter((m) => m.kind === "brow");
+        const nearBrow = browMarks.find((b) => browSideOf(b, head) === -1);
+        const farBrow = browMarks.find((b) => browSideOf(b, head) === 1);
+        if (nearBrow && farBrow) {
+          if (!(farBrow.rx < nearBrow.rx)) {
+            findings.push({ fault: "BROW_FORESHORTEN", turn, expression, detail: `far brow rx ${farBrow.rx}, near brow rx ${nearBrow.rx}` });
+          } else {
+            const ratio = farBrow.rx / nearBrow.rx;
+            if (Math.abs(ratio - band.browFarScale) > FACE_CHECK_BARS.browFarRatioTol) {
+              findings.push({ fault: "BROW_FORESHORTEN", turn, expression, detail: `far brow ratio ${ratio.toFixed(3)}, band browFarScale ${band.browFarScale}` });
+            }
+          }
+        }
+      }
+      // CHEEK_FADE: far set opacity matches the band factor
+      // before profile; near set never faded; fade strictly
+      // decreasing between turn 0 and 0.9.
+      {
+        const whiskerMarks = f.marks.filter((m) => m.kind === "whisker");
+        const farWhiskers = whiskerMarks.filter((w) => whiskerSideOf(w, head) === 1);
+        const nearWhiskers = whiskerMarks.filter((w) => whiskerSideOf(w, head) === -1);
+        for (const w of nearWhiskers) {
+          if (typeof w.opacity === "number" && w.opacity < 0.99) {
+            findings.push({ fault: "CHEEK_FADE", turn, expression, detail: `near whisker carries opacity ${w.opacity}` });
+          }
+        }
+        if (turn > 0 && turn < PROFILE_TURN && farWhiskers.length > 0) {
+          for (const w of farWhiskers) {
+            if (typeof w.opacity !== "number" || Math.abs(w.opacity - band.cheekFadeFar) > FACE_CHECK_BARS.cheekFadeTol) {
+              findings.push({ fault: "CHEEK_FADE", turn, expression, detail: `far whisker opacity ${w.opacity}, band cheekFadeFar ${band.cheekFadeFar}` });
+              break;
+            }
+          }
+          const fade = farWhiskers[0].opacity;
+          if (turn <= 0.9 && typeof fade === "number") {
+            if (!(fade < prevFade)) {
+              findings.push({ fault: "CHEEK_FADE", turn, expression, detail: `cheek fade not strictly decreasing: ${prevFade} to ${fade}` });
+            }
+            prevFade = fade;
+          }
+        }
+      }
+      // TURN_STEP_CONTINUITY against the previous 0.05 sample.
+      {
+        const whiskerMarks = f.marks.filter((m) => m.kind === "whisker");
+        const counts = {
+          eyes: eyes.length,
+          ears: f.ears.filter((e) => e.visible).length,
+          brows: brows.length,
+          whiskerSides: new Set(whiskerMarks.map((w) => whiskerSideOf(w, head))).size,
+        };
+        if (prevSample) {
+          const crossesProfile = prevSample.turn < PROFILE_TURN && turn >= PROFILE_TURN;
+          if (!crossesProfile) {
+            for (const [name, value] of Object.entries(counts)) {
+              if (value !== prevSample.counts[name]) {
+                findings.push({ fault: "TURN_STEP_CONTINUITY", turn, expression, detail: `${name} count changed ${prevSample.counts[name]} to ${value} between turn ${prevSample.turn} and ${turn}, not at the profile boundary` });
+              }
+            }
+          }
+          for (const e of f.ears) {
+            const prevEar = prevSample.ears.find((x) => x.side === e.side);
+            if (prevEar && typeof e.baseX === "number" && typeof prevEar.baseX === "number") {
+              const jump = Math.hypot(e.baseX - prevEar.baseX, e.baseY - prevEar.baseY);
+              if (jump > FACE_CHECK_BARS.earBaseJumpFrac * H) {
+                findings.push({ fault: "TURN_STEP_CONTINUITY", turn, expression, detail: `ear side ${e.side} base jumped ${jump.toFixed(2)} px between turn ${prevSample.turn} and ${turn}, bar ${(FACE_CHECK_BARS.earBaseJumpFrac * H).toFixed(2)}` });
+              }
+            }
+          }
+        }
+        prevSample = { turn, counts, ears: f.ears.map((e) => ({ side: e.side, baseX: e.baseX, baseY: e.baseY })) };
       }
     }
   }

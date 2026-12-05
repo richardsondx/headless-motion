@@ -158,7 +158,7 @@ export function renderCharacter(plan, posed, faceResult, opts = {}) {
   const headDx = posed.head.cx - restHeadCx;
   const headDy = posed.head.cy - restHeadCy;
   const headShapes = headPath(plan, posed.head.turn);
-  const earShapes = earPaths(plan);
+  const earShapes = earPaths(plan, posed.head.turn);
   const headInner = [
     ...earShapes.map((e) => `<path d="${e.d}" ${strokeAttrs(plan, pal.orange)}/>`,
     ),
