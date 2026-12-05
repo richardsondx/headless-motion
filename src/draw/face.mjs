@@ -29,7 +29,7 @@ const r1 = (n) => Math.round(n * 10) / 10;
 
 // Curve fit: eye dots and the nose are bezier paths, not ellipse
 // elements, with control points from their measured radii.
-import { bezierEllipsePath } from "./part.mjs";
+import { bezierEllipsePath, earTurnParams, earBaseTip } from "./part.mjs";
 
 // Expected mark count per view. Front and three-quarter keep all 11.
 // Profile drops the far eye and the 3 far whiskers, by rule.
@@ -303,7 +303,9 @@ export function faceSVG(marks, palette) {
     } else if (m.kind === "mouth" && m.type === "oval") {
       out.push(`<ellipse cx="${m.x}" cy="${m.y}" rx="${m.rx}" ry="${m.ry}" fill="#7a2e2e" stroke="${ink}" stroke-width="4"/>`);
     } else if (m.kind === "whisker") {
-      out.push(`<line x1="${m.x1}" y1="${m.y1}" x2="${m.x2}" y2="${m.y2}" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`);
+      // DV-5: a faded far cheek set carries its opacity into the SVG.
+      const op = typeof m.opacity === "number" && m.opacity < 1 ? ` opacity="${m.opacity}"` : "";
+      out.push(`<line x1="${m.x1}" y1="${m.y1}" x2="${m.x2}" y2="${m.y2}" stroke="${ink}" stroke-width="2" stroke-linecap="round"${op}/>`);
     }
   }
   return out.join("\n");
@@ -390,6 +392,16 @@ export function bandFor(turn) {
     muzzleProtrusionFrac: profile ? 0.062 : 0,
     eyes: profile ? 1 : 2,
     farEyeScale: farScale,
+    // DV-5: the far brow foreshortens like the far eye, width
+    // only, by the same scale.
+    browFarScale: farScale,
+    // DV-5: the far cheek (whisker) set fades by this factor
+    // before profile instead of dropping in one step. The factor
+    // 1 - 0.55 * turn is a stated engineering choice matching
+    // the far-eye slope (0.55), recorded as an engineering
+    // choice in refs/face, like the R-H5 precedent in refs/hand.
+    // It is not a measured number.
+    cheekFadeFar: Math.round((1 - 0.55 * turn) * 1000) / 1000,
     brows: profile ? 1 : 2,
     // Ears never drop: this character's ears are dorsal triangles,
     // and cat profile references show both ears, offset, in a side
@@ -438,6 +450,55 @@ export function eyeTargets(head, turn) {
     { x: r1(cx - dxNear), y: r1(y), side: -1 },
     { x: r1(cx + dxFar), y: r1(y), side: 1 },
   ];
+}
+
+// DV-5 ear geometry (Dec 5, 2026). Per ear: the base centre sits
+// ON the turned head outline ellipse, and the tip lies outward
+// from the head centre through the base. Head aspect: head
+// height = head width * (1.6875 / 1.7) (LAYOUT head h 1.6875U
+// over w 1.7U). Turned outline ellipse: rx = turnedWidthFrac
+// (turn) * H / 2, ry = H * (1.6875 / 1.7) / 2. The migration and
+// foreshortening numbers come from the shared model in part.mjs
+// (earTurnParams / earBaseTip), so the descriptors here and the
+// ear paths there cannot drift: front base offsets -0.657U
+// (near, side -1) and +0.55U (far, side +1) relative to the head
+// centre, migrating linearly to -0.06H and 0H at profile, so
+// at turn 0.95 and up both bases sit at or behind head centre
+// + 0.02H (refs/face EXT-1, EXT-5, EXT-6, EXT-11 to EXT-13).
+// scale keeps the band value (earFarScale on the far ear, 1 on
+// the near ear) for compatibility; heightScale is the same
+// number, widthScale is the width-only foreshortening.
+// width and height are the ear's ABSOLUTE size in px (the same
+// units as baseX/baseY), computed by the same rule as the drawn
+// ear paths in part.mjs: for turn above 0 the far ear's width
+// and height come from the NEAR ear's front dimensions times
+// the scales, so the far ear's widthScale and heightScale are
+// ratios to the NEAR ear's front size, and the far ear is
+// strictly smaller than the near ear in absolute size at every
+// turn above 0. The near ear's absolutes are its own front size.
+export function earAtTurn(head, turn) {
+  const band = bandFor(turn);
+  const H = head.w;
+  const rx = (turnedWidthFrac(turn) * H) / 2;
+  const ry = (H * (1.6875 / 1.7)) / 2;
+  return earTurnParams(turn).map((p) => {
+    const b = earBaseTip(head.cx, head.cy, rx, ry, p, H);
+    return {
+      side: p.side,
+      visible: true,
+      scale: p.side === 1 ? band.earFarScale : 1,
+      widthScale: p.widthScale,
+      heightScale: p.heightScale,
+      // frontWidthU is a fraction of U and H = 1.7U, so the
+      // absolute width in px is frontWidthU * (H / 1.7) * scale.
+      width: r1(p.frontWidthU * (H / 1.7) * p.widthScale),
+      height: r1(p.frontHeightH * H * p.heightScale),
+      baseX: r1(b.baseX),
+      baseY: r1(b.baseY),
+      tipX: r1(b.tipX),
+      tipY: r1(b.tipY),
+    };
+  });
 }
 
 // The continuous face: same mark kinds as face(), placed by the
@@ -561,9 +622,12 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
       const asym = t.side === 1 ? (bs.asym ?? 0) : 0;
       push("brow", {
         type: "arc",
+        side: t.side,
         x: r1(t.x + gx),
         y: r1(t.y + gy + (bs.dy + asym) * H),
-        rx: r1(g.eyeDX * 0.35),
+        // DV-5: the far brow (side +1) foreshortens like the far
+        // eye, width only, by band.browFarScale. Near brow as was.
+        rx: r1(g.eyeDX * 0.35 * (t.side === 1 ? band.browFarScale : 1)),
         ry: r1(0.02 * H),
         tiltInner: r1(bs.tiltInner * H),
         innerSign: t.side === -1 ? 1 : -1,
@@ -579,25 +643,34 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
   const sides = band.whiskerSides === 1 ? [1] : [-1, 1];
   for (const side of sides) {
     for (let i = 0; i < 3; i++) {
-      push("whisker", {
+      const mark = {
         type: "line",
+        side,
         x1: r1(cx + side * g.whiskerStartX),
         y1: r1(cy + g.whiskerYs[i]),
         x2: r1(cx + side * g.whiskerTipX),
         y2: r1(cy + g.whiskerTipYs[i]),
-      });
+      };
+      // DV-5: the far cheek set (side +1) fades by the band factor
+      // while the head turns, instead of dropping in one step at
+      // profile. At profile the far set as a separate set is gone:
+      // the one remaining set is the facing set, at full opacity,
+      // so no opacity is attached there. The near set (-1) never
+      // carries a reduced opacity.
+      if (side === 1 && turn > 0 && turn < PROFILE_TURN) {
+        mark.opacity = band.cheekFadeFar;
+      }
+      push("whisker", mark);
     }
   }
 
-  // Ear descriptors per band. DV-5 wires the ear paths to these.
+  // Ear descriptors per band, with DV-5 geometry (earAtTurn): base
+  // on the turned outline, tip outward, width and height scales.
   // The far ear is side +1 (the facing side): it is the smaller one
   // at every turn above 0. Both ears stay visible at every turn,
   // including profile: dorsal cat ears read in a side view
   // (refs/face, EXT-7, EXT-8).
-  const ears = [
-    { side: -1, visible: true, scale: 1 },
-    { side: 1, visible: true, scale: band.earFarScale },
-  ];
+  const ears = earAtTurn(head, turn);
 
   // Outline descriptor: the class the head outline must take at
   // this turn, and the measured front edges the coherence checker

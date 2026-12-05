@@ -16,6 +16,21 @@
    "why": "owner rule Dec 5, 2026: the far ear is the smaller one. The first DV-1 table scaled side -1, the near ear, so the sheet shrank the wrong ear. Direction checked against the muzzle and whisker placement: the face shifts toward +x, so side +1 rotates away from the viewer and is the far side."
   },
   {
+   "name": "earMigration",
+   "rule": "base offset in fractions of H moves linearly with turn from the front offset to the profile offset: near (side -1) -0.657/1.7 to -0.06, far (side +1) 0.55/1.7 to 0; the base centre sits on the turned outline ellipse and the tip lies outward from the head centre through the base",
+   "why": "the ear moves toward the middle of the head as the face turns (EXT-12: the near ear moves toward the middle in three-quarter; EXT-13: the three-quarter ear sits farther back, behind the cheek) and at profile it sits on or behind the middle line of the skull (EXT-11, and EXT-1, EXT-5, EXT-6 before it). The linear blend is the stated DV-5 formula: the largest base move between samples 0.05 apart is about 0.017H, under the 0.05H continuity bar."
+  },
+  {
+   "name": "earFarWidthScale",
+   "rule": "max(0.55, 1 - 0.6 * turn) on side +1, width only; near ear width scale 1",
+   "why": "the far side narrows as the head turns (EXT-12: the far side shrinks; EXT-13: the far ear is kept smaller and farther back at three-quarter; EXT-11: how much of the ear faces you changes with the angle, front ears narrowed at full height). Width-only follows the far-eye pattern. The 0.55 floor is a cartoon readability choice, like the 0.7 far-eye floor."
+  },
+  {
+   "name": "cheekFadeFar",
+   "rule": "far whisker set opacity 1 - 0.55 * turn for 0 < turn < 0.95, full opacity at front and on the one facing set at profile",
+   "why": "ENGINEERING CHOICE, not a measured number: the curriculum asks for a stated factor per band instead of a one-step drop at profile, and the factor reuses the far-eye slope 0.55 so every far-side part fades on the same schedule. Recorded as an engineering choice the way R-H5 is recorded in refs/hand."
+  },
+  {
    "name": "muzzleBlock",
    "value": {
     "cy": 0.06,
@@ -159,6 +174,24 @@
    "source": "EXT-10 Drawize Academy, Anime Face in Three-Quarter View: both eye envelopes are placed along the turned guide, the far eye narrower because the far side has less visible room; the nose, mouth and visible ear all agree with the same guides",
    "value": "both eyes at three-quarter, far eye narrower",
    "url": "https://www.drawizeacademy.com/drawing-tutorials/anime-face-three-quarter"
+  },
+  {
+   "name": "earShapeFollowsTurn",
+   "source": "EXT-11 Archive of Fine Arts, How to draw ears at every angle of the head: in profile the ear sits on or just behind a vertical line through the middle of the skull; from the front both ears are narrowed but keep their full height; what changes with the angle is how much of the ear faces you; setting the ear too far forward in profile is a named mistake. HUMAN head source: it reduces the far ear to a small bump or drops it at a slight three-quarter, which DISAGREES with the cat ear count rule (EXT-7, EXT-8); see the DV-5 note in README.md",
+   "value": "ear on or behind the skull middle in profile, ear narrows by angle, full height kept",
+   "url": "https://www.archiveoffinearts.com/journal/j-1EarTurn-how-to-draw-ears-at-every-angle-of-the-head"
+  },
+  {
+   "name": "earMovesTowardMiddle",
+   "source": "EXT-12 FlowScholar, Drawing the Three-Quarter View: the ear on the near side moves toward the middle of the head as it turns, and the far side of the face shrinks (far eye, cheek and half the mouth narrower). HUMAN head source: it says the far ear is usually not seen at three-quarter, which DISAGREES with the cat ear count rule (EXT-7, EXT-8); see the DV-5 note in README.md",
+   "value": "near ear moves toward the middle at three-quarter, far side narrower",
+   "url": "https://www.flowscholar.com/lessons/grade-7/art/portrait-drawing/three-quarter-view-head"
+  },
+  {
+   "name": "earSmallerFartherBack",
+   "source": "EXT-13 Drawmora, How To Draw Head Angles: at three-quarter the ear is placed smaller and farther back than in front view, behind the cheek and not beside the eye; in profile the ear sits behind the jaw hinge, between the brow line and the base of the nose, and placing it too far forward is a named mistake",
+   "value": "three-quarter ear smaller and farther back, profile ear behind the jaw hinge",
+   "url": "https://drawmora.com/how-to-draw-head-angles/"
   }
  ],
  "set": "face/1.0",
@@ -228,6 +261,16 @@
     "EXT-1",
     "EXT-4",
     "EXT-8"
+   ]
+  },
+  {
+   "rule": "earMigrationAndNarrowing",
+   "value": "ear bases migrate toward the centre and behind it as turn grows, far ear narrower than near at every turn above 0",
+   "note": "Position and narrowing only. On ear COUNT the three DV-5 sources are human-head sources and disagree with the cat rule: EXT-11 and EXT-12 drop or hide the far ear as the head turns. The count stays the cat rule (2 ears at every turn, EXT-7 and EXT-8) because this character's ears are dorsal triangles; the disagreement is recorded in README.md under DV-5, not picked silently.",
+   "confirmedBy": [
+    "EXT-11",
+    "EXT-12",
+    "EXT-13"
    ]
   },
   {

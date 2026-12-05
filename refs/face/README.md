@@ -129,3 +129,77 @@ What the fix changes in the model:
   the band, and all directional parts agree on the facing
   side, at every sample. It is proven to fail broken models
   by name in the tests.
+
+## DV-5, Dec 5, 2026: ear migration, brow foreshortening, cheek fade
+
+DV-5 wires the ears to the turn: the ear bases move on the
+turned head outline, the far ear foreshortens in width, the
+far brow foreshortens like the far eye, and the far whisker
+set fades by a stated factor instead of dropping in one step
+at profile.
+
+New sources, numbers and counts only (EXT-11 to EXT-13 in
+numbers.json):
+
+- EXT-11, Archive of Fine Arts, how to draw ears at every
+  angle: in profile the ear sits on or just behind a vertical
+  line through the middle of the skull; from the front both
+  ears are narrowed but keep their full height; what changes
+  with the angle is how much of the ear faces you; setting
+  the ear too far forward in profile is a named mistake.
+- EXT-12, FlowScholar, drawing the three-quarter view: the
+  ear on the near side moves toward the middle of the head
+  as it turns, and the far side of the face shrinks.
+- EXT-13, Drawmora, how to draw head angles: at three-quarter
+  the ear is placed smaller and farther back than in front
+  view, behind the cheek; in profile it sits behind the jaw
+  hinge, and placing it too far forward is a named mistake.
+
+The disagreement, stated plainly: all three new sources are
+human-head sources, and on ear COUNT they disagree with the
+cat rule. EXT-11 reduces the far ear to a small bump or drops
+it at a slight three-quarter, and EXT-12 says the far ear is
+usually not seen at three-quarter, because human ears sit on
+the sides of the head. The count rule stays the cat rule
+from EXT-7 and EXT-8 (2 ears at every turn, far ear smaller),
+because this character's ears are dorsal triangles (M16 to
+M18). The new sources govern the points they support and
+where they agree with the older sources: ear bases migrate
+toward the centre as the head turns, the far ear narrows,
+and at profile both bases sit at or behind the head middle
+(EXT-1, EXT-5, EXT-6, EXT-11, EXT-13). The decided DV-5
+design is kept as designed; the disagreement is recorded
+here, not picked silently.
+
+The stated DV-5 formulas (src/draw/part.mjs earTurnParams,
+shared by the ear paths and the face model ear descriptors):
+
+- Migration: base offset in fractions of head width H moves
+  linearly with turn from the front offset to the profile
+  offset. Near ear (side -1): -0.657/1.7 to -0.06. Far ear
+  (side +1): 0.55/1.7 to 0. The base centre sits on the
+  turned outline ellipse, and the tip lies outward from the
+  head centre through the base, at the front ear height
+  (near 0.37U, far 0.42U) times the height scale, tilted
+  outward by side.
+- Far ear scales: height scale 1 - 0.3 * turn (the band
+  earFarScale), width scale max(0.55, 1 - 0.6 * turn),
+  width-only foreshortening like the far eye. Near ear
+  scales stay 1.
+- Far brow: rx times browFarScale, which equals farEyeScale.
+
+The cheek fade factor is an ENGINEERING CHOICE, not a
+measured number: far whisker opacity is 1 - 0.55 * turn for
+0 < turn < 0.95, reusing the far-eye slope so every far-side
+part fades on the same schedule, recorded the way R-H5 is
+recorded in refs/hand. At profile the one remaining whisker
+set is the facing set at full opacity.
+
+The checker gains five named faults: EAR_POSITION (ear base
+over 2 px off the turned outline ellipse, recomputed from
+the head geometry), EAR_FORESHORTEN, BROW_FORESHORTEN,
+CHEEK_FADE, and TURN_STEP_CONTINUITY (no count change and no
+ear base jump over 0.05H between samples 0.05 apart, except
+across the profile boundary at 0.95). Each is proven to fail
+by name on a broken variant in
+tests/draw/turn-coherence.test.mjs.
