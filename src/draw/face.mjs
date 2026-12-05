@@ -318,29 +318,50 @@ export function faceSVG(marks, palette) {
 // a turn band table in steps of 0.1 that names which parts show,
 // shrink, or drop per band. Numbers and provenance: refs/face/.
 //
-// Band rules, from the measurements already in this repo: the far
-// eye is full at front, 0.67 scale at three-quarter (probe B2), and
-// hidden from turn 0.9 (farEyeRadius in part.mjs returns 0 there).
-// The far eye scale follows 1 - (2/3) * turn between those points.
-// Ears and far whiskers follow the same drop point; DV-5 wires the
-// ear drawing itself to this table.
+// Band rules, corrected Dec 5, 2026 (owner correction on PR #8).
+//
+// Turn direction: turn 0 is front, turn 1 is a true profile facing
+// +x (the face centre shifts by turn * 0.2H toward +x). The FAR side
+// is the facing side, +1: a point on the +x side of the front face
+// rotates away from the viewer as the head turns toward +x, while a
+// point on the -x side rotates toward the viewer. The first DV-1
+// table shrank side -1, the near side, which is why the proof sheet
+// shrank the wrong ear and the wrong eye. Provenance for the
+// corrected table: refs/face/README.md and numbers.json (external
+// head-turn construction, numbers only).
+//
+// - Far eye: narrower than the near eye, and closer to the centre
+//   line (external: far eye about 2/3 to 3/4 of near width at a
+//   three-quarter turn, centre line moved about 2/3 toward the far
+//   side). Width scale 1 - 0.55 * turn, floored at 0.7: the floor is
+//   the cartoon readability rule, both eyes stay solid until a true
+//   profile. Height is not scaled, so the width scale is also the
+//   visible area ratio: at turn 0.85 it is 0.7, over the 0.6 bar.
+// - Far ear: the far ear is the smaller one at every turn above 0.
+//   Linear scale 1 - 0.3 * turn on side +1; the near ear (side -1)
+//   keeps scale 1. Ear area ratio is the square of the scale.
+// - Drop point: far parts drop only at turn 1, a true profile
+//   (external cartoon rule: three-quarter keeps both eyes, profile
+//   shows one eye). The old 0.9 drop came from probe B2 in part.mjs
+//   and is superseded for this model by the owner correction.
 
 export const TURN_BAND_STEP = 0.1;
-export const FAR_DROP_TURN = 0.9;
+export const FAR_DROP_TURN = 1;
+export const FAR_SIDE = 1;
 
 export function bandFor(turn) {
   if (typeof turn !== "number" || !Number.isFinite(turn) || turn < 0 || turn > 1) {
     throw new Error(`FACE_MODEL: turn must be a finite number in 0..1, got ${turn}`);
   }
   const dropped = turn >= FAR_DROP_TURN;
-  const farScale = dropped ? 0 : Math.round((1 - (2 / 3) * turn) * 1000) / 1000;
+  const farScale = dropped ? 0 : Math.round(Math.max(0.7, 1 - 0.55 * turn) * 1000) / 1000;
   return Object.freeze({
     from: Math.floor(turn / TURN_BAND_STEP) * TURN_BAND_STEP,
     eyes: dropped ? 1 : 2,
     farEyeScale: farScale,
     brows: dropped ? 1 : 2,
     ears: dropped ? 1 : 2,
-    earFarScale: dropped ? 0 : Math.round((1 - 0.5 * turn) * 1000) / 1000,
+    earFarScale: dropped ? 0 : Math.round((1 - 0.3 * turn) * 1000) / 1000,
     whiskerSides: dropped ? 1 : 2,
   });
 }
@@ -357,21 +378,25 @@ export const TURN_BANDS = Object.freeze(
 export const MUZZLE = Object.freeze({ w: 0.34, h: 0.2, cy: 0.06 });
 export const CHIN_Y = 0.165;
 
-// Eye centres the model aims at, before gaze. The pair compresses
-// toward the facing side as the head turns: spacing scales by
-// (1 - 0.35 * turn), and the pair centre shifts by turn * 0.2H, the
-// same shift face() has always applied (M29/M30 at turn 0).
+// Eye centres the model aims at, before gaze. The pair centre
+// shifts by turn * 0.2H, the same shift face() has always applied
+// (M29/M30 at turn 0). The spacing is asymmetric after the Dec 5
+// correction: the far eye (side +1) sits closer to the centre line
+// than the near eye, because the far half of the face compresses
+// (external head-turn construction, refs/face). Near offset scales
+// by (1 - 0.15 * turn), far offset by (1 - 0.5 * turn).
 export function eyeTargets(head, turn) {
   const H = head.w;
   const g = markGeometry(H);
   const cx = head.cx + turn * 0.2 * H;
-  const dx = g.eyeDX * (1 - 0.35 * turn);
+  const dxNear = g.eyeDX * (1 - 0.15 * turn);
+  const dxFar = g.eyeDX * (1 - 0.5 * turn);
   const y = head.cy + g.eyeY;
   const band = bandFor(turn);
-  if (band.eyes === 1) return [{ x: r1(cx + dx), y: r1(y), side: 1 }];
+  if (band.eyes === 1) return [{ x: r1(cx - dxNear), y: r1(y), side: -1 }];
   return [
-    { x: r1(cx - dx), y: r1(y), side: -1 },
-    { x: r1(cx + dx), y: r1(y), side: 1 },
+    { x: r1(cx - dxNear), y: r1(y), side: -1 },
+    { x: r1(cx + dxFar), y: r1(y), side: 1 },
   ];
 }
 
@@ -448,8 +473,14 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
     return { type: "dot", x: r1(x), y: r1(y), rx: r1(r), ry: r1(r * 1.4) };
   };
   for (const t of eyeTargets(head, turn)) {
-    const r = t.side === -1 ? eyeR * band.farEyeScale : eyeR;
-    push("eye", { ...eyeShape(t.x + gx, t.y + gy, r), side: t.side });
+    const shape = eyeShape(t.x + gx, t.y + gy, eyeR);
+    if (t.side === FAR_SIDE) {
+      // Far eye: width scales by the band, height stays at the near
+      // height, so the visible area ratio equals farEyeScale and
+      // the eye stays a solid dot until a true profile.
+      shape.rx = r1(shape.rx * band.farEyeScale);
+    }
+    push("eye", { ...shape, side: t.side });
   }
 
   // Nose and the small mark under it, as in face().
@@ -476,7 +507,7 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
   if (expr.brows) {
     const bs = BROW_STYLES[expr.brows];
     const targets = eyeTargets(head, turn);
-    const browTargets = band.brows === 1 ? targets.filter((t) => t.side === 1) : targets;
+    const browTargets = band.brows === 1 ? targets.filter((t) => t.side === -1) : targets;
     for (const t of browTargets) {
       const asym = t.side === 1 ? (bs.asym ?? 0) : 0;
       push("brow", {
@@ -492,8 +523,9 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
     }
   }
 
-  // Whiskers: near cheek always, far cheek until the drop band.
-  const sides = band.whiskerSides === 1 ? [1] : [-1, 1];
+  // Whiskers: near cheek (side -1) always, far cheek (side +1)
+  // until the drop band at a true profile.
+  const sides = band.whiskerSides === 1 ? [-1] : [-1, 1];
   for (const side of sides) {
     for (let i = 0; i < 3; i++) {
       push("whisker", {
@@ -507,9 +539,11 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
   }
 
   // Ear descriptors per band. DV-5 wires the ear paths to these.
+  // The far ear is side +1 (the facing side): it is the smaller one
+  // at every turn above 0, and it drops only at a true profile.
   const ears = [
-    { side: -1, visible: band.ears === 2, scale: band.earFarScale },
-    { side: 1, visible: true, scale: 1 },
+    { side: -1, visible: true, scale: 1 },
+    { side: 1, visible: band.ears === 2, scale: band.earFarScale },
   ];
 
   return { marks, ears, band, gaze, expression, turn, headW: H };

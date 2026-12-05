@@ -19,12 +19,55 @@ test("the expression set holds 8 expressions", () => {
 test("the band table has 11 bands in steps of 0.1", () => {
   assert.equal(TURN_BANDS.length, 11);
   assert.equal(bandFor(0).eyes, 2);
-  assert.equal(bandFor(0.5).farEyeScale, 0.667);
+  // External three-quarter point (EXT-2): far eye width 2/3 to 3/4
+  // of near at turn 0.5.
+  assert.equal(bandFor(0.5).farEyeScale, 0.725);
+  assert.ok(bandFor(0.5).farEyeScale >= 2 / 3 && bandFor(0.5).farEyeScale <= 0.75);
   assert.equal(bandFor(0.85).eyes, 2);
-  assert.equal(bandFor(0.9).eyes, 1);
+  // One eye only at a true profile (owner correction, Dec 5, 2026).
+  assert.equal(bandFor(0.9).eyes, 2);
+  assert.equal(bandFor(1).eyes, 1);
   assert.equal(bandFor(1).brows, 1);
   assert.equal(bandFor(1).ears, 1);
   assert.throws(() => bandFor(1.2), /FACE_MODEL/);
+});
+
+test("the far ear is the smaller ear at every turn above 0", () => {
+  for (let i = 1; i <= 19; i++) {
+    const turn = i / 20;
+    const f = faceAtTurn(head, turn, "neutral");
+    const far = f.ears.find((e) => e.side === 1);
+    const near = f.ears.find((e) => e.side === -1);
+    assert.ok(far.visible && near.visible, `turn ${turn}: both ears visible`);
+    assert.ok(far.scale * far.scale < near.scale * near.scale, `turn ${turn}: far ear area ${far.scale ** 2} not under near ${near.scale ** 2}`);
+  }
+});
+
+test("the checker fails a model that shrinks the near ear instead", () => {
+  const broken = (h, turn, expression, opts) => {
+    const f = faceAtTurn(h, turn, expression, opts);
+    const far = f.ears.find((e) => e.side === 1);
+    const near = f.ears.find((e) => e.side === -1);
+    if (far && near) { const s = far.scale; far.scale = near.scale; near.scale = s; }
+    return f;
+  };
+  const r = checkFaceModel(head, broken);
+  assert.equal(r.ok, false);
+  assert.ok(r.findings.some((x) => x.fault === "EAR_AREA_ORDER"), JSON.stringify(r.findings.slice(0, 3)));
+});
+
+test("the checker fails a model whose far eye vanishes at 0.85", () => {
+  const broken = (h, turn, expression, opts) => {
+    const f = faceAtTurn(h, turn, expression, opts);
+    if (Math.abs(turn - 0.85) < 1e-9) {
+      const far = f.marks.find((m) => m.kind === "eye" && m.side === 1);
+      if (far) { far.rx = far.rx * 0.4; far.ry = far.ry * 0.4; }
+    }
+    return f;
+  };
+  const r = checkFaceModel(head, broken);
+  assert.equal(r.ok, false);
+  assert.ok(r.findings.some((x) => x.fault === "FAR_EYE_AREA"), JSON.stringify(r.findings.slice(0, 3)));
 });
 
 test("the checker passes the real model: 21 samples x 8 expressions", () => {
@@ -37,8 +80,8 @@ test("the checker passes the real model: 21 samples x 8 expressions", () => {
 test("the checker fails a model that keeps the far eye at profile", () => {
   const broken = (h, turn, expression, opts) => {
     const f = faceAtTurn(h, turn, expression, opts);
-    if (turn >= 0.9 && !f.marks.some((m) => m.kind === "eye" && m.side === -1)) {
-      f.marks.push({ kind: "eye", type: "dot", x: h.cx, y: h.cy, rx: 6, ry: 8, side: -1 });
+    if (turn >= 1) {
+      f.marks.push({ kind: "eye", type: "dot", x: h.cx, y: h.cy, rx: 6, ry: 8, side: 1 });
     }
     return f;
   };
@@ -76,14 +119,17 @@ test("F-EYE-085: the tiger turn at 0.85 fails before and passes after", () => {
   assert.equal(before.marks.filter((m) => m.kind === "eye").length, 1);
   assert.notEqual(before.marks.filter((m) => m.kind === "eye").length, band.eyes);
   // After: the face model at the same turn gives the band count,
-  // with the far eye smaller than the near eye.
+  // with the far eye (side +1, the facing side) solid and at least
+  // 60 percent of the near eye area (owner correction, Dec 5, 2026).
   const after = faceAtTurn(head, 0.85, "neutral");
   const eyes = after.marks.filter((m) => m.kind === "eye");
-  assert.equal(eyes.length, band.eyes);
-  const far = eyes.find((e) => e.side === -1);
-  const near = eyes.find((e) => e.side === 1);
+  assert.equal(eyes.length, 2);
+  const far = eyes.find((e) => e.side === 1);
+  const near = eyes.find((e) => e.side === -1);
   assert.ok(far.rx < near.rx, `far ${far.rx} vs near ${near.rx}`);
-  assert.ok(Math.abs(far.rx / near.rx - band.farEyeScale) < 0.05);
+  const areaRatio = (far.rx * far.ry) / (near.rx * near.ry);
+  assert.ok(areaRatio >= 0.6, `far eye area ratio ${areaRatio}`);
+  assert.ok(Math.abs(areaRatio - band.farEyeScale) < 0.05);
 });
 
 test("eye targets sit inside the narrowed head at every band", () => {

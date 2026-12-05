@@ -1,1 +1,117 @@
-{"derived":[{"name":"farEyeScale","rule":"1 - (2/3) * turn, 0 from turn 0.9","why":"passes through the two measured points: 1.0 at turn 0 (M28) and 0.67 at turn 0.5 (probe B2), and reaches the measured drop point at 0.9"},{"name":"eyeSpacingByTurn","rule":"0.373H * (1 - 0.35 * turn)","why":"the pair must stay inside a head that narrows from 1.70U to 1.32U across the turn (M39-M41); the factor keeps both eye centres inside the outline at every band"},{"name":"muzzleBlock","value":{"cy":0.06,"h":0.2,"w":0.34},"why":"spans the nose (M32, +0.032H) and the mouth line (M33, +0.1H) with the smile width (0.21H) inside it"}],"numbers":[{"name":"eyeCentreY","source":"M29, cited in src/draw/face.mjs markGeometry","value":-0.065},{"name":"eyeSpacing","source":"M30, cited in src/draw/face.mjs markGeometry","value":0.373},{"name":"eyeRadius","source":"M28, cited in src/draw/face.mjs markGeometry","value":0.028},{"name":"eyeWideRadius","source":"M28 wide variant, cited in src/draw/face.mjs markGeometry","value":0.041},{"name":"noseCentreY","source":"M32, cited in src/draw/face.mjs markGeometry","value":0.032},{"name":"noseSize","source":"M31, cited in src/draw/face.mjs markGeometry","value":[0.055,0.028]},{"name":"smileWidth","source":"M33, cited in src/draw/face.mjs markGeometry","value":0.21},{"name":"headWidthByTurn","source":"M39-M41, cited in src/draw/part.mjs headTurnWidth","unit":"multiples of U at turns 0, 0.5, 1","value":{"0":1.7,"0.5":1.4219,"1":1.3203}},{"name":"farEyeScaleThreeQuarter","source":"probe B2, applied in src/draw/face.mjs face() and src/draw/part.mjs farEyeRadius","value":0.67},{"name":"farDropTurn","source":"probe B2 via farEyeRadius in src/draw/part.mjs: radius 0 from turn 0.9","value":0.9},{"name":"faceShiftByTurn","source":"applied in src/draw/face.mjs face(); checked by tests/draw/face.test.mjs","unit":"fraction of H at turn 1","value":0.2}],"set":"face/1.0","unit":"fractions of head width H unless named"}
+{
+ "derived": [
+  {
+   "name": "farEyeScale",
+   "rule": "max(0.7, 1 - 0.55 * turn), width only, height unscaled, 0 at turn 1",
+   "why": "slope passes the external three-quarter point: 0.725 at turn 0.5, inside the measured 2/3 to 3/4 far-eye width range (AnimeFaceLab 3/4 guide, EXT-2). The 0.7 floor is the cartoon readability rule from EXT-1 (both eyes stay solid in three-quarter, one eye only in profile) and keeps the visible area ratio at turn 0.85 at 0.7, over the owner bar of 0.6 set Dec 5, 2026. Supersedes the first DV-1 rule 1 - (2/3)*turn, which shrank the wrong side (side -1) and read as a missing eye at 0.85."
+  },
+  {
+   "name": "eyeSpacingByTurn",
+   "rule": "near offset 0.19H * (1 - 0.15 * turn), far offset 0.19H * (1 - 0.5 * turn), pair centre shifts turn * 0.2H",
+   "why": "the far half of a turned face compresses and the centre line moves toward the far side (EXT-1: centre line about 2/3 toward the side in three-quarter; EXT-3: far half much narrower than near half at 45 degrees), so the far eye sits closer to the centre line than the near eye. The first DV-1 table used symmetric spacing."
+  },
+  {
+   "name": "earFarScale",
+   "rule": "1 - 0.3 * turn on side +1 (the far, facing side), near ear scale 1, far ear drops only at turn 1",
+   "why": "owner rule Dec 5, 2026: the far ear is the smaller one. The first DV-1 table scaled side -1, the near ear, so the sheet shrank the wrong ear. Direction checked against the muzzle and whisker placement: the face shifts toward +x, so side +1 rotates away from the viewer and is the far side."
+  },
+  {
+   "name": "muzzleBlock",
+   "value": {
+    "cy": 0.06,
+    "h": 0.2,
+    "w": 0.34
+   },
+   "why": "spans the nose (M32, +0.032H) and the mouth line (M33, +0.1H) with the smile width (0.21H) inside it"
+  }
+ ],
+ "numbers": [
+  {
+   "name": "eyeCentreY",
+   "source": "M29, cited in src/draw/face.mjs markGeometry",
+   "value": -0.065
+  },
+  {
+   "name": "eyeSpacing",
+   "source": "M30, cited in src/draw/face.mjs markGeometry",
+   "value": 0.373
+  },
+  {
+   "name": "eyeRadius",
+   "source": "M28, cited in src/draw/face.mjs markGeometry",
+   "value": 0.028
+  },
+  {
+   "name": "eyeWideRadius",
+   "source": "M28 wide variant, cited in src/draw/face.mjs markGeometry",
+   "value": 0.041
+  },
+  {
+   "name": "noseCentreY",
+   "source": "M32, cited in src/draw/face.mjs markGeometry",
+   "value": 0.032
+  },
+  {
+   "name": "noseSize",
+   "source": "M31, cited in src/draw/face.mjs markGeometry",
+   "value": [
+    0.055,
+    0.028
+   ]
+  },
+  {
+   "name": "smileWidth",
+   "source": "M33, cited in src/draw/face.mjs markGeometry",
+   "value": 0.21
+  },
+  {
+   "name": "headWidthByTurn",
+   "source": "M39-M41, cited in src/draw/part.mjs headTurnWidth",
+   "unit": "multiples of U at turns 0, 0.5, 1",
+   "value": {
+    "0": 1.7,
+    "0.5": 1.4219,
+    "1": 1.3203
+   }
+  },
+  {
+   "name": "faceShiftByTurn",
+   "source": "applied in src/draw/face.mjs face(); checked by tests/draw/face.test.mjs",
+   "unit": "fraction of H at turn 1",
+   "value": 0.2
+  },
+  {
+   "name": "farEyeWidthAtThreeQuarter",
+   "source": "EXT-2 AnimeFaceLab, How to Draw Anime Face in 3/4 View: far eye about two-thirds to three-quarters of the near eye width",
+   "value": [
+    0.67,
+    0.75
+   ],
+   "url": "https://www.animefacelab.com/tutorials/drawing-anime-face-3-4-view/"
+  },
+  {
+   "name": "centreLineShiftThreeQuarter",
+   "source": "EXT-1 ARiF Learning, Turning the head (cartoon faces): centre line moves about two thirds of the way to one side in three-quarter; profile shows one eye and the nose breaks the outline",
+   "value": 0.67,
+   "url": "https://learning.arif.no/en/courses/cartoon-faces/turning-head"
+  },
+  {
+   "name": "farHalfNarrowerAt45",
+   "source": "EXT-3 Archive of Fine Arts, How to draw the head in three-quarter view, measured on ten heads at 45 degrees: the far half of the face is much narrower than the near half",
+   "value": "far half narrower",
+   "url": "https://www.archiveoffinearts.com/journal/j-1ThrQtrV-how-to-draw-the-head-in-three-quarter-view"
+  },
+  {
+   "name": "farDropTurn",
+   "source": "owner correction Dec 5, 2026 with EXT-1: far parts stay visible until a true profile, turn 1. Supersedes probe B2's 0.9 drop for this model",
+   "value": 1
+  },
+  {
+   "name": "farEyeMinAreaAt085",
+   "source": "owner correction Dec 5, 2026: at turn 0.85 the far eye is solid with visible area at least 60 percent of the near eye",
+   "value": 0.6
+  }
+ ],
+ "set": "face/1.0",
+ "unit": "fractions of head width H unless named"
+}
