@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="820" viewBox="0 0 760 820">
+<rect width="760" height="820" fill="#f4f1ea"/>
+<g>
+  <text x="50" y="34" font-family="sans-serif" font-size="17" fill="#20303a">grip, rod at -35 degrees</text>
+  <ellipse cx="137" cy="118.8" rx="35" ry="32.2" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+<ellipse cx="112.7" cy="120.7" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="129.9" cy="108.6" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="147" cy="96.6" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="144.5" cy="129.4" rx="19.2" ry="14.7" fill="#fee8b8" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="156.3" cy="119.5" rx="7" ry="8.7" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<line x1="50" y1="180" x2="279" y2="19" stroke="#7a4a21" stroke-width="17.2" stroke-linecap="round"/>
+<ellipse cx="182.8" cy="86.6" rx="35" ry="32.2" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+<ellipse cx="158.5" cy="88.5" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="175.7" cy="76.4" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="192.8" cy="64.4" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="190.3" cy="97.2" rx="19.2" ry="14.7" fill="#fee8b8" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="202.1" cy="87.3" rx="7" ry="8.7" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+  </g>
+<g>
+  <text x="420" y="34" font-family="sans-serif" font-size="17" fill="#20303a">grip, tiger fishing rod at -13.3 degrees</text>
+  <ellipse cx="523.4" cy="155.7" rx="35" ry="32.2" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+<ellipse cx="500.1" cy="148.4" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="520.6" cy="143.6" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="541" cy="138.8" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="526.4" cy="168.4" rx="19.2" ry="14.7" fill="#fee8b8" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="541" cy="163.5" rx="7" ry="8.7" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<line x1="420" y1="180" x2="692" y2="116" stroke="#7a4a21" stroke-width="17.2" stroke-linecap="round"/>
+<ellipse cx="577.8" cy="142.9" rx="35" ry="32.2" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+<ellipse cx="554.5" cy="135.6" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="575" cy="130.8" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="595.4" cy="126" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="580.8" cy="155.6" rx="19.2" ry="14.7" fill="#fee8b8" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="595.4" cy="150.7" rx="7" ry="8.7" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+  </g>
+<g>
+  <text x="50" y="384" font-family="sans-serif" font-size="17" fill="#20303a">grip, rod at +25 degrees</text>
+  <ellipse cx="146.5" cy="574.8" rx="35" ry="32.2" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+<ellipse cx="132.7" cy="554.7" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="151.7" cy="563.5" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="170.7" cy="572.4" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="141" cy="586.6" rx="19.2" ry="14.7" fill="#fee8b8" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="155.5" cy="591.8" rx="7" ry="8.7" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<line x1="50" y1="530" x2="304" y2="648" stroke="#7a4a21" stroke-width="17.2" stroke-linecap="round"/>
+<ellipse cx="197.3" cy="598.4" rx="35" ry="32.2" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+<ellipse cx="183.5" cy="578.3" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="202.5" cy="587.1" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="221.5" cy="596" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="191.8" cy="610.2" rx="19.2" ry="14.7" fill="#fee8b8" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="206.3" cy="615.4" rx="7" ry="8.7" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+  </g>
+<g>
+  <text x="420" y="384" font-family="sans-serif" font-size="17" fill="#20303a">plain paw, 4 toe bumps, pad, dew bump</text>
+  <ellipse cx="520" cy="530" rx="35" ry="32.2" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+  <ellipse cx="492.1" cy="517" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="508.6" cy="501.4" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="531.4" cy="501.4" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="547.9" cy="517" rx="8.7" ry="10.9" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+  <ellipse cx="520" cy="539.8" rx="19.2" ry="14.7" fill="#fee8b8" stroke="#000b39" stroke-width="2.5"/>
+<ellipse cx="496.2" cy="542.6" rx="7" ry="8.7" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/>
+  </g>
+</svg>
