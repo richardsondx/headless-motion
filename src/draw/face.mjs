@@ -522,6 +522,14 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
   const cx = head.cx;
   const cy = head.cy;
   const faceCx = cx + turn * 0.2 * H;
+  // DV-6: the family muzzle length. opts.muzzleScale wins, then
+  // a muzzleScale carried on the head descriptor (the body
+  // family checker sets it from the plan), else 1. At 1 every
+  // muzzle and nose number below is exactly the pre-DV-6 number.
+  const muzzleScale = opts.muzzleScale ?? head.muzzleScale ?? 1;
+  if (typeof muzzleScale !== "number" || !Number.isFinite(muzzleScale) || muzzleScale <= 0) {
+    throw new Error(`FACE_MODEL: muzzleScale must be a finite positive number, got ${JSON.stringify(muzzleScale)}`);
+  }
 
   // Gaze offset: direction from the eye-pair centre to the target,
   // magnitude capped at 0.03H.
@@ -561,9 +569,9 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
   // the turned outline, and the back of the head stays one curve
   // with no marks on it (refs/face, EXT-1, EXT-4, EXT-9).
   const profile = band.outlineClass === "profile";
-  const muzzleCx = profile ? faceCx + 0.12 * H : faceCx;
-  const muzzleRx = profile ? 0.14 * H : ((MUZZLE.w * H) / 2) * (1 - 0.25 * turn);
-  const noseX = profile ? faceCx + 0.2 * H : faceCx;
+  const muzzleCx = profile ? faceCx + 0.12 * H * muzzleScale : faceCx + (muzzleScale - 1) * 0.025 * H;
+  const muzzleRx = (profile ? 0.14 * H : ((MUZZLE.w * H) / 2) * (1 - 0.25 * turn)) * muzzleScale;
+  const noseX = profile ? faceCx + 0.2 * H * muzzleScale : faceCx + (muzzleScale - 1) * 0.05 * H;
   push("muzzle", {
     type: "ellipse",
     x: r1(muzzleCx),
@@ -685,5 +693,5 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
     noseTipX: r1(noseX + g.noseW / 2),
   };
 
-  return { marks, ears, band, gaze, outline, expression, turn, headW: H };
+  return { marks, ears, band, gaze, outline, expression, turn, headW: H, muzzleScale };
 }

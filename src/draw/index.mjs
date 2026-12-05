@@ -2,7 +2,9 @@
 // measurements in the reverse-engineering spec. No model call, no
 // traced pixels. See src/draw/README.md for the tool order and the
 // measurements each tool cites.
-export { bodyPlan, PALETTE, RATIOS } from "./body-plan.mjs";
+export { bodyPlan, PALETTE, RATIOS, FAMILIES, EAR_SHAPES } from "./body-plan.mjs";
+export { checkBodyFamilies, FAMILY_CHECK_BARS } from "./body-family-check.mjs";
+export { THIRD_CHARACTER, buildThirdCharacter } from "./body-family-fixtures.mjs";
 export {
   headTurnWidth,
   farEyeRadius,
