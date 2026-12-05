@@ -28,7 +28,15 @@ test("the band table has 11 bands in steps of 0.1", () => {
   assert.equal(bandFor(0.9).eyes, 2);
   assert.equal(bandFor(1).eyes, 1);
   assert.equal(bandFor(1).brows, 1);
-  assert.equal(bandFor(1).ears, 1);
+  // Ears never drop, not even at profile: dorsal cat ears show
+  // in a side view (EXT-7, EXT-8; owner correction 2, Dec 5,
+  // 2026, the one-ear profile read as a missing ear).
+  assert.equal(bandFor(1).ears, 2);
+  assert.equal(bandFor(0).outlineClass, "front");
+  assert.equal(bandFor(0.5).outlineClass, "three-quarter");
+  assert.equal(bandFor(0.9).outlineClass, "three-quarter");
+  assert.equal(bandFor(0.95).outlineClass, "profile");
+  assert.equal(bandFor(1).outlineClass, "profile");
   assert.throws(() => bandFor(1.2), /FACE_MODEL/);
 });
 
@@ -148,4 +156,91 @@ test("the model carries a muzzle block and a chin point", () => {
   assert.ok(muzzle && chin);
   const mouth = f.marks.find((m) => m.kind === "mouth");
   assert.ok(Math.abs(mouth.x - muzzle.x) <= muzzle.rx, "mouth sits inside the muzzle block");
+});
+
+test("profile coherence: the one eye, brow, and whisker set are on the facing side", () => {
+  const f = faceAtTurn(head, 1, "surprised");
+  const eyes = f.marks.filter((m) => m.kind === "eye");
+  assert.equal(eyes.length, 1);
+  assert.equal(eyes[0].side, 1);
+  assert.ok(eyes[0].x > head.cx, "profile eye sits on the facing half");
+  const brows = f.marks.filter((m) => m.kind === "brow");
+  assert.equal(brows.length, 1);
+  assert.ok(Math.abs(brows[0].x - eyes[0].x) < 0.05 * head.w, "profile brow over the visible eye");
+  const whiskers = f.marks.filter((m) => m.kind === "whisker");
+  assert.equal(whiskers.length, 3);
+  for (const w of whiskers) {
+    assert.ok(w.x1 > head.cx && w.x2 > head.cx, "profile whiskers grow from the muzzle side");
+  }
+  // Both ears at profile, far ear smaller.
+  const ears = f.ears.filter((e) => e.visible);
+  assert.equal(ears.length, 2);
+  assert.ok(f.ears.find((e) => e.side === 1).scale < f.ears.find((e) => e.side === -1).scale);
+});
+
+test("profile outline: muzzle and nose pass the front edge, before profile they stay inside", () => {
+  const prof = faceAtTurn(head, 1, "neutral");
+  assert.equal(prof.outline.class, "profile");
+  assert.ok(prof.outline.muzzleProtrusionFrac > 0.03);
+  assert.ok(prof.outline.muzzleTipX > prof.outline.headFrontX, `muzzle tip ${prof.outline.muzzleTipX} vs edge ${prof.outline.headFrontX}`);
+  assert.ok(prof.outline.noseTipX > prof.outline.headFrontX, "nose breaks the outline in profile (EXT-1)");
+  for (const t of [0, 0.5, 0.85, 0.9]) {
+    const f = faceAtTurn(head, t, "neutral");
+    assert.ok(f.outline.muzzleTipX <= f.outline.headFrontX, `turn ${t}: muzzle inside the outline`);
+    assert.ok(f.outline.noseTipX <= f.outline.headFrontX, `turn ${t}: nose inside the outline`);
+  }
+});
+
+test("the checker fails a model whose profile whiskers sit opposite the muzzle", () => {
+  const broken = (h, turn, expression, opts) => {
+    const f = faceAtTurn(h, turn, expression, opts);
+    if (turn >= 0.95) {
+      for (const m of f.marks) {
+        if (m.kind === "whisker") { m.x1 = h.cx - (m.x1 - h.cx); m.x2 = h.cx - (m.x2 - h.cx); }
+      }
+    }
+    return f;
+  };
+  const r = checkFaceModel(head, broken);
+  assert.equal(r.ok, false);
+  assert.ok(r.findings.some((x) => x.fault === "TURN_COHERENCE"), JSON.stringify(r.findings.slice(0, 3)));
+});
+
+test("the checker fails a model that keeps a front outline at profile", () => {
+  const broken = (h, turn, expression, opts) => {
+    const f = faceAtTurn(h, turn, expression, opts);
+    if (turn >= 0.95 && f.outline) f.outline = { ...f.outline, class: "front", muzzleProtrusionFrac: 0 };
+    return f;
+  };
+  const r = checkFaceModel(head, broken);
+  assert.equal(r.ok, false);
+  assert.ok(r.findings.some((x) => x.fault === "TURN_COHERENCE"), JSON.stringify(r.findings.slice(0, 3)));
+});
+
+test("the checker fails a model whose profile eye is on the back side", () => {
+  const broken = (h, turn, expression, opts) => {
+    const f = faceAtTurn(h, turn, expression, opts);
+    if (turn >= 0.95) {
+      const eye = f.marks.find((m) => m.kind === "eye");
+      if (eye) eye.side = -1;
+    }
+    return f;
+  };
+  const r = checkFaceModel(head, broken);
+  assert.equal(r.ok, false);
+  assert.ok(r.findings.some((x) => x.fault === "TURN_COHERENCE"), JSON.stringify(r.findings.slice(0, 3)));
+});
+
+test("the checker fails a model that drops the far ear at profile", () => {
+  const broken = (h, turn, expression, opts) => {
+    const f = faceAtTurn(h, turn, expression, opts);
+    if (turn >= 0.95) {
+      const far = f.ears.find((e) => e.side === 1);
+      if (far) far.visible = false;
+    }
+    return f;
+  };
+  const r = checkFaceModel(head, broken);
+  assert.equal(r.ok, false);
+  assert.ok(r.findings.some((x) => x.fault === "EAR_COUNT_AT_TURN"), JSON.stringify(r.findings.slice(0, 3)));
 });

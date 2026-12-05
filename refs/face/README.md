@@ -57,3 +57,75 @@ every sample, bars that do not come from the table itself.
 Realistic measured heads narrow the far eye to a sliver near
 profile (EXT-3 line of guides); this cartoon model keeps the
 0.7 floor for readability, per the owner bar.
+
+## Coherence fix, Dec 5, 2026: the 3-reference rule and the profile outline
+
+The owner rejected the PR #9 sheet at turn 1: the head outline
+stayed a front oval while the marks went profile, and the
+whiskers drew on the side opposite the muzzle. Counts alone
+cannot catch either fault, so two things changed.
+
+Standing rule, for all reference-fed work from now on: every
+rule that decides a render needs at least 3 independent
+references. Counts per turn band must each be confirmed by at
+least 2 references, with the confirmations recorded in
+numbers.json under countConfirmations. Where references
+disagree, there is no rule yet: the disagreement is reported,
+not picked silently.
+
+New sources, numbers and counts only (EXT-4 to EXT-10 in
+numbers.json):
+
+- EXT-4, Grasp / Schoolism, character heads in profile: in
+  profile the front of the face becomes part of the outer
+  contour, and a strict side view plans on one visible eye.
+- EXT-5, SketchSteps on the Loomis method: the profile ear
+  attaches just behind the middle of the side plane.
+- EXT-6, BioRust, anime proportions by view: far eye 0.6 to
+  0.7 of near at three-quarter, hidden at profile; the nose
+  tip projects past the lip line at profile; the profile ear
+  is centred on the skull midline.
+- EXT-7, Morphic, cat head drawing: at three-quarter the far
+  eye and ear get smaller, the muzzle shifts toward the facing
+  side, and whiskers start from the muzzle.
+- EXT-8, Howtos, cat side profile: muzzle wedge forward from
+  the cranium, back of head one curve, two ear triangles on
+  top with the far ear overlapped, one eye a third of the way
+  back from the nose, whiskers from the muzzle.
+- EXT-9, Archive of Fine Arts, the head at any angle (human):
+  the far ear disappears at a slight three-quarter. This
+  DISAGREES with the cat sources on ear count.
+- EXT-10, Drawize Academy, three-quarter anime face: both
+  eyes placed, the far eye narrower, all features agreeing
+  with the same turned guides.
+
+The ear disagreement, stated plainly: human-head sources
+(EXT-9, and EXT-6's side-ear placement) drop the far ear
+early, because human ears sit on the sides of the head. Cat
+sources (EXT-7, EXT-8) keep both ears in profile, because cat
+ears sit on top of the head. This character's ears are dorsal
+triangles (M16 to M18), and the owner read the one-ear
+profile as a missing ear. The count rule is therefore the cat
+rule: 2 ears at every turn, the far ear smaller, both
+confirmed by EXT-7 and EXT-8. The human sources still govern
+ear POSITION at profile, where all three agree: behind the
+head middle (EXT-1, EXT-5, EXT-6).
+
+What the fix changes in the model:
+
+- The band table names an outline class per turn (front,
+  three-quarter, profile from turn 0.95), with the measured
+  profile muzzle protrusion (0.062 of U, from the part.mjs
+  profile anchors, M41 / probe B2).
+- At profile the one visible eye is the facing-side eye, near
+  the front edge. The first model returned the back-side eye.
+- At profile the whisker set that remains is the facing-side
+  set, growing from the muzzle. The first model kept the
+  opposite set.
+- At profile the muzzle cluster (muzzle, nose, mouth, chin)
+  moves to the front: the muzzle tip and the nose tip pass
+  the front edge of the turned outline.
+- The checker gains TURN_COHERENCE: outline class matches
+  the band, and all directional parts agree on the facing
+  side, at every sample. It is proven to fail broken models
+  by name in the tests.

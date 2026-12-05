@@ -340,29 +340,65 @@ export function faceSVG(marks, palette) {
 // - Far ear: the far ear is the smaller one at every turn above 0.
 //   Linear scale 1 - 0.3 * turn on side +1; the near ear (side -1)
 //   keeps scale 1. Ear area ratio is the square of the scale.
-// - Drop point: far parts drop only at turn 1, a true profile
-//   (external cartoon rule: three-quarter keeps both eyes, profile
-//   shows one eye). The old 0.9 drop came from probe B2 in part.mjs
-//   and is superseded for this model by the owner correction.
+// - Drop point: far eye, far brow, and the far whisker set drop
+//   at the profile band, turn 0.95 and up (external rule, 3 refs:
+//   three-quarter keeps both eyes, profile shows one eye). Ears
+//   never drop: dorsal cat ears show in profile, offset (2 cat
+//   refs; human-head refs disagree, recorded in refs/face).
+// - Coherence (owner correction 2, Dec 5, 2026): counts alone
+//   passed an incoherent profile, a front oval with profile marks
+//   and whiskers opposite the muzzle. The band now also names the
+//   outline class per turn, and the checker grades coherence:
+//   every directional part agrees on the facing side, and the
+//   outline class matches the band. See face-check.mjs.
 
 export const TURN_BAND_STEP = 0.1;
-export const FAR_DROP_TURN = 1;
+// Superseded by PROFILE_TURN (0.95) in the coherence fix, Dec 5,
+// 2026: kept as a name so old imports fail on value, not on load.
+export const FAR_DROP_TURN = 0.95;
 export const FAR_SIDE = 1;
+
+export const PROFILE_TURN = 0.95;
+
+export function outlineClassFor(turn) {
+  if (turn < 0.25) return "front";
+  if (turn < PROFILE_TURN) return "three-quarter";
+  return "profile";
+}
+
+// Turned head width as a fraction of the front width, from the
+// measured widths M39-M41 (217, 182, 169 at turns 0, 0.5, 1).
+export function turnedWidthFrac(turn) {
+  const w05 = 182 / 217;
+  const w1 = 169 / 217;
+  if (turn <= 0.5) return 1 + (w05 - 1) * (turn / 0.5);
+  return w05 + (w1 - w05) * ((turn - 0.5) / 0.5);
+}
 
 export function bandFor(turn) {
   if (typeof turn !== "number" || !Number.isFinite(turn) || turn < 0 || turn > 1) {
     throw new Error(`FACE_MODEL: turn must be a finite number in 0..1, got ${turn}`);
   }
-  const dropped = turn >= FAR_DROP_TURN;
-  const farScale = dropped ? 0 : Math.round(Math.max(0.7, 1 - 0.55 * turn) * 1000) / 1000;
+  const profile = turn >= PROFILE_TURN;
+  const farScale = Math.round(Math.max(0.7, 1 - 0.55 * turn) * 1000) / 1000;
   return Object.freeze({
     from: Math.floor(turn / TURN_BAND_STEP) * TURN_BAND_STEP,
-    eyes: dropped ? 1 : 2,
+    outlineClass: outlineClassFor(turn),
+    // Profile outline protrusion at the muzzle row, from the
+    // profile head anchors in part.mjs (front x 0.734U at the
+    // muzzle row vs 0.672U at the eye row, M41 / probe B2).
+    muzzleProtrusionFrac: profile ? 0.062 : 0,
+    eyes: profile ? 1 : 2,
     farEyeScale: farScale,
-    brows: dropped ? 1 : 2,
-    ears: dropped ? 1 : 2,
-    earFarScale: dropped ? 0 : Math.round((1 - 0.3 * turn) * 1000) / 1000,
-    whiskerSides: dropped ? 1 : 2,
+    brows: profile ? 1 : 2,
+    // Ears never drop: this character's ears are dorsal triangles,
+    // and cat profile references show both ears, offset, in a side
+    // view (refs/face, EXT-7 and EXT-8). Human-head references
+    // disagree; the disagreement is recorded in refs/face/README.md.
+    ears: 2,
+    earFarScale: Math.round((1 - 0.3 * turn) * 1000) / 1000,
+    whiskerSides: profile ? 1 : 2,
+    whiskerSide: profile ? 1 : 0,
   });
 }
 
@@ -393,7 +429,11 @@ export function eyeTargets(head, turn) {
   const dxFar = g.eyeDX * (1 - 0.5 * turn);
   const y = head.cy + g.eyeY;
   const band = bandFor(turn);
-  if (band.eyes === 1) return [{ x: r1(cx - dxNear), y: r1(y), side: -1 }];
+  // Profile: the one visible eye is the facing-side eye, near the
+  // front edge (refs/face, EXT-1, EXT-5, EXT-9). The first version
+  // returned the back-side eye, so the profile eye sat behind the
+  // centre line while the nose sat in front of it.
+  if (band.eyes === 1) return [{ x: r1(cx + dxFar), y: r1(y), side: 1 }];
   return [
     { x: r1(cx - dxNear), y: r1(y), side: -1 },
     { x: r1(cx + dxFar), y: r1(y), side: 1 },
@@ -454,15 +494,23 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
   const marks = [];
   const push = (kind, shape) => marks.push({ kind, ...shape });
 
-  // Muzzle block and chin point.
+  // Muzzle block and chin point. In profile the whole muzzle
+  // cluster (muzzle, nose, mouth, chin) moves to the front of the
+  // head: the muzzle tip and the nose tip pass the front edge of
+  // the turned outline, and the back of the head stays one curve
+  // with no marks on it (refs/face, EXT-1, EXT-4, EXT-9).
+  const profile = band.outlineClass === "profile";
+  const muzzleCx = profile ? faceCx + 0.12 * H : faceCx;
+  const muzzleRx = profile ? 0.14 * H : ((MUZZLE.w * H) / 2) * (1 - 0.25 * turn);
+  const noseX = profile ? faceCx + 0.2 * H : faceCx;
   push("muzzle", {
     type: "ellipse",
-    x: r1(faceCx),
+    x: r1(muzzleCx),
     y: r1(cy + MUZZLE.cy * H),
-    rx: r1(((MUZZLE.w * H) / 2) * (1 - 0.25 * turn)),
+    rx: r1(muzzleRx),
     ry: r1((MUZZLE.h * H) / 2),
   });
-  push("chin", { type: "point", x: r1(faceCx), y: r1(cy + CHIN_Y * H) });
+  push("chin", { type: "point", x: r1(muzzleCx), y: r1(cy + CHIN_Y * H) });
 
   // Eyes at the model targets, far eye scaled by the band.
   const eyeR = expr.eyes === "wide" ? g.eyeWideR : g.eyeR;
@@ -484,12 +532,13 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
   }
 
   // Nose and the small mark under it, as in face().
-  push("nose", { type: "ellipse", x: r1(faceCx), y: r1(cy + g.noseY), rx: r1(g.noseW / 2), ry: r1(g.noseH / 2), fill: "nose" });
-  push("mark", { type: "rect", x: r1(faceCx - g.markW / 2), y: r1(cy + g.markY - g.markH / 2), w: r1(g.markW), h: r1(g.markH) });
+  push("nose", { type: "ellipse", x: r1(noseX), y: r1(cy + g.noseY), rx: r1(g.noseW / 2), ry: r1(g.noseH / 2), fill: "nose" });
+  push("mark", { type: "rect", x: r1(noseX - g.markW / 2), y: r1(cy + g.markY - g.markH / 2), w: r1(g.markW), h: r1(g.markH) });
 
-  // Mouth from the expression, with its DV-1 scale and shift.
+  // Mouth from the expression, with its DV-1 scale and shift. In
+  // profile the mouth sits on the shifted muzzle block.
   const mouthScale = expr.mouthScale ?? 1;
-  const mouthCx = faceCx + (expr.mouthDX ?? 0) * H;
+  const mouthCx = muzzleCx + (expr.mouthDX ?? 0) * H;
   const mouthType = expr.mouth === "o" ? "oval" : expr.mouth;
   if (mouthType === "open") {
     push("mouth", { type: "open", x: r1(mouthCx), y: r1(cy + g.smileY), w: r1(g.smileW * 0.8 * mouthScale), h: r1(g.smileDepth * 2.5 * mouthScale) });
@@ -507,7 +556,7 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
   if (expr.brows) {
     const bs = BROW_STYLES[expr.brows];
     const targets = eyeTargets(head, turn);
-    const browTargets = band.brows === 1 ? targets.filter((t) => t.side === -1) : targets;
+    const browTargets = band.brows === 1 ? targets.filter((t) => t.side === 1) : targets;
     for (const t of browTargets) {
       const asym = t.side === 1 ? (bs.asym ?? 0) : 0;
       push("brow", {
@@ -523,9 +572,11 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
     }
   }
 
-  // Whiskers: near cheek (side -1) always, far cheek (side +1)
-  // until the drop band at a true profile.
-  const sides = band.whiskerSides === 1 ? [-1] : [-1, 1];
+  // Whiskers grow from the muzzle (refs/face, EXT-7, EXT-9), so
+  // the set that remains in profile is the FACING-side set (+1),
+  // the same side as the muzzle and nose. The first version kept
+  // the -1 set, so the whiskers drew opposite the muzzle.
+  const sides = band.whiskerSides === 1 ? [1] : [-1, 1];
   for (const side of sides) {
     for (let i = 0; i < 3; i++) {
       push("whisker", {
@@ -540,11 +591,26 @@ export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
 
   // Ear descriptors per band. DV-5 wires the ear paths to these.
   // The far ear is side +1 (the facing side): it is the smaller one
-  // at every turn above 0, and it drops only at a true profile.
+  // at every turn above 0. Both ears stay visible at every turn,
+  // including profile: dorsal cat ears read in a side view
+  // (refs/face, EXT-7, EXT-8).
   const ears = [
     { side: -1, visible: true, scale: 1 },
-    { side: 1, visible: band.ears === 2, scale: band.earFarScale },
+    { side: 1, visible: true, scale: band.earFarScale },
   ];
 
-  return { marks, ears, band, gaze, expression, turn, headW: H };
+  // Outline descriptor: the class the head outline must take at
+  // this turn, and the measured front edges the coherence checker
+  // grades against. headFrontX is the front edge of the turned
+  // head (turned width from M39-M41); in profile the muzzle tip
+  // and the nose tip pass it, before profile they stay inside it.
+  const outline = {
+    class: band.outlineClass,
+    muzzleProtrusionFrac: band.muzzleProtrusionFrac,
+    headFrontX: r1(cx + (turnedWidthFrac(turn) * H) / 2),
+    muzzleTipX: r1(muzzleCx + muzzleRx),
+    noseTipX: r1(noseX + g.noseW / 2),
+  };
+
+  return { marks, ears, band, gaze, outline, expression, turn, headW: H };
 }
