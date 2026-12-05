@@ -10,6 +10,12 @@
 //   expressions that have brows, and is 0 for the rest.
 // - EAR_COUNT_AT_TURN: visible ear count (model descriptors) matches
 //   the band table.
+// - FAR_EYE_AREA: at turn 0.85 the far eye (side +1) is a solid
+//   mark with visible area at least 0.6 of the near eye. Added Dec 5,
+//   2026 with the owner correction: the first checker graded counts
+//   against its own band table, so a wrong table passed.
+// - EAR_AREA_ORDER: at every turn sample from 0.05 to 0.95 the far
+//   ear (side +1) area is strictly smaller than the near ear area.
 // - EYE_PLACEMENT: each eye centre sits within 0.016 of head width
 //   of the model target (eyeTargets).
 // - GAZE_DIRECTION: with a named look target, the gaze offset
@@ -27,6 +33,8 @@ export const FACE_CHECK_BARS = Object.freeze({
   gazeDeg: 10,
   distinctMoveFrac: 0.02,
   turnStep: 0.05,
+  farEyeMinAreaRatioAt085: 0.6,
+  farEyeTurn: 0.85,
 });
 
 const angleDiff = (a, b) => {
@@ -102,6 +110,33 @@ export function checkFaceModel(head, faceFn = faceAtTurn) {
       const earsVisible = f.ears.filter((e) => e.visible).length;
       if (earsVisible !== band.ears) {
         findings.push({ fault: "EAR_COUNT_AT_TURN", turn, expression, detail: `ears ${earsVisible}, band wants ${band.ears}` });
+      }
+      // Ear area order: far ear (side +1) strictly smaller than the
+      // near ear (side -1) at every sample from 0.05 to 0.95. Area
+      // scales with the square of the descriptor scale.
+      if (turn >= 0.05 && turn <= 0.95) {
+        const farEar = f.ears.find((e) => e.side === 1);
+        const nearEar = f.ears.find((e) => e.side === -1);
+        if (farEar && nearEar && farEar.visible && nearEar.visible) {
+          const farArea = farEar.scale * farEar.scale;
+          const nearArea = nearEar.scale * nearEar.scale;
+          if (!(farArea < nearArea)) {
+            findings.push({ fault: "EAR_AREA_ORDER", turn, expression, detail: `far ear area ratio ${farArea.toFixed(3)}, near ${nearArea.toFixed(3)}` });
+          }
+        }
+      }
+      // Far eye area at 0.85: solid, at least 0.6 of the near eye.
+      if (Math.abs(turn - FACE_CHECK_BARS.farEyeTurn) < 1e-9) {
+        const farEye = eyes.find((e) => e.side === 1);
+        const nearEye = eyes.find((e) => e.side === -1);
+        if (!farEye || !nearEye) {
+          findings.push({ fault: "FAR_EYE_AREA", turn, expression, detail: "far or near eye missing at 0.85" });
+        } else {
+          const ratio = (farEye.rx * farEye.ry) / (nearEye.rx * nearEye.ry);
+          if (!(ratio >= FACE_CHECK_BARS.farEyeMinAreaRatioAt085)) {
+            findings.push({ fault: "FAR_EYE_AREA", turn, expression, detail: `far eye area ratio ${ratio.toFixed(3)}, bar ${FACE_CHECK_BARS.farEyeMinAreaRatioAt085}` });
+          }
+        }
       }
       // Eye placement against the model targets (no gaze here).
       const targets = eyeTargets(head, turn);
