@@ -5,9 +5,10 @@
 //
 // Lossy steps today:
 // - EXPRESSION_UNDRAWABLE: a v1 expression the drawing face cannot
-//   draw yet (for Milo and Nia: "sad") is dropped and named. The
-//   full acting set is backlog item 4; this converter does not
-//   pretend "sad" draws.
+//   draw is dropped and named. Since DV-1 (Dec 5, 2026) the face
+//   draws 8 expressions including "sad", so Milo and Nia convert
+//   with no expression loss; the step remains for any name still
+//   outside the drawable set.
 // - POSE_PART_REMAPPED: single-chain pose parts are remapped to the
 //   right-side chain (upperArm -> upperArmR, and so on).
 

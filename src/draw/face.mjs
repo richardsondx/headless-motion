@@ -38,8 +38,27 @@ export const FACE_COUNT = Object.freeze({ front: 11, "three-quarter": 11, profil
 export const EXPRESSIONS = Object.freeze({
   neutral: { eyes: "dots", mouth: "smile", brows: false },
   happy: { eyes: "closed", mouth: "open", brows: false },
-  surprised: { eyes: "wide", mouth: "o", brows: true },
+  surprised: { eyes: "wide", mouth: "o", brows: "raised" },
   sleepy: { eyes: "closed", mouth: "o", brows: false },
+  // DV-1 (Dec 5, 2026): the set grows from 4 to 8. Each new entry
+  // differs from every other by a mark shape change or a mark move
+  // of at least 0.02H, measured by the DV-1 checker
+  // (src/draw/face-check.mjs), never by label alone.
+  sad: { eyes: "dots", mouth: "frown", brows: "sad" },
+  angry: { eyes: "dots", mouth: "flat", brows: "angry" },
+  scared: { eyes: "wide", mouth: "o", brows: "scared", mouthScale: 0.55 },
+  thinking: { eyes: "dots", mouth: "flat", brows: "thinking", mouthDX: 0.04 },
+});
+
+// Brow geometry per brow style, as fractions of head width H.
+// dy is the brow line height above the eye line; tiltInner is the
+// vertical offset of the brow's inner end (negative raises it).
+export const BROW_STYLES = Object.freeze({
+  raised: { dy: -0.1, tiltInner: 0 },
+  scared: { dy: -0.135, tiltInner: 0 },
+  sad: { dy: -0.085, tiltInner: -0.03 },
+  angry: { dy: -0.075, tiltInner: 0.032 },
+  thinking: { dy: -0.1, tiltInner: 0, asym: -0.035 },
 });
 
 // Mouth types face() can draw, and the only mouthShape values a
@@ -110,6 +129,12 @@ export function face(head, view = "front", expression = "neutral", mouthOverride
   // it is 1, so the expression mouth keeps its exact old geometry.
   const mouthType = overrideShape ?? (expr.mouth === "o" ? "oval" : expr.mouth);
   const openFactor = overrideOpen === null ? 1 : 0.2 + 0.8 * overrideOpen;
+  // DV-1 expression geometry: a mouth scale and a sideways mouth
+  // shift, in fractions of H, from the expression table. Both are
+  // neutral (1 / 0) for the original four expressions, and a mouth
+  // override replaces the expression mouth, so it clears them too.
+  const mouthScale = overrideShape ? 1 : (expr.mouthScale ?? 1);
+  const mouthDX = overrideShape ? 0 : (expr.mouthDX ?? 0) * head.w;
   const H = head.w;
   const g = markGeometry(H);
   // The face follows the head turn: the central marks (eyes, nose,
@@ -151,33 +176,68 @@ export function face(head, view = "front", expression = "neutral", mouthOverride
   // or with the mouth override when one is given (Gap 2). The type
   // comes from mouthType; the vertical size is scaled by openFactor,
   // which is 1 for the expression mouth, so that path is unchanged.
+  const mouthCx = faceCx + mouthDX;
   if (mouthType === "open") {
     push("mouth", {
       type: "open",
-      x: r1(faceCx),
+      x: r1(mouthCx),
       y: r1(cy + g.smileY),
-      w: r1(g.smileW * 0.8),
-      h: r1(g.smileDepth * 2.5 * openFactor),
+      w: r1(g.smileW * 0.8 * mouthScale),
+      h: r1(g.smileDepth * 2.5 * openFactor * mouthScale),
     });
   } else if (mouthType === "oval") {
-    push("mouth", { type: "oval", x: r1(faceCx), y: r1(cy + g.smileY + g.smileDepth), rx: r1(g.noseW * 0.67), ry: r1(g.smileDepth * 0.9 * openFactor) });
+    push("mouth", { type: "oval", x: r1(mouthCx), y: r1(cy + g.smileY + g.smileDepth), rx: r1(g.noseW * 0.67 * mouthScale), ry: r1(g.smileDepth * 0.9 * openFactor * mouthScale) });
+  } else if (mouthType === "frown") {
+    push("mouth", {
+      type: "frown",
+      x1: r1(mouthCx - g.smileW * 0.35),
+      y1: r1(cy + g.smileY + g.smileDepth),
+      x2: r1(mouthCx + g.smileW * 0.35),
+      y2: r1(cy + g.smileY + g.smileDepth),
+      cx: r1(mouthCx),
+      cy: r1(cy + g.smileY - g.smileDepth * 0.9),
+      stroke: r1(g.smileStroke),
+    });
+  } else if (mouthType === "flat") {
+    push("mouth", {
+      type: "flat",
+      x1: r1(mouthCx - g.smileW * 0.3),
+      y1: r1(cy + g.smileY + g.smileDepth * 0.6),
+      x2: r1(mouthCx + g.smileW * 0.3),
+      y2: r1(cy + g.smileY + g.smileDepth * 0.6),
+      stroke: r1(g.smileStroke),
+    });
   } else {
     push("mouth", {
       type: "smile",
-      x1: r1(faceCx - g.smileW / 2),
+      x1: r1(mouthCx - g.smileW / 2),
       y1: r1(cy + g.smileY),
-      x2: r1(faceCx + g.smileW / 2),
+      x2: r1(mouthCx + g.smileW / 2),
       y2: r1(cy + g.smileY),
-      cx: r1(faceCx),
+      cx: r1(mouthCx),
       cy: r1(cy + g.smileY + g.smileDepth * 1.6 * openFactor),
       stroke: r1(g.smileStroke),
     });
   }
 
-  // Brows, only for the surprised expression.
+  // Brows, for the expressions whose table entry names a brow style.
+  // The original raised brow (surprised) keeps its exact old
+  // geometry: dy -0.1H, no tilt.
   if (expr.brows) {
-    push("brow", { type: "arc", x: r1(faceCx - g.eyeDX), y: r1(cy + g.eyeY - 0.1 * H), rx: r1(g.eyeDX * 0.35), ry: r1(0.02 * H), stroke: true });
-    push("brow", { type: "arc", x: r1(faceCx + g.eyeDX), y: r1(cy + g.eyeY - 0.1 * H), rx: r1(g.eyeDX * 0.35), ry: r1(0.02 * H), stroke: true });
+    const bs = BROW_STYLES[expr.brows];
+    for (const side of [-1, 1]) {
+      const asym = side === 1 ? (bs.asym ?? 0) : 0;
+      push("brow", {
+        type: "arc",
+        x: r1(faceCx + side * g.eyeDX),
+        y: r1(cy + g.eyeY + (bs.dy + asym) * H),
+        rx: r1(g.eyeDX * 0.35),
+        ry: r1(0.02 * H),
+        tiltInner: r1(bs.tiltInner * H),
+        innerSign: side === -1 ? 1 : -1,
+        stroke: true,
+      });
+    }
   }
 
   // Whiskers: 3 per cheek, starting inside the face and crossing the
@@ -217,11 +277,25 @@ export function faceSVG(marks, palette) {
     } else if (m.kind === "eye" && m.type === "arc") {
       out.push(`<path d="M ${r1(m.x - m.rx)},${m.y} Q ${m.x},${r1(m.y - m.ry * 2)} ${r1(m.x + m.rx)},${m.y}" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`);
     } else if (m.kind === "brow") {
-      out.push(`<path d="M ${r1(m.x - m.rx)},${m.y} Q ${m.x},${r1(m.y - m.ry * 2)} ${r1(m.x + m.rx)},${m.y}" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`);
+      // tiltInner raises or lowers the inner end (the end nearer the
+      // head centre, x side given by m.innerSign: +1 when the inner
+      // end is the right end, -1 when it is the left end).
+      const t = m.tiltInner || 0;
+      const yL = r1(m.y + (m.innerSign === -1 ? t : 0));
+      const yR = r1(m.y + (m.innerSign === 1 ? t : 0));
+      out.push(`<path d="M ${r1(m.x - m.rx)},${yL} Q ${m.x},${r1(m.y - m.ry * 2)} ${r1(m.x + m.rx)},${yR}" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`);
+    } else if (m.kind === "muzzle") {
+      out.push(`<path d="${bezierEllipsePath(m.x, m.y, m.rx, m.ry)}" fill="none" stroke="${ink}" stroke-width="2" stroke-dasharray="5 4" opacity="0.55"/>`);
+    } else if (m.kind === "chin") {
+      out.push(`<circle cx="${m.x}" cy="${m.y}" r="2.5" fill="${ink}"/>`);
     } else if (m.kind === "nose") {
       out.push(`<path d="${bezierEllipsePath(m.x, m.y, m.rx, m.ry)}" fill="${nose}" stroke="${ink}" stroke-width="3"/>`);
     } else if (m.kind === "mark") {
       out.push(`<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" rx="2" fill="${ink}"/>`);
+    } else if (m.kind === "mouth" && m.type === "frown") {
+      out.push(`<path d="M ${m.x1},${m.y1} Q ${m.cx},${m.cy} ${m.x2},${m.y2}" fill="none" stroke="${ink}" stroke-width="${m.stroke}" stroke-linecap="round"/>`);
+    } else if (m.kind === "mouth" && m.type === "flat") {
+      out.push(`<path d="M ${m.x1},${m.y1} L ${m.x2},${m.y2}" fill="none" stroke="${ink}" stroke-width="${m.stroke}" stroke-linecap="round"/>`);
     } else if (m.kind === "mouth" && m.type === "smile") {
       out.push(`<path d="M ${m.x1},${m.y1} Q ${m.cx},${m.cy} ${m.x2},${m.y2}" fill="none" stroke="${ink}" stroke-width="${m.stroke}" stroke-linecap="round"/>`);
     } else if (m.kind === "mouth" && m.type === "open") {
@@ -233,4 +307,210 @@ export function faceSVG(marks, palette) {
     }
   }
   return out.join("\n");
+}
+
+// ------------------------------------------------------------------
+// DV-1 face model (Dec 5, 2026). The legacy face() above keeps its
+// three named views and its exact mark geometry; the model below is
+// the continuous version the drawing curriculum asks for: a muzzle
+// block, an eye pair placed from the muzzle and the head outline, a
+// brow pair with its own control, a chin point, a gaze control, and
+// a turn band table in steps of 0.1 that names which parts show,
+// shrink, or drop per band. Numbers and provenance: refs/face/.
+//
+// Band rules, from the measurements already in this repo: the far
+// eye is full at front, 0.67 scale at three-quarter (probe B2), and
+// hidden from turn 0.9 (farEyeRadius in part.mjs returns 0 there).
+// The far eye scale follows 1 - (2/3) * turn between those points.
+// Ears and far whiskers follow the same drop point; DV-5 wires the
+// ear drawing itself to this table.
+
+export const TURN_BAND_STEP = 0.1;
+export const FAR_DROP_TURN = 0.9;
+
+export function bandFor(turn) {
+  if (typeof turn !== "number" || !Number.isFinite(turn) || turn < 0 || turn > 1) {
+    throw new Error(`FACE_MODEL: turn must be a finite number in 0..1, got ${turn}`);
+  }
+  const dropped = turn >= FAR_DROP_TURN;
+  const farScale = dropped ? 0 : Math.round((1 - (2 / 3) * turn) * 1000) / 1000;
+  return Object.freeze({
+    from: Math.floor(turn / TURN_BAND_STEP) * TURN_BAND_STEP,
+    eyes: dropped ? 1 : 2,
+    farEyeScale: farScale,
+    brows: dropped ? 1 : 2,
+    ears: dropped ? 1 : 2,
+    earFarScale: dropped ? 0 : Math.round((1 - 0.5 * turn) * 1000) / 1000,
+    whiskerSides: dropped ? 1 : 2,
+  });
+}
+
+export const TURN_BANDS = Object.freeze(
+  Array.from({ length: 11 }, (_, i) => bandFor(i / 10)),
+);
+
+// Muzzle block and chin, as fractions of head width H. The muzzle is
+// the block the nose and mouth sit on: nose centre +0.032H (M32),
+// mouth line +0.1H (M33), so the block spans roughly -0.03H to
+// +0.15H vertically; its width is set so both mouth corners (smile
+// 0.21H wide, M33) stay inside it at front.
+export const MUZZLE = Object.freeze({ w: 0.34, h: 0.2, cy: 0.06 });
+export const CHIN_Y = 0.165;
+
+// Eye centres the model aims at, before gaze. The pair compresses
+// toward the facing side as the head turns: spacing scales by
+// (1 - 0.35 * turn), and the pair centre shifts by turn * 0.2H, the
+// same shift face() has always applied (M29/M30 at turn 0).
+export function eyeTargets(head, turn) {
+  const H = head.w;
+  const g = markGeometry(H);
+  const cx = head.cx + turn * 0.2 * H;
+  const dx = g.eyeDX * (1 - 0.35 * turn);
+  const y = head.cy + g.eyeY;
+  const band = bandFor(turn);
+  if (band.eyes === 1) return [{ x: r1(cx + dx), y: r1(y), side: 1 }];
+  return [
+    { x: r1(cx - dx), y: r1(y), side: -1 },
+    { x: r1(cx + dx), y: r1(y), side: 1 },
+  ];
+}
+
+// The continuous face: same mark kinds as face(), placed by the
+// band table at any turn in 0..1, plus the muzzle block, the chin
+// point, ear descriptors (visible and scale per band; the ear paths
+// themselves stay in part.mjs until DV-5), and an optional gaze.
+// opts.gaze is an absolute {x, y} target point: both eye centres
+// offset toward it by at most 0.03H, and the result reports the
+// offset and its angle so the checker can measure gaze direction.
+export function faceAtTurn(head, turn, expression = "neutral", opts = {}) {
+  if (!head || typeof head.cx !== "number" || typeof head.cy !== "number" || typeof head.w !== "number") {
+    throw new Error("FACE_MODEL: head needs numeric cx, cy, and w");
+  }
+  const expr = EXPRESSIONS[expression];
+  if (!expr) {
+    throw new Error(`FACE_MODEL: unknown expression "${expression}"; known: ${Object.keys(EXPRESSIONS).join(", ")}`);
+  }
+  const band = bandFor(turn);
+  const H = head.w;
+  const g = markGeometry(H);
+  const cx = head.cx;
+  const cy = head.cy;
+  const faceCx = cx + turn * 0.2 * H;
+
+  // Gaze offset: direction from the eye-pair centre to the target,
+  // magnitude capped at 0.03H.
+  let gaze = null;
+  if (opts.gaze !== undefined && opts.gaze !== null) {
+    const t = opts.gaze;
+    if (typeof t.x !== "number" || typeof t.y !== "number" || !Number.isFinite(t.x) || !Number.isFinite(t.y)) {
+      throw new Error(`FACE_MODEL: gaze target needs finite numeric x and y, got ${JSON.stringify(t)}`);
+    }
+    const mid = eyeTargets(head, turn).reduce((a, e) => ({ x: a.x + e.x, y: a.y + e.y }), { x: 0, y: 0 });
+    const n = band.eyes;
+    const mx = mid.x / n;
+    const my = mid.y / n;
+    const vx = t.x - mx;
+    const vy = t.y - my;
+    const dist = Math.hypot(vx, vy);
+    if (dist > 0) {
+      const mag = Math.min(0.03 * H, dist);
+      gaze = {
+        dx: r1((vx / dist) * mag),
+        dy: r1((vy / dist) * mag),
+        angleDeg: Math.round(((Math.atan2(vy, vx) * 180) / Math.PI) * 10) / 10,
+      };
+    } else {
+      gaze = { dx: 0, dy: 0, angleDeg: 0 };
+    }
+  }
+  const gx = gaze ? gaze.dx : 0;
+  const gy = gaze ? gaze.dy : 0;
+
+  const marks = [];
+  const push = (kind, shape) => marks.push({ kind, ...shape });
+
+  // Muzzle block and chin point.
+  push("muzzle", {
+    type: "ellipse",
+    x: r1(faceCx),
+    y: r1(cy + MUZZLE.cy * H),
+    rx: r1(((MUZZLE.w * H) / 2) * (1 - 0.25 * turn)),
+    ry: r1((MUZZLE.h * H) / 2),
+  });
+  push("chin", { type: "point", x: r1(faceCx), y: r1(cy + CHIN_Y * H) });
+
+  // Eyes at the model targets, far eye scaled by the band.
+  const eyeR = expr.eyes === "wide" ? g.eyeWideR : g.eyeR;
+  const eyeShape = (x, y, r) => {
+    if (expr.eyes === "closed") {
+      return { type: "arc", x: r1(x), y: r1(y), rx: r1(r * 1.5), ry: r1(r), stroke: true };
+    }
+    return { type: "dot", x: r1(x), y: r1(y), rx: r1(r), ry: r1(r * 1.4) };
+  };
+  for (const t of eyeTargets(head, turn)) {
+    const r = t.side === -1 ? eyeR * band.farEyeScale : eyeR;
+    push("eye", { ...eyeShape(t.x + gx, t.y + gy, r), side: t.side });
+  }
+
+  // Nose and the small mark under it, as in face().
+  push("nose", { type: "ellipse", x: r1(faceCx), y: r1(cy + g.noseY), rx: r1(g.noseW / 2), ry: r1(g.noseH / 2), fill: "nose" });
+  push("mark", { type: "rect", x: r1(faceCx - g.markW / 2), y: r1(cy + g.markY - g.markH / 2), w: r1(g.markW), h: r1(g.markH) });
+
+  // Mouth from the expression, with its DV-1 scale and shift.
+  const mouthScale = expr.mouthScale ?? 1;
+  const mouthCx = faceCx + (expr.mouthDX ?? 0) * H;
+  const mouthType = expr.mouth === "o" ? "oval" : expr.mouth;
+  if (mouthType === "open") {
+    push("mouth", { type: "open", x: r1(mouthCx), y: r1(cy + g.smileY), w: r1(g.smileW * 0.8 * mouthScale), h: r1(g.smileDepth * 2.5 * mouthScale) });
+  } else if (mouthType === "oval") {
+    push("mouth", { type: "oval", x: r1(mouthCx), y: r1(cy + g.smileY + g.smileDepth), rx: r1(g.noseW * 0.67 * mouthScale), ry: r1(g.smileDepth * 0.9 * mouthScale) });
+  } else if (mouthType === "frown") {
+    push("mouth", { type: "frown", x1: r1(mouthCx - g.smileW * 0.35), y1: r1(cy + g.smileY + g.smileDepth), x2: r1(mouthCx + g.smileW * 0.35), y2: r1(cy + g.smileY + g.smileDepth), cx: r1(mouthCx), cy: r1(cy + g.smileY - g.smileDepth * 0.9), stroke: r1(g.smileStroke) });
+  } else if (mouthType === "flat") {
+    push("mouth", { type: "flat", x1: r1(mouthCx - g.smileW * 0.3), y1: r1(cy + g.smileY + g.smileDepth * 0.6), x2: r1(mouthCx + g.smileW * 0.3), y2: r1(cy + g.smileY + g.smileDepth * 0.6), stroke: r1(g.smileStroke) });
+  } else {
+    push("mouth", { type: "smile", x1: r1(mouthCx - g.smileW / 2), y1: r1(cy + g.smileY), x2: r1(mouthCx + g.smileW / 2), y2: r1(cy + g.smileY), cx: r1(mouthCx), cy: r1(cy + g.smileY + g.smileDepth * 1.6), stroke: r1(g.smileStroke) });
+  }
+
+  // Brows: count from the band, geometry from the brow style.
+  if (expr.brows) {
+    const bs = BROW_STYLES[expr.brows];
+    const targets = eyeTargets(head, turn);
+    const browTargets = band.brows === 1 ? targets.filter((t) => t.side === 1) : targets;
+    for (const t of browTargets) {
+      const asym = t.side === 1 ? (bs.asym ?? 0) : 0;
+      push("brow", {
+        type: "arc",
+        x: r1(t.x + gx),
+        y: r1(t.y + gy + (bs.dy + asym) * H),
+        rx: r1(g.eyeDX * 0.35),
+        ry: r1(0.02 * H),
+        tiltInner: r1(bs.tiltInner * H),
+        innerSign: t.side === -1 ? 1 : -1,
+        stroke: true,
+      });
+    }
+  }
+
+  // Whiskers: near cheek always, far cheek until the drop band.
+  const sides = band.whiskerSides === 1 ? [1] : [-1, 1];
+  for (const side of sides) {
+    for (let i = 0; i < 3; i++) {
+      push("whisker", {
+        type: "line",
+        x1: r1(cx + side * g.whiskerStartX),
+        y1: r1(cy + g.whiskerYs[i]),
+        x2: r1(cx + side * g.whiskerTipX),
+        y2: r1(cy + g.whiskerTipYs[i]),
+      });
+    }
+  }
+
+  // Ear descriptors per band. DV-5 wires the ear paths to these.
+  const ears = [
+    { side: -1, visible: band.ears === 2, scale: band.earFarScale },
+    { side: 1, visible: true, scale: 1 },
+  ];
+
+  return { marks, ears, band, gaze, expression, turn, headW: H };
 }

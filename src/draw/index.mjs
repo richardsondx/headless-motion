@@ -23,7 +23,8 @@ export {
   LAYOUT,
 } from "./part.mjs";
 export { rig, posePreset, interpolateParams, rigSpec, blendSpeed, solveLeg, BLEND_KEYS, CONTROLS, POSE_PRESETS } from "./rig.mjs";
-export { face, faceSVG, FACE_COUNT, EXPRESSIONS, MOUTH_SHAPES } from "./face.mjs";
+export { face, faceSVG, FACE_COUNT, EXPRESSIONS, MOUTH_SHAPES, faceAtTurn, bandFor, eyeTargets, TURN_BANDS, BROW_STYLES, MUZZLE } from "./face.mjs";
+export { checkFaceModel, FACE_CHECK_BARS } from "./face-check.mjs";
 export { renderCharacter, renderScene, move } from "./render.mjs";
 export { checkPose, clashCheck, curvatureSignChanges, footSlip } from "./check.mjs";
 export { inbetween } from "./inbetween.mjs";
