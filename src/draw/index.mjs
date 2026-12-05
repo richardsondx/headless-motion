@@ -25,6 +25,10 @@ export {
 export { rig, posePreset, interpolateParams, rigSpec, blendSpeed, solveLeg, BLEND_KEYS, CONTROLS, POSE_PRESETS } from "./rig.mjs";
 export { face, faceSVG, FACE_COUNT, EXPRESSIONS, MOUTH_SHAPES, faceAtTurn, bandFor, eyeTargets, TURN_BANDS, BROW_STYLES, MUZZLE } from "./face.mjs";
 export { checkFaceModel, FACE_CHECK_BARS } from "./face-check.mjs";
+export { handAt, gripHand, gripScene, legacyHand, handSVGParts, HAND_RULES, DEFAULT_GRIP_ORDER } from "./hand.mjs";
+export { checkHand, checkGripScene, HAND_CHECK_BARS } from "./hand-check.mjs";
+export { footAt, legacyFoot, footSVGParts, footYawFor, FOOT_RULES } from "./foot.mjs";
+export { checkFoot, checkFootScene, polygonOverlapArea, sitOverlapOutsideJoinZone, FOOT_CHECK_BARS } from "./foot-check.mjs";
 export { renderCharacter, renderScene, move } from "./render.mjs";
 export { checkPose, clashCheck, curvatureSignChanges, footSlip } from "./check.mjs";
 export { inbetween } from "./inbetween.mjs";
