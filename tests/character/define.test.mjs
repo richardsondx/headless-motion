@@ -22,9 +22,10 @@ test("converter: Milo and Nia become valid v2 characters", () => {
     const { doc, report } = convertCharacter1to2(v1);
     const { errors } = validateCharacter2(doc);
     assert.deepEqual(errors, [], `${v1.meta.id}: ${JSON.stringify(errors)}`);
-    // The one known lossy step is named, never silent.
-    assert.ok(report.some((r) => r.code === "EXPRESSION_UNDRAWABLE" && /sad/.test(r.detail)), "sad must be named in the report");
-    assert.ok(!doc.expressions.includes("sad"));
+    // DV-1 (Dec 5, 2026): "sad" draws now, so the converter keeps it
+    // and the old lossy step no longer fires for it.
+    assert.ok(!report.some((r) => r.code === "EXPRESSION_UNDRAWABLE" && /sad/.test(r.detail)), "sad must not be reported undrawable");
+    assert.ok(doc.expressions.includes("sad"));
     for (const id of REQUIRED_BONES) assert.ok(doc.rig.bones.some((b) => b.id === id), `missing ${id}`);
     for (const a of REQUIRED_ANCHORS) assert.ok(doc.anchors.some((x) => x.id === a.id), `missing anchor ${a.id}`);
   }
@@ -98,8 +99,9 @@ test("bad files are refused with named errors", () => {
   const noLeg = structuredClone(tallo);
   noLeg.rig.bones = noLeg.rig.bones.filter((b) => b.id !== "lowerLegR");
   assert.ok(validateCharacter2(noLeg).errors.some((e) => e.code === "MISSING_BONE"));
+  // DV-1: "sad" is drawable now; a name outside the set is refused.
   const sad = structuredClone(tallo);
-  sad.expressions = ["sad"];
+  sad.expressions = ["furious"];
   assert.ok(validateCharacter2(sad).errors.some((e) => e.code === "UNDRAWABLE_EXPRESSION"));
   const noHand = structuredClone(tallo);
   noHand.anchors = noHand.anchors.filter((a) => a.id !== "handL");

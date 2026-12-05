@@ -63,6 +63,7 @@ test("face marks are sized as fractions of head width", () => {
 
 test("bad view and bad expression throw", () => {
   assert.throws(() => face(head, "back", "neutral"), /FACE/);
-  assert.throws(() => face(head, "front", "angry"), /FACE/);
+  // DV-1: "angry" is drawable now; a name outside the set still throws.
+  assert.throws(() => face(head, "front", "furious"), /FACE/);
   assert.throws(() => face({ cx: 1 }, "front", "neutral"), /FACE/);
 });
