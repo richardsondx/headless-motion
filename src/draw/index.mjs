@@ -27,6 +27,8 @@ export { face, faceSVG, FACE_COUNT, EXPRESSIONS, MOUTH_SHAPES, faceAtTurn, bandF
 export { checkFaceModel, FACE_CHECK_BARS } from "./face-check.mjs";
 export { handAt, gripHand, gripScene, legacyHand, discHand, handSVGParts, HAND_RULES, DEFAULT_GRIP_ORDER } from "./hand.mjs";
 export { checkHand, checkGripScene, HAND_CHECK_BARS } from "./hand-check.mjs";
+export { markingsFor, markingSurfacePoint, markingSVG, legacyMarkings, validateMarking, validateMarkings, markingsFromCharacter, TIGER_MARKINGS, MARKING_RULES, MARKING_PARTS, MARKING_KINDS } from "./marking.mjs";
+export { checkMarkings, checkMarkingCycle, MARKING_CHECK_BARS } from "./marking-check.mjs";
 export { footAt, legacyFoot, footSVGParts, footYawFor, FOOT_RULES } from "./foot.mjs";
 export { checkFoot, checkFootScene, polygonOverlapArea, sitOverlapOutsideJoinZone, FOOT_CHECK_BARS } from "./foot-check.mjs";
 export { renderCharacter, renderScene, move } from "./render.mjs";

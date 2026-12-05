@@ -47,6 +47,7 @@ import {
   LAYOUT,
 } from "./part.mjs";
 import { faceSVG } from "./face.mjs";
+import { markingsFor, markingSVG } from "./marking.mjs";
 
 const HME_CLI = fileURLToPath(new URL("../cli/hme.mjs", import.meta.url));
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -195,6 +196,17 @@ export function renderCharacter(plan, posed, faceResult, opts = {}) {
     const faceInner = faceSVG(faceResult.marks, pal);
     parts.push(rotateAbout(posed.head.cx, posed.head.cy, posed.head.rotation, faceInner));
     layers.push({ part: "face", kind: "face", count: faceResult.count, view: faceResult.view, expression: faceResult.expression });
+  }
+
+  // Markings (DV-4): defined in part-local coordinates in the
+  // character file, mapped through the parts' own transforms by
+  // the marking layer, drawn on top of the parts they sit on.
+  // opts.markings is the spec; the descriptors are computed here
+  // so the render and the checker grade the same geometry.
+  if (opts.markings) {
+    const markings = markingsFor(plan, posed, opts.markings);
+    parts.push(markingSVG(markings, pal));
+    layers.push({ part: "markings", kind: "markings", count: markings.length, markings });
   }
 
   // Props, drawn at their placed depth through the same rules.
