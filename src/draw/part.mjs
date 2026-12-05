@@ -332,6 +332,12 @@ export function earPaths(plan, turn = 0) {
   if (typeof turn !== "number" || !Number.isFinite(turn) || turn < 0 || turn > 1) {
     throw new Error(`PART: ear turn must be a finite number in 0..1, got ${turn}`);
   }
+  // DV-6: the family ear shape. "round" (the heavy family) draws
+  // a wider, shorter ear: width times 1.3, tip pulled 25 percent
+  // toward the base. "triangle" (milo, and any plan with no
+  // earShape field) takes the exact legacy path below, so milo
+  // renders stay byte-identical.
+  const roundEar = plan.earShape === "round";
   if (turn > 0) {
     const U = plan.U;
     const h = scaleLayout(LAYOUT.head, U);
@@ -344,12 +350,15 @@ export function earPaths(plan, turn = 0) {
       // Absolute width from the effective front width: for the
       // far ear above turn 0 that is the near ear's front width
       // times the far width scale (see earTurnParams).
-      const w = param.frontWidthU * U * param.widthScale;
+      const w = param.frontWidthU * U * param.widthScale * (roundEar ? 1.3 : 1);
       // Drawn ear height: the effective front height times the
       // height scale, the same length earBaseTip gives the tip.
-      const drawnH = param.frontHeightH * H * param.heightScale;
+      const drawnH = param.frontHeightH * H * param.heightScale * (roundEar ? 0.75 : 1);
       const hw = w / 2;
-      const { baseX, baseY, tipX, tipY } = base;
+      const baseX = base.baseX;
+      const baseY = base.baseY;
+      const tipX = roundEar ? baseX + (base.tipX - baseX) * 0.75 : base.tipX;
+      const tipY = roundEar ? baseY + (base.tipY - baseY) * 0.75 : base.tipY;
       const d =
         `M ${r1(baseX - hw)},${r1(baseY)}` +
         ` Q ${r1(baseX - hw * 0.9)},${r1(baseY - (baseY - tipY) * 0.55)} ${r1(tipX)},${r1(tipY)}` +
@@ -384,12 +393,12 @@ export function earPaths(plan, turn = 0) {
     // scaleLayout already multiplies every number by U: use the
     // scaled values directly, never multiply again.
     const e = scaleLayout(LAYOUT[key], plan.U);
-    const w = e.w;
+    const w = roundEar ? e.w * 1.3 : e.w;
     const baseY = e.baseY;
     const hw = w / 2;
-    const tipX = e.tipX;
-    const tipY = e.tipY;
     const baseX = e.baseX;
+    const tipX = roundEar ? baseX + (e.tipX - baseX) * 0.75 : e.tipX;
+    const tipY = roundEar ? baseY + (e.tipY - baseY) * 0.75 : e.tipY;
     // Curved triangle: base left, tip, base right, curved base back.
     // Tip leans outward a little, like the sheet ears.
     const d =
@@ -552,13 +561,18 @@ export function tailPath(plan, spine, widths) {
 export function defaultTailSpine(plan) {
   const s = plan.U / 128;
   const base = scaleLayout(LAYOUT.tailBase, plan.U);
+  // DV-6: the family tail share scales the spine's sideways
+  // reach. k is plan.tailLen over the milo tail length at this
+  // U, so a milo plan (tailLen 0.875U) gives k exactly 1 and the
+  // spine below is byte-identical to the legacy spine.
+  const k = plan.tailLen / (0.875 * plan.U);
   return {
     spine: [
       [base.x, base.y],
-      [base.x - 26 * s, base.y + 23 * s],
-      [base.x - 68 * s, base.y + 10 * s],
-      [base.x - 108 * s, base.y + 5 * s],
-      [base.x - 112 * s, base.y - 25 * s],
+      [base.x - 26 * s * k, base.y + 23 * s],
+      [base.x - 68 * s * k, base.y + 10 * s],
+      [base.x - 108 * s * k, base.y + 5 * s],
+      [base.x - 112 * s * k, base.y - 25 * s],
     ],
     widths: [plan.tailBaseW, r1(plan.tailBaseW * 0.8), r1(plan.tailBaseW * 0.6), r1(plan.tailBaseW * 0.45), r1(plan.tailBaseW * 0.35)],
   };
