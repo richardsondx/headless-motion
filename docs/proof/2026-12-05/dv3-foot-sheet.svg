@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="820" viewBox="0 0 760 820">
+<rect width="760" height="820" fill="#f4f1ea"/>
+<g>
+  <rect x="20" y="10" width="350" height="250" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="36" y="34" font-family="sans-serif" font-size="16" fill="#20303a">stand front: yaw 100 / 80 deg, splayed</text>
+  <g transform="translate(195 130)">
+  <line x1="-170" y1="14" x2="170" y2="14" stroke="#999999" stroke-width="4"/>
+  <polygon points="-142.9,-26.8 -148.2,2.6 -24.3,24.5 -19,-4.9" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+<line x1="-81" y1="-15.9" x2="-86.2" y2="13.5" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-81" cy="-15.9" r="3.5" fill="#000b39"/><circle cx="-86.2" cy="13.5" r="3.5" fill="#fc978e"/>
+<polygon points="13.5,-4.9 18.8,24.5 142.6,2.6 137.4,-26.8" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+<line x1="75.4" y1="-15.9" x2="80.7" y2="13.5" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="75.4" cy="-15.9" r="3.5" fill="#000b39"/><circle cx="80.7" cy="13.5" r="3.5" fill="#fc978e"/>
+  </g>
+  </g>
+<g>
+  <rect x="390" y="10" width="350" height="250" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="406" y="34" font-family="sans-serif" font-size="16" fill="#20303a">stand side: profile foot, yaw 0 deg</text>
+  <g transform="translate(495 130)">
+  <line x1="-60" y1="14" x2="200" y2="14" stroke="#999999" stroke-width="4"/>
+  <polygon points="37.7,13.5 163.5,13.5 163.5,-15.9 37.7,-15.9" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+<line x1="37.7" y1="-1.2" x2="163.5" y2="-1.2" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="37.7" cy="-1.2" r="3.5" fill="#000b39"/><circle cx="163.5" cy="-1.2" r="3.5" fill="#fc978e"/>
+  </g>
+  </g>
+<g>
+  <rect x="20" y="280" width="350" height="250" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="36" y="304" font-family="sans-serif" font-size="16" fill="#20303a">walk frame: planted foot, yaw 0 deg</text>
+  <g transform="translate(125 400)">
+  <line x1="-60" y1="14" x2="200" y2="14" stroke="#999999" stroke-width="4"/>
+  <polygon points="37.7,13.5 163.5,13.5 163.5,-15.9 37.7,-15.9" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+<line x1="37.7" y1="-1.2" x2="163.5" y2="-1.2" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="37.7" cy="-1.2" r="3.5" fill="#000b39"/><circle cx="163.5" cy="-1.2" r="3.5" fill="#fc978e"/>
+  </g>
+  </g>
+<g>
+  <rect x="390" y="280" width="350" height="250" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="406" y="304" font-family="sans-serif" font-size="16" fill="#20303a">sit before: legacy feet merge (fails)</text>
+  <g transform="translate(565 380)">
+  <line x1="-170" y1="14" x2="170" y2="14" stroke="#999999" stroke-width="4"/>
+  <polygon points="-86.2,30.3 39.6,30.3 39.6,13.5 -86.2,13.5" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+
+<polygon points="-45.2,30.3 80.9,30.3 80.9,13.5 -45.2,13.5" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+
+  </g>
+  </g>
+<g>
+  <rect x="20" y="550" width="720" height="250" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="36" y="574" font-family="sans-serif" font-size="16" fill="#20303a">sit after: feet side by side, ankle gap 0.52 of U (passes)</text>
+  <g transform="translate(380 650)">
+  <line x1="-170" y1="60" x2="170" y2="60" stroke="#999999" stroke-width="4"/>
+  <polygon points="-136.8,19.4 -142,48.8 -18.1,70.7 -12.9,41.3" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+<line x1="-74.8" y1="30.3" x2="-80.1" y2="59.7" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-74.8" cy="30.3" r="3.5" fill="#000b39"/><circle cx="-80.1" cy="59.7" r="3.5" fill="#fc978e"/>
+<polygon points="12.9,41.3 18.2,70.7 142.1,48.8 136.8,19.4" fill="#f48f34" stroke="#000b39" stroke-width="3"/>
+<line x1="74.9" y1="30.3" x2="80.1" y2="59.7" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="74.9" cy="30.3" r="3.5" fill="#000b39"/><circle cx="80.1" cy="59.7" r="3.5" fill="#fc978e"/>
+  </g>
+  </g>
+</svg>

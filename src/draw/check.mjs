@@ -117,16 +117,42 @@ export function footSlip(frames, limitPx = 2) {
   };
 }
 
+function segSegIntersection(p1, p2, p3, p4) {
+  const d1x = p2.x - p1.x;
+  const d1y = p2.y - p1.y;
+  const d2x = p4.x - p3.x;
+  const d2y = p4.y - p3.y;
+  const denom = d1x * d2y - d1y * d2x;
+  if (Math.abs(denom) < 1e-9) return null;
+  const t = ((p3.x - p1.x) * d2y - (p3.y - p1.y) * d2x) / denom;
+  const u = ((p3.x - p1.x) * d1y - (p3.y - p1.y) * d1x) / denom;
+  if (t < 0 || t > 1 || u < 0 || u > 1) return null;
+  return { x: p1.x + d1x * t, y: p1.y + d1y * t };
+}
+
 // Clash check on one posed figure: silhouette inside the frame, and
 // limbs must not pass through the trunk except at their attach joint.
 // spinePoints: [{x, y, t}] with t 0 at the joint, 1 at the far end.
 // The attach zone is t <= 0.25.
-export function clashCheck({ trunk, limbs, silhouette, frameW, frameH }) {
+//
+// DV-3 gains: leg against leg, and arm against trunk. Limbs may
+// arrive in the limbs list with a kind ("leg" or "arm"), or in
+// separate legs and arms lists. An arm through the trunk is named
+// CLASH_ARM_TRUNK; one leg crossing the other is named
+// CLASH_LEG_LEG. A crossing at a point both legs share as their
+// first point (a common hip point, as the QA helpers pass) is the
+// attach point, not a crossing.
+export function clashCheck({ trunk, limbs = [], legs = [], arms = [], silhouette, frameW, frameH }) {
+  const allLimbs = [
+    ...limbs,
+    ...legs.map((l) => ({ kind: "leg", ...l })),
+    ...arms.map((l) => ({ kind: "arm", ...l })),
+  ];
   const violations = [];
   if (silhouette.x < 0 || silhouette.y < 0 || silhouette.x + silhouette.w > frameW || silhouette.y + silhouette.h > frameH) {
     violations.push(`SILHOUETTE: figure box (${silhouette.x}, ${silhouette.y}, ${silhouette.w}x${silhouette.h}) leaves the ${frameW} by ${frameH} frame`);
   }
-  for (const limb of limbs) {
+  for (const limb of allLimbs) {
     let prevInside = null;
     for (const pt of limb.points) {
       if (pt.t <= 0.25) {
@@ -140,10 +166,38 @@ export function clashCheck({ trunk, limbs, silhouette, frameW, frameH }) {
       // inside the trunk.
       const isLast = pt === limb.points[limb.points.length - 1];
       if (inside && (prevInside === false || isLast)) {
-        violations.push(`CLASH: ${limb.name} passes through the trunk at (${r1(pt.x)}, ${r1(pt.y)}), t ${pt.t}`);
+        const isArm = limb.kind === "arm" || /^arm/.test(limb.name ?? "");
+        violations.push(
+          isArm
+            ? `CLASH_ARM_TRUNK: ${limb.name} passes through the trunk at (${r1(pt.x)}, ${r1(pt.y)}), t ${pt.t}`
+            : `CLASH: ${limb.name} passes through the trunk at (${r1(pt.x)}, ${r1(pt.y)}), t ${pt.t}`,
+        );
         break;
       }
       prevInside = inside;
+    }
+  }
+  // Leg against leg: any segment of one leg crossing a segment
+  // of the other, away from a shared attach (hip) point.
+  const legLimbs = allLimbs.filter((l) => l.kind === "leg" || /^leg/.test(l.name ?? ""));
+  for (let i = 0; i < legLimbs.length; i++) {
+    for (let j = i + 1; j < legLimbs.length; j++) {
+      const A = legLimbs[i];
+      const B = legLimbs[j];
+      let hit = null;
+      for (let s = 0; s + 1 < A.points.length && !hit; s++) {
+        for (let t = 0; t + 1 < B.points.length && !hit; t++) {
+          const p = segSegIntersection(A.points[s], A.points[s + 1], B.points[t], B.points[t + 1]);
+          if (!p) continue;
+          const sharedHip =
+            Math.hypot(p.x - A.points[0].x, p.y - A.points[0].y) < 0.1 &&
+            Math.hypot(p.x - B.points[0].x, p.y - B.points[0].y) < 0.1;
+          if (!sharedHip) hit = p;
+        }
+      }
+      if (hit) {
+        violations.push(`CLASH_LEG_LEG: ${A.name} crosses ${B.name} at (${r1(hit.x)}, ${r1(hit.y)})`);
+      }
     }
   }
   return violations;
@@ -368,7 +422,17 @@ export function checkPose(pngPath, rendered, plan, poseName, targets = {}) {
   const limbs = [];
   for (const leg of legs.legs) {
     const pts = [leg.hip, leg.knee, leg.ankle].map((p, i) => ({ x: p.x, y: p.y, t: i / 2 }));
-    limbs.push({ name: "leg", points: pts });
+    limbs.push({ name: leg.side === "left" ? "legLeft" : "legRight", kind: "leg", points: pts });
+  }
+  // Arms against the trunk (DV-3): the arms layer rides in the
+  // rendered layers when present. Arms are graded with the same
+  // attach-zone rule as legs (shoulder is the attach joint).
+  const armsLayer = layerOf(layers, "arms");
+  if (armsLayer?.arms) {
+    for (const arm of armsLayer.arms) {
+      const pts = [arm.shoulder, arm.elbow, arm.hand].map((p, i) => ({ x: p.x, y: p.y, t: i / 2 }));
+      limbs.push({ name: arm.side === "left" ? "armLeft" : "armRight", kind: "arm", points: pts });
+    }
   }
   const silhouette = { x: 0, y: 0, w: rendered.bbox.w, h: rendered.bbox.h };
   const [frameW, frameH] = [rendered.bbox.w, rendered.bbox.h];

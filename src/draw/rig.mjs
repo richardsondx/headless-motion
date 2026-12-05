@@ -14,6 +14,7 @@
 // method: each joint gets a 0-1 value with limits, and seek poses it.
 
 import { headTurnWidth, viewFromTurn, LAYOUT } from "./part.mjs";
+import { FOOT_RULES, footYawFor } from "./foot.mjs";
 
 const r1 = (n) => Math.round(n * 10) / 10;
 const r3 = (n) => Math.round(n * 1000) / 1000;
@@ -274,8 +275,9 @@ export function rig(plan, params = {}, pins = null) {
 
   // Legs: hip pivot, lift rotates the leg forward and raises the foot.
   // A planted foot stays at its contact point until release.
-  // A folded leg pushes the knee out and tucks the ankle in, so the
-  // paws sit together under the body (M94 sit pose).
+  // A folded leg pushes the knee out and takes a named side by
+  // side ankle position, so the paws sit apart under the body
+  // (M94 sit pose, DV-3 separation rule).
   const legs = {};
   const pinReport = [];
   for (const [key, side, layoutX] of [
@@ -308,7 +310,17 @@ export function rig(plan, params = {}, pins = null) {
     }
     const liftDeg = lift * 35;
     const rad = ((side * liftDeg * Math.PI) / 180);
-    const ankleX = hipX + Math.sin(rad) * legLen - side * 0.2 * U * fold;
+    // Sit fold separation (DV-3, defect F-LEGS-SIT): folded legs
+    // take named positions side by side. The ankle blends from
+    // its standing position to a named target at full fold:
+    // centre plus side times half the named ankle gap
+    // (FOOT_RULES.sitAnkleGapU, refs/foot R-F6). The pre-DV-3
+    // formula pulled both ankles toward the centre line by
+    // 0.2U, so at legFold 1 both ankles landed near the centre
+    // and the feet merged.
+    const baseAnkleX = hipX + Math.sin(rad) * legLen;
+    const sitTargetX = side * (FOOT_RULES.sitAnkleGapU / 2) * U;
+    const ankleX = baseAnkleX + (sitTargetX - baseAnkleX) * fold;
     const ankleY = hipY + Math.cos(rad) * legLen;
     const footY = LAYOUT.footBottomY * U - lift * 0.35 * U;
     const kneeX = hipX + Math.sin(rad) * legLen * 0.5 + side * 0.23 * U * fold;
@@ -327,11 +339,19 @@ export function rig(plan, params = {}, pins = null) {
     pinReport.push({ foot: footName, pinned: false, reachable: true });
   }
 
-  // Feet contact points, for the planted-foot check.
-  const feet = [legs.left, legs.right].map((leg) => ({
+  // Feet contact points, for the planted-foot check. Each entry
+  // also carries the named foot yaw for its side and view (DV-3),
+  // from footYawFor in foot.mjs.
+  const bodyView = viewFromTurn(Math.max(p.bodyTurn, p.headTurn));
+  const feet = [
+    { leg: legs.left, side: -1, name: "left" },
+    { leg: legs.right, side: 1, name: "right" },
+  ].map(({ leg, side, name }) => ({
     x: leg.ankle.x,
     y: leg.footBottomY,
     planted: leg.planted,
+    side: name,
+    yawDeg: footYawFor({ view: bodyView, side, travelDeg: 0 }),
   }));
 
   // Line of action: head centre, trunk centre, feet midpoint.
