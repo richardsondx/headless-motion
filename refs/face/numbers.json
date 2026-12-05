@@ -110,8 +110,135 @@
    "name": "farEyeMinAreaAt085",
    "source": "owner correction Dec 5, 2026: at turn 0.85 the far eye is solid with visible area at least 60 percent of the near eye",
    "value": 0.6
+  },
+  {
+   "name": "profileOutlineClass",
+   "source": "EXT-4 Grasp/Schoolism, Drawing Character Heads in Profile: in profile the front of the face becomes part of the outer contour, forehead, nose, muzzle and chin together as the silhouette; a strict side view plans on one clearly visible eye",
+   "value": "profile outline from turn 0.95",
+   "url": "https://grasp.study/courses/58c73926-2803-45a5-86c4-c564a8aa3402/modules/9e613f9b-0d41-453c-83e7-f22c2b582c4a/lessons/25b66787-d887-4d75-9210-add71122ebec"
+  },
+  {
+   "name": "earPositionProfile",
+   "source": "EXT-5 SketchSteps, Loomis method explained: the ear attaches just behind the middle of the side plane, between the brow line and the nose line; in profile the side plane faces the viewer as a full circle",
+   "value": "ear behind the head middle in profile",
+   "url": "https://sketchsteps.app/blog/loomis-method"
+  },
+  {
+   "name": "profileCountsTable",
+   "source": "EXT-6 BioRust, Anime Face Proportions From Any Angle, proportions table: far eye width 0.6 to 0.7 of near at three-quarter, hidden at profile; nose tip projects 0.08 head widths past the lip line at profile; ear at profile centred on the vertical midline of the skull",
+   "value": {
+    "farEyeAtThreeQuarter": [
+     0.6,
+     0.7
+    ],
+    "farEyeAtProfile": "hidden",
+    "noseProjectionHW": 0.08
+   },
+   "url": "https://biorust.com/tutorials/face-proportions-anime/"
+  },
+  {
+   "name": "catTurnRules",
+   "source": "EXT-7 Morphic, Cat head drawing: in three-quarter the far eye and ear get smaller and the muzzle shifts toward the side the cat is facing; whiskers start from rows of dots on the muzzle",
+   "value": "far parts smaller at three-quarter, whiskers from the muzzle",
+   "url": "https://morphic.com/resources/images/cat-head-drawing"
+  },
+  {
+   "name": "catProfileConstruction",
+   "source": "EXT-8 Howtos, Draw a cat's side profile face: muzzle wedge forward from the cranium circle, back of the head one gentle curve into the neck, two ear triangles on top with the far ear overlapped by the near ear, one eye about one third of the way back from the nose, whiskers sweeping back from the muzzle",
+   "value": "cat profile: 2 ears, 1 eye, muzzle wedge, whiskers from muzzle",
+   "url": "https://howtos.video/how-to/draw-a-cats-face-in-side-profile-with-pencil"
+  },
+  {
+   "name": "humanEarDisagreement",
+   "source": "EXT-9 Archive of Fine Arts, How to draw the head at any angle: at a slight three-quarter (22.5 degrees) the far ear disappears, and at profile (90 degrees) the ear sits mostly behind the middle. This is a HUMAN head rule: the ears sit on the sides of the head. It disagrees with the cat sources EXT-7 and EXT-8 for ear COUNT; see countConfirmations.earsAtProfile for the recorded resolution",
+   "value": "far ear drops early (human heads only)",
+   "url": "https://www.archiveoffinearts.com/journal/j-1HeadPath-how-to-draw-the-head-at-any-angle"
+  },
+  {
+   "name": "threeQuarterBothEyes",
+   "source": "EXT-10 Drawize Academy, Anime Face in Three-Quarter View: both eye envelopes are placed along the turned guide, the far eye narrower because the far side has less visible room; the nose, mouth and visible ear all agree with the same guides",
+   "value": "both eyes at three-quarter, far eye narrower",
+   "url": "https://www.drawizeacademy.com/drawing-tutorials/anime-face-three-quarter"
   }
  ],
  "set": "face/1.0",
- "unit": "fractions of head width H unless named"
+ "unit": "fractions of head width H unless named",
+ "countConfirmations": [
+  {
+   "rule": "eyesAtProfile",
+   "value": 1,
+   "confirmedBy": [
+    "EXT-1",
+    "EXT-4",
+    "EXT-6"
+   ]
+  },
+  {
+   "rule": "eyesAtThreeQuarter",
+   "value": 2,
+   "farEyeWidthRange": [
+    0.6,
+    0.75
+   ],
+   "confirmedBy": [
+    "EXT-2",
+    "EXT-6",
+    "EXT-10"
+   ]
+  },
+  {
+   "rule": "earsAtProfile",
+   "value": 2,
+   "note": "Dorsal cat ears: both triangles show in a side view, the far ear overlapped and smaller. HUMAN sources EXT-9 and EXT-6 place ears on the side of the head and drop the far ear early; that disagreement is real and is resolved in favour of the cat sources because this character's ears are dorsal triangles measured on top of the head (M16-M18), and the owner read the one-ear profile as a missing ear on Dec 5, 2026. Human sources still govern the points where they agree with cat sources: the profile ear sits behind the head middle (EXT-1, EXT-5, EXT-6).",
+   "confirmedBy": [
+    "EXT-7",
+    "EXT-8"
+   ]
+  },
+  {
+   "rule": "earsAtThreeQuarter",
+   "value": 2,
+   "note": "Both ears visible, far ear smaller (owner rule, Dec 5, 2026).",
+   "confirmedBy": [
+    "EXT-7",
+    "EXT-8"
+   ]
+  },
+  {
+   "rule": "whiskersAtProfile",
+   "value": "1 set of 3, on the facing side, growing from the muzzle",
+   "confirmedBy": [
+    "EXT-7",
+    "EXT-8"
+   ]
+  },
+  {
+   "rule": "browsAtProfile",
+   "value": 1,
+   "note": "One brow, over the one visible eye: the far eye is hidden at profile, so its brow is hidden with it.",
+   "confirmedBy": [
+    "EXT-1",
+    "EXT-6"
+   ]
+  },
+  {
+   "rule": "outlineAtProfile",
+   "value": "profile outline: muzzle protrudes from the outline, nose breaks the outline, back of head is one curve",
+   "confirmedBy": [
+    "EXT-1",
+    "EXT-4",
+    "EXT-8"
+   ]
+  },
+  {
+   "rule": "earPositionAtProfile",
+   "value": "ear sits behind the head middle, toward the centre from its front-view edge position",
+   "confirmedBy": [
+    "EXT-1",
+    "EXT-5",
+    "EXT-6"
+   ]
+  }
+ ],
+ "standingRule": "Owner correction 2, Dec 5, 2026: every rule that decides a render needs at least 3 independent references; counts per turn band must each be confirmed by at least 2 references, recorded here; where references disagree there is no rule yet, the disagreement is reported, not picked silently. The one recorded exception path is a species difference (dorsal cat ears vs human side ears), resolved by named reason in countConfirmations, never by preference."
 }

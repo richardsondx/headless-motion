@@ -14,8 +14,18 @@
 //   mark with visible area at least 0.6 of the near eye. Added Dec 5,
 //   2026 with the owner correction: the first checker graded counts
 //   against its own band table, so a wrong table passed.
-// - EAR_AREA_ORDER: at every turn sample from 0.05 to 0.95 the far
+// - EAR_AREA_ORDER: at every turn sample from 0.05 to 1 the far
 //   ear (side +1) area is strictly smaller than the near ear area.
+// - TURN_COHERENCE: at every turn sample, the outline class
+//   matches the band, and every directional part agrees on the
+//   facing side (+1). In profile: the one eye and the one brow sit
+//   on the facing side, the one whisker set grows from the facing
+//   (muzzle) side, and the muzzle tip and nose tip pass the front
+//   edge of the turned outline while the outline carries the
+//   measured muzzle protrusion. Before profile, the muzzle and
+//   nose stay inside that edge. Added Dec 5, 2026 with owner
+//   correction 2: count checks alone passed a front oval wearing
+//   profile marks, with whiskers opposite the muzzle.
 // - EYE_PLACEMENT: each eye centre sits within 0.016 of head width
 //   of the model target (eyeTargets).
 // - GAZE_DIRECTION: with a named look target, the gaze offset
@@ -114,7 +124,7 @@ export function checkFaceModel(head, faceFn = faceAtTurn) {
       // Ear area order: far ear (side +1) strictly smaller than the
       // near ear (side -1) at every sample from 0.05 to 0.95. Area
       // scales with the square of the descriptor scale.
-      if (turn >= 0.05 && turn <= 0.95) {
+      if (turn >= 0.05) {
         const farEar = f.ears.find((e) => e.side === 1);
         const nearEar = f.ears.find((e) => e.side === -1);
         if (farEar && nearEar && farEar.visible && nearEar.visible) {
@@ -136,6 +146,52 @@ export function checkFaceModel(head, faceFn = faceAtTurn) {
           if (!(ratio >= FACE_CHECK_BARS.farEyeMinAreaRatioAt085)) {
             findings.push({ fault: "FAR_EYE_AREA", turn, expression, detail: `far eye area ratio ${ratio.toFixed(3)}, bar ${FACE_CHECK_BARS.farEyeMinAreaRatioAt085}` });
           }
+        }
+      }
+      // Turn coherence: outline class and facing-side agreement.
+      const oc = f.outline;
+      if (!oc || oc.class !== band.outlineClass) {
+        findings.push({ fault: "TURN_COHERENCE", turn, expression, detail: `outline class ${oc ? oc.class : "missing"}, band wants ${band.outlineClass}` });
+      } else if (band.outlineClass === "profile") {
+        if (!(oc.muzzleProtrusionFrac > 0.03)) {
+          findings.push({ fault: "TURN_COHERENCE", turn, expression, detail: `profile outline muzzle protrusion ${oc.muzzleProtrusionFrac}, bar over 0.03 of U` });
+        }
+        if (!(oc.muzzleTipX > oc.headFrontX)) {
+          findings.push({ fault: "TURN_COHERENCE", turn, expression, detail: `muzzle tip ${oc.muzzleTipX} does not pass the outline front edge ${oc.headFrontX} in profile` });
+        }
+        if (!(oc.noseTipX > oc.headFrontX)) {
+          findings.push({ fault: "TURN_COHERENCE", turn, expression, detail: `nose tip ${oc.noseTipX} does not break the outline front edge ${oc.headFrontX} in profile` });
+        }
+        const onlyEye = eyes[0];
+        if (onlyEye && onlyEye.side !== 1) {
+          findings.push({ fault: "TURN_COHERENCE", turn, expression, detail: `profile eye on side ${onlyEye.side}, facing side is +1` });
+        }
+        const whiskers = f.marks.filter((m) => m.kind === "whisker");
+        for (const w of whiskers) {
+          if (!(w.x1 > head.cx && w.x2 > head.cx)) {
+            findings.push({ fault: "TURN_COHERENCE", turn, expression, detail: `profile whisker from x ${w.x1} is not on the facing (muzzle) side` });
+            break;
+          }
+        }
+        const browMarks = f.marks.filter((m) => m.kind === "brow");
+        if (browMarks.length === 1 && onlyEye && Math.abs(browMarks[0].x - onlyEye.x) > 0.05 * H) {
+          findings.push({ fault: "TURN_COHERENCE", turn, expression, detail: `profile brow at x ${browMarks[0].x} is not over the visible eye at x ${onlyEye.x}` });
+        }
+      } else {
+        if (oc.muzzleTipX > oc.headFrontX || oc.noseTipX > oc.headFrontX) {
+          findings.push({ fault: "TURN_COHERENCE", turn, expression, detail: `muzzle or nose passes the outline front edge before profile (muzzle tip ${oc.muzzleTipX}, nose tip ${oc.noseTipX}, edge ${oc.headFrontX})` });
+        }
+      }
+      // At every turn above 0 the nose and muzzle sit on the
+      // facing half: the face turns toward +x, never away from it.
+      if (turn > 0) {
+        const nose = f.marks.find((m) => m.kind === "nose");
+        const muzzle = f.marks.find((m) => m.kind === "muzzle");
+        if (nose && !(nose.x > head.cx)) {
+          findings.push({ fault: "TURN_COHERENCE", turn, expression, detail: `nose at x ${nose.x} is not on the facing half at turn ${turn}` });
+        }
+        if (muzzle && !(muzzle.x > head.cx)) {
+          findings.push({ fault: "TURN_COHERENCE", turn, expression, detail: `muzzle at x ${muzzle.x} is not on the facing half at turn ${turn}` });
         }
       }
       // Eye placement against the model targets (no gaze here).

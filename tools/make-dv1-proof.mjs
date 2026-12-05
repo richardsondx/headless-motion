@@ -9,51 +9,70 @@
 import { writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { faceAtTurn, faceSVG } from "../src/draw/face.mjs";
-import { headTurnWidth } from "../src/draw/part.mjs";
+import { headTurnWidth, headPath, LAYOUT } from "../src/draw/part.mjs";
 import { bodyPlan, PALETTE } from "../src/draw/body-plan.mjs";
 
 const [svgPath, pngPath] = process.argv.slice(2);
 if (!svgPath || !pngPath) throw new Error("usage: make-dv1-proof.mjs <out.svg> <out.png>");
 
 const plan = bodyPlan();
-const HEAD_H = 216 * (150 / 217); // sheet scale: head width 150 at front
+const HEAD_H = 216 * (120 / 217); // sheet scale: head width 150 at front
 
 function headSVG(cx, cy, turn, expression) {
-  const w = headTurnWidth(plan, turn) * (150 / 217);
+  const w = headTurnWidth(plan, turn) * (120 / 217);
   const h = HEAD_H;
   const head = { cx, cy, w, h };
   const f = faceAtTurn(head, turn, expression);
   const parts = [];
-  // Ears per band: far ear scaled by the band, dropped at the drop band.
+  // Ears per band: both ears at every turn (dorsal cat ears,
+  // EXT-7/EXT-8), the far ear smaller and moving toward the
+  // middle of the head as the turn grows (EXT-1, EXT-5, EXT-6).
   for (const ear of f.ears) {
     if (!ear.visible) continue;
-    const ew = 34 * ear.scale * (150 / 217) * 1.45;
-    const ex = cx + ear.side * w * 0.33;
+    const ew = 34 * ear.scale * (120 / 217) * 1.45;
+    const inward = ear.side === 1 ? 1 - 0.35 * turn : 1;
+    const ex = cx + ear.side * w * 0.33 * inward;
     const ey = cy - h * 0.52;
     parts.push(`<ellipse cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" rx="${(ew / 2).toFixed(1)}" ry="${(ew * 0.72).toFixed(1)}" fill="${PALETTE.orange}" stroke="${PALETTE.outline}" stroke-width="3"/>`);
   }
-  parts.push(`<ellipse cx="${cx}" cy="${cy}" rx="${(w / 2).toFixed(1)}" ry="${(h / 2).toFixed(1)}" fill="${PALETTE.orange}" stroke="${PALETTE.outline}" stroke-width="3"/>`);
+  if (f.outline.class === "profile") {
+    // The real profile outline from part.mjs: one smooth curve,
+    // the snout bump built into it, the back of the head a single
+    // curve. Anchors span x -0.656U to +0.734U (centre +0.039U)
+    // and y -0.844U to +0.844U at the plan unit.
+    const shape = headPath(plan, turn)[0];
+    const U = plan.U;
+    const spanX = 1.39 * U;
+    // The scale maps the anchor span onto the profile head width w:
+    const s2 = w / spanX;
+    const restCx = LAYOUT.head.cx * U + 0.039 * U;
+    const restCy = LAYOUT.head.cy * U;
+    parts.push(`<g transform="translate(${cx} ${cy}) scale(${s2.toFixed(4)}) translate(${(-restCx).toFixed(1)} ${(-restCy).toFixed(1)})"><path d="${shape.d}" fill="${PALETTE.orange}" stroke="${PALETTE.outline}" stroke-width="${(3 / s2).toFixed(1)}"/></g>`);
+  } else {
+    parts.push(`<ellipse cx="${cx}" cy="${cy}" rx="${(w / 2).toFixed(1)}" ry="${(h / 2).toFixed(1)}" fill="${PALETTE.orange}" stroke="${PALETTE.outline}" stroke-width="3"/>`);
+  }
   parts.push(faceSVG(f.marks, PALETTE));
   return parts.join("\n");
 }
 
 function cell(x, y, turn, expression, label) {
   return `<g>
-  ${headSVG(x + 95, y + 105, turn, expression)}
-  <text x="${x + 95}" y="${y + 232}" font-family="sans-serif" font-size="15" text-anchor="middle" fill="#222">${label}</text>
+  ${headSVG(x + 95, y + 100, turn, expression)}
+  <text x="${x + 95}" y="${y + 222}" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#222">${label}</text>
 </g>`;
 }
 
-const turns = [0, 0.25, 0.5, 0.85, 1];
+const turns = Array.from({ length: 11 }, (_, i) => i / 10);
 const expressions = ["neutral", "happy", "sad", "angry", "scared", "surprised", "sleepy", "thinking"];
-const W = 190 * 5;
+const CELL = 172;
+const W = CELL * 11;
 const cells = [];
-turns.forEach((t, i) => cells.push(cell(i * 190, 30, t, "neutral", `turn ${t}`)));
-expressions.forEach((e, i) => cells.push(cell((i % 5) * 190, 280 + Math.floor(i / 5) * 250, 0, e, e)));
-const H = 280 + 500;
+turns.forEach((t, i) => cells.push(cell(i * CELL - 22, 30, t, "neutral", `turn ${t.toFixed(1)}`)));
+expressions.forEach((e, i) => cells.push(cell(i * CELL - 22, 300, 0, e, e)));
+const H = 300 + 270;
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <rect width="${W}" height="${H}" fill="#fdfdf8"/>
-<text x="12" y="22" font-family="sans-serif" font-size="16" fill="#222">DV-1 face model: turn row (neutral), then the 8 expressions at front</text>
+<text x="12" y="22" font-family="sans-serif" font-size="16" fill="#222">DV-1 face model: full turn row 0 to 1 in 0.1 steps (neutral), then the 8 expressions at front</text>
 ${cells.join("\n")}
 </svg>`;
 
