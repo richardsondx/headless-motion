@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bodyPlan } from "../../src/draw/body-plan.mjs";
-import { handAt, gripHand, gripScene, legacyHand, HAND_RULES } from "../../src/draw/hand.mjs";
+import { handAt, gripHand, gripScene, legacyHand, discHand, HAND_RULES } from "../../src/draw/hand.mjs";
 import { checkHand, checkGripScene, HAND_CHECK_BARS } from "../../src/draw/hand-check.mjs";
 
 const plan = bodyPlan(); // U 128.
@@ -91,15 +91,63 @@ test("the checker fails a hand offset from the rod by name (HAND_GRIP)", () => {
   assert.ok(res.findings.some((f) => f.fault === "HAND_GRIP"));
 });
 
-test("the checker fails bumps on the wrong side of the rod by name (HAND_GRIP)", () => {
-  const rod = { x: 100, y: 300, angleDeg: TIGER_ANGLE, r: 5 };
-  // Point-reflect the bumps through the hand centre, which sits
-  // on the rod axis: the reflection flips each bump's signed
-  // distance to the axis, putting the wrap on the wrong side.
+test("the checker fails a thumb on the finger side of the rod by name (HAND_GRIP)", () => {
   const scene = gripScene(plan, ...rodEnds(TIGER_ANGLE));
-  const flipped = gripHand(plan, scene.nearHand.centre, rod, { side: "near" });
-  flipped.bumps = flipped.bumps.map((b) => ({ ...b, x: 2 * scene.nearHand.centre.x - b.x, y: 2 * scene.nearHand.centre.y - b.y }));
-  const res = checkGripScene({ ...scene, nearHand: flipped });
+  const bad = gripHand(plan, scene.nearHand.centre, { x: 100, y: 300, angleDeg: TIGER_ANGLE, r: 5 }, { side: "near" });
+  // Move the thumb to the far side of the rod.
+  const rad = (TIGER_ANGLE * Math.PI) / 180;
+  bad.thumb = { ...bad.thumb, x: bad.thumb.x + Math.sin(rad) * 30, y: bad.thumb.y - Math.cos(rad) * 30 };
+  bad.dew = { ...bad.thumb, rx: bad.thumb.halfAlong, ry: bad.thumb.halfAcross, dew: true };
+  const res = checkGripScene({ ...scene, nearHand: bad });
+  assert.ok(res.findings.some((f) => f.fault === "HAND_GRIP"), JSON.stringify(res.findings));
+});
+
+test("rework: at least 3 separate fingers cross the rod, rod visible in the gaps", () => {
+  for (const angle of [-35, TIGER_ANGLE, 25]) {
+    const scene = gripScene(plan, ...rodEnds(angle));
+    for (const hand of [scene.farHand, scene.nearHand]) {
+      assert.ok(hand.fingers.length >= 3, `fingers ${hand.fingers.length}`);
+      const res = checkGripScene(scene);
+      assert.deepEqual(res.findings, [], `angle ${angle}`);
+    }
+  }
+});
+
+test("rework: a solid disc over the rod fails HAND_GRIP", () => {
+  const scene = gripScene(plan, ...rodEnds(TIGER_ANGLE));
+  const rod = { x: 100, y: 300, angleDeg: TIGER_ANGLE, r: scene.rod.r };
+  const disc = discHand(plan, scene.nearHand.centre, rod);
+  const res = checkGripScene({ ...scene, nearHand: disc });
+  assert.ok(res.findings.some((f) => f.fault === "HAND_GRIP"), JSON.stringify(res.findings));
+});
+
+test("rework: grip outline is elongated along the rod, aspect at least 1.3", () => {
+  const scene = gripScene(plan, ...rodEnds(TIGER_ANGLE));
+  const aspect = scene.nearHand.gripLength / scene.nearHand.gripWidth;
+  assert.ok(aspect >= 1.3, `aspect ${aspect}`);
+  const round = gripScene(plan, ...rodEnds(TIGER_ANGLE));
+  round.nearHand.outline = { ...round.nearHand.outline, rx: round.nearHand.outline.ry };
+  round.nearHand.grip = { ...round.nearHand.grip };
+  const res = checkGripScene(round);
+  assert.ok(res.findings.some((f) => f.fault === "HAND_SHAPE"), JSON.stringify(res.findings));
+});
+
+test("rework: open hand has a wrist taper, at most 0.8 of palm width", () => {
+  const hand = handAt(plan, { x: 100, y: 100 });
+  assert.ok(hand.wristWidth <= 0.8 * hand.palmWidth, `wrist ${hand.wristWidth} palm ${hand.palmWidth}`);
+  const fat = handAt(plan, { x: 100, y: 100 });
+  fat.wristWidth = fat.palmWidth * 0.95;
+  assert.ok(checkHand(fat).findings.some((f) => f.fault === "HAND_SHAPE"));
+});
+
+test("rework: thumb is on the opposite side and offset along the rod", () => {
+  const scene = gripScene(plan, ...rodEnds(TIGER_ANGLE));
+  const hand = scene.nearHand;
+  assert.ok(hand.thumb, "thumb present");
+  assert.ok(Math.abs(hand.thumb.alongOffset) >= 0.15 * hand.gripLength, `offset ${hand.thumb.alongOffset}`);
+  const centred = gripScene(plan, ...rodEnds(TIGER_ANGLE));
+  centred.nearHand.thumb = { ...centred.nearHand.thumb, alongOffset: 0 };
+  const res = checkGripScene(centred);
   assert.ok(res.findings.some((f) => f.fault === "HAND_GRIP"), JSON.stringify(res.findings));
 });
 

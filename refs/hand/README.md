@@ -105,3 +105,48 @@ the weak number.
   the finger count does not transfer, and the model keeps the
   paw count from R-H1. Recorded as a domain limit, per the
   Handover domain-match rule.
+
+## Rework sources (Owner Correction 3, Dec 5, 2026): paws gripping
+
+- EXT-H11. Fonce and Lammers, "Functional Morphology of Rat
+  Hands and Feet: Correlation with the Ability to Grip Tree
+  Branches" (Cleveland State, 2013).
+  https://engagedscholarship.csuohio.edu/u_poster_2013/16/
+  Mammal hands grip narrow cylindrical branches; a substantial
+  muscle adducts and opposes the first digit (thumb), and the
+  inner and outer digits oppose each other around the cylinder.
+- EXT-H12. The Ideal Cat, "Do Cats Have Thumbs? Dewclaws and
+  Polydactyl Cats". https://theidealcat.com/do-cats-have-thumbs/
+  A cat wraps both front paws around a toy and squeezes; the
+  dewclaw sits high on the inner side and works as a grappling
+  hook that helps hold prey and toys.
+- EXT-H13. Unanswered, "Do cats have dewclaws?"
+  https://unanswered.io/guide/cats-dewclaws-care
+  The dewclaw position creates a pincer grip alongside the other
+  claws; cats wrap a paw around a toy and use dewclaws to hold
+  and climb.
+- EXT-H14. ArchieCat, "Cat Paw Anatomy".
+  https://archiecat.com/cat-paw-anatomy-structure-function-and-care/
+  Front paw: four weight-bearing toes plus the dewclaw higher on
+  the inside; the dewclaw is the paw's "thumb" for climbing and
+  for holding prey and objects.
+- EXT-H15. Cats Castle, "How to draw hands holding a kitten?"
+  https://cats-castle.com/qa/view/how-to-draw-hands-holding-a-kitten
+  Drawing a hold: fingers wrap around the held body in a row,
+  slightly curved, with the thumb supporting from the opposite
+  side (underside). Cartoon and drawing confirmation of the
+  row-plus-opposed-thumb pattern.
+
+- R-H6. Paw grip wrap (rework rule). A gripping paw shows a row
+  of separate fingers along the held rod, each finger crossing
+  the rod, the rod visible between fingers, and one opposed
+  digit (thumb or dewclaw) on the opposite side, offset along
+  the rod from the finger row centre. Confirmations: EXT-H11
+  (digits oppose around a cylinder, thumb adduction), EXT-H12
+  and EXT-H13 (dewclaw as the opposed gripping digit, paw wraps
+  the object), EXT-H15 (drawing pattern: finger row plus thumb
+  on the opposite side). Count of gripping digits in the row:
+  4 ground toes per R-H1, confirmed by EXT-H14 plus R-H1
+  sources. This rule replaces the human-only domain limit on
+  R-H4 for the wrap pattern; R-H4 stays as the human-hand
+  confirmation.

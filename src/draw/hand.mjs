@@ -1,60 +1,49 @@
-// hand.mjs — the DV-2 hand model.
+// hand.mjs — the DV-2 hand model, reworked Dec 5, 2026 after
+// Owner Correction 3 rejected the first version: the gripping
+// hand was a filled disc on the rod and read as a paw print, not
+// a grip.
 //
-// Before DV-2 a hand was the round end of an arm tube: no pad, no
-// toe bumps, no grip, and a held prop passed through the hand point
-// with no named draw order. This module is the hand part in the
-// part vocabulary, built the way face.mjs built the face model:
-// descriptors first (centre, pad, bumps, outline, draw order), and
-// a checker (hand-check.mjs) grades the descriptors against fixed
-// bars. Render code draws from these descriptors.
+// Rework model:
+// - A grip is FINGERS, not bumps on a disc. Four separate finger
+//   shapes sit in a row along the rod, each one centred on the
+//   rod axis and elongated across it, so each finger crosses the
+//   rod and is drawn OVER it. Between fingers the rod is bare and
+//   visible. That crossing-and-gap pattern is what reads as a
+//   wrap, and hand-check.mjs counts it on the rod line.
+// - One THUMB shape sits on the opposite side of the rod from the
+//   finger tips' curl side, offset along the rod axis from the
+//   finger row centre (the dewclaw-as-thumb pattern, R-H6).
+// - The gripping outline is ELONGATED along the rod: length at
+//   least 1.3 times its width across the rod, never a near-circle.
+// - The open (plain) paw keeps the pad and toe arc from the first
+//   version, and gains a WRIST: the outline tapers to a wrist
+//   width at most 0.8 of the palm width. No more circle on a tube.
 //
-// Rules and their sources live in refs/hand/ (numbers only, no
-// copied art). Summary:
-// - R-H1: a paw shows 4 toe bumps on an arc around one central pad;
-//   a fifth bump (the dewclaw) sits high on the inner side and is
-//   optional. The model allows 0 to 4 arc bumps, per the DV-2
-//   amendment, plus the optional dew bump.
-// - R-H2: the central pad is wider than tall; a toe bump is about
-//   half the pad width.
-// - R-H3: on the arc, the middle bumps sit higher than the outer
-//   bumps, and the outer bumps tilt away from the centre.
-// - R-H4: a cylindrical grip wraps the bumps around the prop on
-//   one side, with one opposing bump (the thumb or dewclaw) on
-//   the other side. Fingers one way, thumb the opposite way.
-// - R-H5: the hand is wider than the wrist it ends: hand width is
-//   1.3 times the limb width. This is an engineering choice with
-//   qualitative support only (paws widen past the wrist); it is
-//   marked as a choice in refs/hand/numbers.json, not a measured
-//   rule, and no checker bar depends on its exact value.
-//
-// Grip geometry: the hand centre sits ON the prop axis (grip error
-// 0 by construction; the checker measures it, it does not trust
-// it). The bumps sit on the far side of the prop, the pad on the
-// near side, so the prop passes between them. The named draw
-// order for a two-hand grip is far hand, prop, near hand, unless
-// the scene names another order.
+// Rules and sources live in refs/hand/ (numbers only). R-H6 is
+// the paw-grip rule added by this rework, confirmed by animal
+// grip sources, not only human hands.
 
 const r1 = (n) => Math.round(n * 10) / 10;
 
 export const HAND_RULES = Object.freeze({
-  handWidthPerLimb: 1.3, // R-H5, engineering choice, see header.
-  padWidthFrac: 0.55, // R-H2: pad width as a share of hand width.
-  padHeightFrac: 0.42, // R-H2: pad is wider than it is tall.
-  bumpWidthFrac: 0.25, // R-H2: a toe bump is about half the pad width.
-  arcRadiusFrac: 0.44, // R-H1/R-H3: bump arc radius, share of hand width.
-  maxBumps: 4, // DV-2 amendment: toe or finger bumps from 0 to 4.
+  handWidthPerLimb: 1.3,
+  padWidthFrac: 0.55,
+  padHeightFrac: 0.42,
+  bumpWidthFrac: 0.25,
+  arcRadiusFrac: 0.44,
+  maxBumps: 4,
+  fingerCount: 4,
+  gripAspectMin: 1.3,
+  wristFracMax: 0.8,
+  thumbOffsetFrac: 0.42,
 });
 
-// A plain paw at a centre point, facing angleDeg (0 = bumps up,
-// rotating clockwise in screen space, y down). side is the depth
-// label the caller uses in a grip scene ("near" or "far"); a plain
-// paw carries side "plain".
 export function handAt(plan, centre, opts = {}) {
   const bumps = opts.bumps ?? 4;
   if (!Number.isInteger(bumps) || bumps < 0 || bumps > HAND_RULES.maxBumps) {
     throw new Error(`HAND: bumps must be an integer 0 to ${HAND_RULES.maxBumps}, got ${bumps}`);
   }
-  const angleDeg = opts.angleDeg ?? -90; // bumps point up by default.
+  const angleDeg = opts.angleDeg ?? -90;
   const W = r1(HAND_RULES.handWidthPerLimb * plan.limbW);
   const H = r1(W * 0.92);
   const padW = r1(W * HAND_RULES.padWidthFrac);
@@ -62,18 +51,12 @@ export function handAt(plan, centre, opts = {}) {
   const rad = (angleDeg * Math.PI) / 180;
   const ux = Math.cos(rad);
   const uy = Math.sin(rad);
-  // Pad sits behind the bump arc, opposite the facing direction.
   const pad = {
     x: r1(centre.x - ux * W * 0.14),
     y: r1(centre.y - uy * W * 0.14),
     rx: r1(padW / 2),
     ry: r1(padH / 2),
   };
-  // Bump arc (R-H1, R-H3): bumps spread over 130 degrees of arc
-  // centred on the facing direction, at arcRadiusFrac of the hand
-  // width from the centre. On a circle that puts the middle bumps
-  // highest when facing up, the outer bumps lower, as the
-  // references show.
   const arcR = W * HAND_RULES.arcRadiusFrac;
   const bumpRx = r1((W * HAND_RULES.bumpWidthFrac) / 2);
   const bumpList = [];
@@ -85,11 +68,10 @@ export function handAt(plan, centre, opts = {}) {
       y: r1(centre.y + Math.sin(a) * arcR),
       rx: bumpRx,
       ry: r1(bumpRx * 1.25),
-      side: "far", // In a grip the arc bumps wrap the far side.
+      side: "far",
       arcDeg: r1(((a - rad) * 180) / Math.PI),
     });
   }
-  // Optional dew bump (R-H1): high on the inner side, off the arc.
   let dew = null;
   if (opts.dew) {
     const inner = opts.side === "far" ? 1 : -1;
@@ -100,7 +82,7 @@ export function handAt(plan, centre, opts = {}) {
       y: r1(centre.y + py * W * 0.34 - uy * W * 0.18),
       rx: r1(bumpRx * 0.8),
       ry: r1(bumpRx),
-      side: "near", // The dewclaw opposes the arc bumps (R-H4).
+      side: "near",
       dew: true,
     };
   }
@@ -111,66 +93,80 @@ export function handAt(plan, centre, opts = {}) {
     angleDeg,
     w: W,
     h: H,
+    palmWidth: W,
+    wristWidth: r1(W * 0.62),
+    wrist: { x: r1(centre.x - ux * W * 0.52), y: r1(centre.y - uy * W * 0.52), width: r1(W * 0.62) },
     outline: { cx: r1(centre.x), cy: r1(centre.y), rx: r1(W / 2), ry: r1(H / 2) },
     pad,
     bumps: bumpList,
     dew,
+    fingers: null,
+    thumb: null,
   };
 }
 
-// One hand gripping a rod. rod is {x, y, angleDeg, r}: a point on
-// the rod axis, the axis direction, and the rod radius. The hand
-// centre is the grip point on the axis. Wrap (R-H4): the arc
-// bumps move to the far side of the rod (negative normal side),
-// the pad and the opposing dew bump sit on the near side
-// (positive normal side). side names the hand's depth in the
-// scene: "near" hands draw in front of the rod, "far" hands
-// behind it; the wrap sides are viewer-relative and the same for
-// both hands.
 export function gripHand(plan, gripPoint, rod, opts = {}) {
   const rad = (rod.angleDeg * Math.PI) / 180;
   const ux = Math.cos(rad);
   const uy = Math.sin(rad);
-  const nx = -uy; // Normal to the rod axis; +n is the near side.
+  const nx = -uy;
   const ny = ux;
-  const hand = handAt(plan, gripPoint, { bumps: opts.bumps ?? 3, dew: true, side: opts.side ?? "near", angleDeg: rod.angleDeg - 90 });
-  // Re-place the parts around the rod axis.
+  const hand = handAt(plan, gripPoint, { bumps: 0, dew: false, side: opts.side ?? "near", angleDeg: rod.angleDeg - 90 });
   const W = hand.w;
-  const along = [-0.3, 0, 0.3];
-  hand.bumps = hand.bumps.map((b, i) => {
-    const off = along[i % along.length] * W;
-    const out = rod.r + b.ry * 0.35;
-    return {
-      ...b,
-      x: r1(gripPoint.x + ux * off - nx * out),
-      y: r1(gripPoint.y + uy * off - ny * out),
-      side: "far",
-    };
-  });
-  const padOut = rod.r + hand.pad.ry * 0.3;
-  hand.pad = { ...hand.pad, x: r1(gripPoint.x + nx * padOut), y: r1(gripPoint.y + ny * padOut), side: "near" };
-  if (hand.dew) {
-    const dewOff = 0.22 * W;
-    const dewOut = rod.r + hand.dew.ry * 0.35;
-    hand.dew = {
-      ...hand.dew,
-      x: r1(gripPoint.x + ux * dewOff + nx * dewOut),
-      y: r1(gripPoint.y + uy * dewOff + ny * dewOut),
-      side: "near",
-    };
+  const gripLength = r1(W * 1.6);
+  const gripWidth = r1(W * 1.05);
+  hand.outline = {
+    cx: r1(gripPoint.x), cy: r1(gripPoint.y),
+    rx: r1(gripLength / 2), ry: r1(gripWidth / 2),
+    angleDeg: rod.angleDeg,
+  };
+  hand.gripLength = gripLength;
+  hand.gripWidth = gripWidth;
+  const fingerCount = opts.fingers ?? HAND_RULES.fingerCount;
+  const spacing = gripLength * 0.19;
+  const fingerHalfAlong = W * 0.11;
+  const fingerHalfAcross = rod.r + W * 0.30;
+  hand.fingers = [];
+  for (let i = 0; i < fingerCount; i++) {
+    const off = (i - (fingerCount - 1) / 2) * spacing;
+    hand.fingers.push({
+      x: r1(gripPoint.x + ux * off),
+      y: r1(gripPoint.y + uy * off),
+      halfAlong: r1(fingerHalfAlong),
+      halfAcross: r1(fingerHalfAcross),
+      angleDeg: r1(rod.angleDeg + 90),
+      alongOffset: r1(off),
+      side: "over",
+    });
   }
+  hand.bumps = [];
+  const thumbOff = r1(gripLength * HAND_RULES.thumbOffsetFrac);
+  const thumbOut = rod.r + W * 0.10;
+  hand.thumb = {
+    x: r1(gripPoint.x + ux * thumbOff + nx * thumbOut),
+    y: r1(gripPoint.y + uy * thumbOff + ny * thumbOut),
+    halfAlong: r1(W * 0.10),
+    halfAcross: r1(rod.r + W * 0.22),
+    angleDeg: r1(rod.angleDeg + 90),
+    alongOffset: thumbOff,
+    side: "near",
+    thumb: true,
+  };
+  hand.dew = { ...hand.thumb, rx: hand.thumb.halfAlong, ry: hand.thumb.halfAcross, dew: true };
+  const padOut = rod.r + hand.pad.ry * 0.3;
+  const padAlong = -gripLength * 0.18;
+  hand.pad = {
+    ...hand.pad,
+    x: r1(gripPoint.x + ux * padAlong + nx * padOut),
+    y: r1(gripPoint.y + uy * padAlong + ny * padOut),
+    side: "near",
+  };
   hand.grip = { rodAngleDeg: rod.angleDeg, rodR: rod.r };
   return hand;
 }
 
-// The named draw order for a held prop (DV-2 depth rule): far
-// hand behind the prop, prop in the middle, near hand in front,
-// unless the scene names another order.
 export const DEFAULT_GRIP_ORDER = Object.freeze(["farHand", "prop", "nearHand"]);
 
-// A two-hand grip scene on one rod: rod from p1 to p2, both hand
-// centres on the axis at the named fractions along it. Returns
-// the descriptors the checker grades and the renderer draws.
 export function gripScene(plan, p1, p2, opts = {}) {
   const dx = p2.x - p1.x;
   const dy = p2.y - p1.y;
@@ -181,8 +177,8 @@ export function gripScene(plan, p1, p2, opts = {}) {
   const farPoint = at(opts.farT ?? 0.38);
   const nearPoint = at(opts.nearT ?? 0.58);
   const rodRef = { x: p1.x, y: p1.y, angleDeg, r: rodR };
-  const farHand = gripHand(plan, farPoint, rodRef, { side: "far", bumps: opts.bumps });
-  const nearHand = gripHand(plan, nearPoint, rodRef, { side: "near", bumps: opts.bumps });
+  const farHand = gripHand(plan, farPoint, rodRef, { side: "far", fingers: opts.fingers });
+  const nearHand = gripHand(plan, nearPoint, rodRef, { side: "near", fingers: opts.fingers });
   return {
     kind: "gripScene",
     rod,
@@ -194,10 +190,6 @@ export function gripScene(plan, p1, p2, opts = {}) {
   };
 }
 
-// The pre-DV-2 hand: the round end of an arm tube at the hand
-// point. No pad, no bumps, no outline of its own. Fixture
-// F-HAND-ROD grades this representation to prove the checker
-// fails it by name before the fix.
 export function legacyHand(plan, point) {
   return {
     kind: "tubeEnd",
@@ -209,24 +201,53 @@ export function legacyHand(plan, point) {
     pad: null,
     bumps: [],
     dew: null,
+    fingers: null,
+    thumb: null,
+    wristWidth: null,
+    palmWidth: plan.limbW,
   };
 }
 
-// SVG for one hand descriptor: outline ellipse, pad, bumps, dew.
-// The caller sets fill and stroke; grip scenes draw in the named
-// order with handSVGParts so the rod can sit between the far
-// bumps and the near pad of the same hand.
+export function discHand(plan, gripPoint, rod) {
+  const hand = gripHand(plan, gripPoint, rod, {});
+  hand.fingers = null;
+  hand.thumb = null;
+  hand.dew = null;
+  hand.outline = { cx: gripPoint.x, cy: gripPoint.y, rx: r1(hand.w / 2), ry: r1(hand.w * 0.46), angleDeg: rod.angleDeg };
+  return hand;
+}
+
 export function handSVGParts(hand, palette) {
   const o = hand.outline;
-  const outline = o
-    ? `<ellipse cx="${o.cx}" cy="${o.cy}" rx="${o.rx}" ry="${o.ry}" fill="${palette.orange}" stroke="${palette.outline}" stroke-width="3"/>`
-    : "";
-  const bump = (b, fill) =>
-    `<ellipse cx="${b.x}" cy="${b.y}" rx="${b.rx}" ry="${b.ry}" fill="${fill}" stroke="${palette.outline}" stroke-width="2.5"/>`;
-  const farParts = hand.bumps.map((b) => bump(b, palette.orange)).join("\n");
+  let outline = "";
+  if (o) {
+    const rot = o.angleDeg != null ? ` transform="rotate(${o.angleDeg} ${o.cx} ${o.cy})"` : "";
+    outline = `<ellipse cx="${o.cx}" cy="${o.cy}" rx="${o.rx}" ry="${o.ry}" fill="${palette.orange}" stroke="${palette.outline}" stroke-width="3"${rot}/>`;
+  }
+  const ellipse = (cx, cy, rx, ry, angleDeg, fill) => {
+    const rot = angleDeg != null ? ` transform="rotate(${angleDeg} ${cx} ${cy})"` : "";
+    return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${palette.outline}" stroke-width="2.5"${rot}/>`;
+  };
+  const bump = (b, fill) => ellipse(b.x, b.y, b.rx, b.ry, null, fill);
+  const farParts = (hand.bumps ?? []).map((b) => bump(b, palette.orange)).join("\n");
   const padPart = hand.pad
-    ? `<ellipse cx="${hand.pad.x}" cy="${hand.pad.y}" rx="${hand.pad.rx}" ry="${hand.pad.ry}" fill="${palette.cream}" stroke="${palette.outline}" stroke-width="2.5"/>`
+    ? ellipse(hand.pad.x, hand.pad.y, hand.pad.rx, hand.pad.ry, null, palette.cream)
     : "";
-  const dewPart = hand.dew ? bump(hand.dew, palette.orange) : "";
-  return { outline, farParts, nearParts: [padPart, dewPart].filter(Boolean).join("\n") };
+  let fingerParts = "";
+  if (hand.fingers) {
+    fingerParts = hand.fingers
+      .map((f) => ellipse(f.x, f.y, f.halfAcross, f.halfAlong, f.angleDeg, palette.orange))
+      .join("\n");
+  }
+  let thumbPart = "";
+  if (hand.thumb) {
+    thumbPart = ellipse(hand.thumb.x, hand.thumb.y, hand.thumb.halfAcross, hand.thumb.halfAlong, hand.thumb.angleDeg, palette.orange);
+  }
+  const dewPart = !hand.thumb && hand.dew ? bump(hand.dew, palette.orange) : "";
+  const nearParts = [padPart, thumbPart, dewPart].filter(Boolean).join("\n");
+  let wristPart = "";
+  if (!hand.grip && hand.wrist) {
+    wristPart = `<ellipse cx="${hand.wrist.x}" cy="${hand.wrist.y}" rx="${r1(hand.wrist.width / 2)}" ry="${r1(hand.wrist.width / 2)}" fill="${palette.orange}" stroke="${palette.outline}" stroke-width="2.5"/>`;
+  }
+  return { outline, farParts, nearParts, fingerParts, thumbPart, wristPart, preParts: [wristPart, outline, farParts, padPart].filter(Boolean).join("\n") };
 }
