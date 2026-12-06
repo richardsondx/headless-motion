@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1588" height="710" viewBox="0 0 1588 710">
+<rect width="1588" height="710" fill="#f4f1ea"/>
+<text x="20" y="34" font-family="sans-serif" font-size="20" fill="#20303a">Round 4: arms in every pose (U 128, trunk edge marked)</text>
+<text x="20" y="56" font-family="sans-serif" font-size="13" fill="#5a6a72">rest, reach, carry, wave, hold. Dot marks the elbow. Paw disc is the descriptor hand width, 1.3 of limb width in every pose.</text>
+<g transform="translate(20,70)">
+  <rect width="300" height="300" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="10" y="20" font-family="sans-serif" font-size="13" fill="#20303a">rest</text>
+  <text x="10" y="38" font-family="sans-serif" font-size="11" fill="#5a6a72">shoulder 10 deg, elbow 12 deg</text>
+  <clipPath id="clip-rest"><rect x="4" y="44" width="292" height="252"/></clipPath>
+  <g clip-path="url(#clip-rest)"><g transform="translate(150,110)"><rect x="-76.8" y="-6.4" width="74.24" height="192" fill="#fee8b8" stroke="#000b39" stroke-width="2"/>
+<line x1="0" y1="0" x2="1.6666666666666665" y2="9.45" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="1.6666666666666665" y1="9.45" x2="3.333333333333333" y2="18.9" stroke="#f48f34" stroke-width="35.199999999999996" stroke-linecap="round"/>
+<line x1="3.333333333333333" y1="18.9" x2="5" y2="28.35" stroke="#f48f34" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="5" y1="28.35" x2="6.666666666666666" y2="37.8" stroke="#f48f34" stroke-width="34" stroke-linecap="round"/>
+<line x1="6.666666666666666" y1="37.8" x2="8.333333333333334" y2="47.25000000000001" stroke="#f48f34" stroke-width="33.4" stroke-linecap="round"/>
+<line x1="8.333333333333334" y1="47.25000000000001" x2="10" y2="56.7" stroke="#f48f34" stroke-width="32.800000000000004" stroke-linecap="round"/>
+<line x1="10" y1="56.7" x2="13.2" y2="64.61666666666667" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="13.2" y1="64.61666666666667" x2="16.4" y2="72.53333333333333" stroke="#f48f34" stroke-width="31.483333333333334" stroke-linecap="round"/>
+<line x1="16.4" y1="72.53333333333333" x2="19.6" y2="80.45" stroke="#f48f34" stroke-width="30.76666666666667" stroke-linecap="round"/>
+<line x1="19.6" y1="80.45" x2="22.799999999999997" y2="88.36666666666667" stroke="#f48f34" stroke-width="30.05" stroke-linecap="round"/>
+<line x1="22.799999999999997" y1="88.36666666666667" x2="26" y2="96.28333333333333" stroke="#f48f34" stroke-width="29.333333333333332" stroke-linecap="round"/>
+<line x1="26" y1="96.28333333333333" x2="29.2" y2="104.2" stroke="#f48f34" stroke-width="28.616666666666667" stroke-linecap="round"/>
+<circle cx="10" cy="56.7" r="5" fill="#000b39"/>
+<circle cx="29.2" cy="104.2" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g></g>
+  </g>
+<g transform="translate(332,70)">
+  <rect width="300" height="300" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="10" y="20" font-family="sans-serif" font-size="13" fill="#20303a">reach</text>
+  <text x="10" y="38" font-family="sans-serif" font-size="11" fill="#5a6a72">shoulder 80 deg, elbow 10 deg</text>
+  <clipPath id="clip-reach"><rect x="4" y="44" width="292" height="252"/></clipPath>
+  <g clip-path="url(#clip-reach)"><g transform="translate(150,110)"><rect x="-76.8" y="-6.4" width="74.24" height="192" fill="#fee8b8" stroke="#000b39" stroke-width="2"/>
+<line x1="0" y1="0" x2="9.45" y2="1.6666666666666665" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="9.45" y1="1.6666666666666665" x2="18.9" y2="3.333333333333333" stroke="#f48f34" stroke-width="35.199999999999996" stroke-linecap="round"/>
+<line x1="18.9" y1="3.333333333333333" x2="28.35" y2="5" stroke="#f48f34" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="28.35" y1="5" x2="37.8" y2="6.666666666666666" stroke="#f48f34" stroke-width="34" stroke-linecap="round"/>
+<line x1="37.8" y1="6.666666666666666" x2="47.25000000000001" y2="8.333333333333334" stroke="#f48f34" stroke-width="33.4" stroke-linecap="round"/>
+<line x1="47.25000000000001" y1="8.333333333333334" x2="56.7" y2="10" stroke="#f48f34" stroke-width="32.800000000000004" stroke-linecap="round"/>
+<line x1="56.7" y1="10" x2="65.23333333333333" y2="10" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="65.23333333333333" y1="10" x2="73.76666666666667" y2="10" stroke="#f48f34" stroke-width="31.483333333333334" stroke-linecap="round"/>
+<line x1="73.76666666666667" y1="10" x2="82.30000000000001" y2="10" stroke="#f48f34" stroke-width="30.76666666666667" stroke-linecap="round"/>
+<line x1="82.30000000000001" y1="10" x2="90.83333333333334" y2="10" stroke="#f48f34" stroke-width="30.05" stroke-linecap="round"/>
+<line x1="90.83333333333334" y1="10" x2="99.36666666666667" y2="10" stroke="#f48f34" stroke-width="29.333333333333332" stroke-linecap="round"/>
+<line x1="99.36666666666667" y1="10" x2="107.9" y2="10" stroke="#f48f34" stroke-width="28.616666666666667" stroke-linecap="round"/>
+<circle cx="56.7" cy="10" r="5" fill="#000b39"/>
+<circle cx="107.9" cy="10" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g></g>
+  </g>
+<g transform="translate(644,70)">
+  <rect width="300" height="300" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="10" y="20" font-family="sans-serif" font-size="13" fill="#20303a">carry</text>
+  <text x="10" y="38" font-family="sans-serif" font-size="11" fill="#5a6a72">shoulder 30 deg, elbow 90 deg</text>
+  <clipPath id="clip-carry"><rect x="4" y="44" width="292" height="252"/></clipPath>
+  <g clip-path="url(#clip-carry)"><g transform="translate(150,110)"><rect x="-76.8" y="-6.4" width="74.24" height="192" fill="#fee8b8" stroke="#000b39" stroke-width="2"/>
+<line x1="0" y1="0" x2="4.8" y2="8.316666666666666" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="4.8" y1="8.316666666666666" x2="9.6" y2="16.633333333333333" stroke="#f48f34" stroke-width="35.199999999999996" stroke-linecap="round"/>
+<line x1="9.6" y1="16.633333333333333" x2="14.4" y2="24.95" stroke="#f48f34" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="14.4" y1="24.95" x2="19.2" y2="33.266666666666666" stroke="#f48f34" stroke-width="34" stroke-linecap="round"/>
+<line x1="19.2" y1="33.266666666666666" x2="24" y2="41.583333333333336" stroke="#f48f34" stroke-width="33.4" stroke-linecap="round"/>
+<line x1="24" y1="41.583333333333336" x2="28.8" y2="49.9" stroke="#f48f34" stroke-width="32.800000000000004" stroke-linecap="round"/>
+<line x1="28.8" y1="49.9" x2="36.18333333333334" y2="45.63333333333333" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="36.18333333333334" y1="45.63333333333333" x2="43.56666666666666" y2="41.36666666666667" stroke="#f48f34" stroke-width="31.483333333333334" stroke-linecap="round"/>
+<line x1="43.56666666666666" y1="41.36666666666667" x2="50.95" y2="37.1" stroke="#f48f34" stroke-width="30.76666666666667" stroke-linecap="round"/>
+<line x1="50.95" y1="37.1" x2="58.33333333333333" y2="32.833333333333336" stroke="#f48f34" stroke-width="30.05" stroke-linecap="round"/>
+<line x1="58.33333333333333" y1="32.833333333333336" x2="65.71666666666667" y2="28.566666666666666" stroke="#f48f34" stroke-width="29.333333333333332" stroke-linecap="round"/>
+<line x1="65.71666666666667" y1="28.566666666666666" x2="73.1" y2="24.3" stroke="#f48f34" stroke-width="28.616666666666667" stroke-linecap="round"/>
+<circle cx="28.8" cy="49.9" r="5" fill="#000b39"/>
+<circle cx="73.1" cy="24.3" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g></g>
+  </g>
+<g transform="translate(956,70)">
+  <rect width="300" height="300" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="10" y="20" font-family="sans-serif" font-size="13" fill="#20303a">wave</text>
+  <text x="10" y="38" font-family="sans-serif" font-size="11" fill="#5a6a72">shoulder 155 deg, elbow 30 deg</text>
+  <clipPath id="clip-wave"><rect x="4" y="44" width="292" height="252"/></clipPath>
+  <g clip-path="url(#clip-wave)"><g transform="translate(150,215)"><rect x="-76.8" y="-6.4" width="74.24" height="192" fill="#fee8b8" stroke="#000b39" stroke-width="2"/>
+<line x1="0" y1="0" x2="4.05" y2="-8.7" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="4.05" y1="-8.7" x2="8.1" y2="-17.4" stroke="#f48f34" stroke-width="35.199999999999996" stroke-linecap="round"/>
+<line x1="8.1" y1="-17.4" x2="12.15" y2="-26.1" stroke="#f48f34" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="12.15" y1="-26.1" x2="16.2" y2="-34.8" stroke="#f48f34" stroke-width="34" stroke-linecap="round"/>
+<line x1="16.2" y1="-34.8" x2="20.25" y2="-43.50000000000001" stroke="#f48f34" stroke-width="33.4" stroke-linecap="round"/>
+<line x1="20.25" y1="-43.50000000000001" x2="24.3" y2="-52.2" stroke="#f48f34" stroke-width="32.800000000000004" stroke-linecap="round"/>
+<line x1="24.3" y1="-52.2" x2="23.55" y2="-60.7" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="23.55" y1="-60.7" x2="22.8" y2="-69.2" stroke="#f48f34" stroke-width="31.483333333333334" stroke-linecap="round"/>
+<line x1="22.8" y1="-69.2" x2="22.05" y2="-77.7" stroke="#f48f34" stroke-width="30.76666666666667" stroke-linecap="round"/>
+<line x1="22.05" y1="-77.7" x2="21.3" y2="-86.2" stroke="#f48f34" stroke-width="30.05" stroke-linecap="round"/>
+<line x1="21.3" y1="-86.2" x2="20.55" y2="-94.7" stroke="#f48f34" stroke-width="29.333333333333332" stroke-linecap="round"/>
+<line x1="20.55" y1="-94.7" x2="19.8" y2="-103.2" stroke="#f48f34" stroke-width="28.616666666666667" stroke-linecap="round"/>
+<circle cx="24.3" cy="-52.2" r="5" fill="#000b39"/>
+<circle cx="19.8" cy="-103.2" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g></g>
+  </g>
+<g transform="translate(1268,70)">
+  <rect width="300" height="300" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="10" y="20" font-family="sans-serif" font-size="13" fill="#20303a">hold</text>
+  <text x="10" y="38" font-family="sans-serif" font-size="11" fill="#5a6a72">shoulder 50 deg, elbow 75 deg</text>
+  <clipPath id="clip-hold"><rect x="4" y="44" width="292" height="252"/></clipPath>
+  <g clip-path="url(#clip-hold)"><g transform="translate(150,110)"><rect x="-76.8" y="-6.4" width="74.24" height="192" fill="#fee8b8" stroke="#000b39" stroke-width="2"/>
+<line x1="0" y1="0" x2="7.35" y2="6.166666666666666" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="7.35" y1="6.166666666666666" x2="14.7" y2="12.333333333333332" stroke="#f48f34" stroke-width="35.199999999999996" stroke-linecap="round"/>
+<line x1="14.7" y1="12.333333333333332" x2="22.05" y2="18.5" stroke="#f48f34" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="22.05" y1="18.5" x2="29.4" y2="24.666666666666664" stroke="#f48f34" stroke-width="34" stroke-linecap="round"/>
+<line x1="29.4" y1="24.666666666666664" x2="36.75" y2="30.833333333333336" stroke="#f48f34" stroke-width="33.4" stroke-linecap="round"/>
+<line x1="36.75" y1="30.833333333333336" x2="44.1" y2="37" stroke="#f48f34" stroke-width="32.800000000000004" stroke-linecap="round"/>
+<line x1="44.1" y1="37" x2="51.083333333333336" y2="32.1" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="51.083333333333336" y1="32.1" x2="58.06666666666666" y2="27.200000000000003" stroke="#f48f34" stroke-width="31.483333333333334" stroke-linecap="round"/>
+<line x1="58.06666666666666" y1="27.200000000000003" x2="65.05" y2="22.3" stroke="#f48f34" stroke-width="30.76666666666667" stroke-linecap="round"/>
+<line x1="65.05" y1="22.3" x2="72.03333333333333" y2="17.400000000000002" stroke="#f48f34" stroke-width="30.05" stroke-linecap="round"/>
+<line x1="72.03333333333333" y1="17.400000000000002" x2="79.01666666666667" y2="12.5" stroke="#f48f34" stroke-width="29.333333333333332" stroke-linecap="round"/>
+<line x1="79.01666666666667" y1="12.5" x2="86" y2="7.600000000000001" stroke="#f48f34" stroke-width="28.616666666666667" stroke-linecap="round"/>
+<circle cx="44.1" cy="37" r="5" fill="#000b39"/>
+<circle cx="86" cy="7.6" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g></g>
+  </g>
+<g transform="translate(20,382)">
+  <rect width="300" height="300" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="10" y="20" font-family="sans-serif" font-size="13" fill="#20303a">zoom, carry elbow</text>
+  <text x="10" y="38" font-family="sans-serif" font-size="11" fill="#5a6a72">3x zoom, same descriptor drawing</text>
+  <clipPath id="zclip-carry"><rect x="4" y="44" width="292" height="252"/></clipPath>
+  <g clip-path="url(#zclip-carry)"><g transform="translate(63.599999999999994,22.30000000000001) scale(3)"><rect x="-76.8" y="-6.4" width="74.24" height="192" fill="#fee8b8" stroke="#000b39" stroke-width="2"/>
+<line x1="0" y1="0" x2="4.8" y2="8.316666666666666" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="4.8" y1="8.316666666666666" x2="9.6" y2="16.633333333333333" stroke="#f48f34" stroke-width="35.199999999999996" stroke-linecap="round"/>
+<line x1="9.6" y1="16.633333333333333" x2="14.4" y2="24.95" stroke="#f48f34" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="14.4" y1="24.95" x2="19.2" y2="33.266666666666666" stroke="#f48f34" stroke-width="34" stroke-linecap="round"/>
+<line x1="19.2" y1="33.266666666666666" x2="24" y2="41.583333333333336" stroke="#f48f34" stroke-width="33.4" stroke-linecap="round"/>
+<line x1="24" y1="41.583333333333336" x2="28.8" y2="49.9" stroke="#f48f34" stroke-width="32.800000000000004" stroke-linecap="round"/>
+<line x1="28.8" y1="49.9" x2="36.18333333333334" y2="45.63333333333333" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="36.18333333333334" y1="45.63333333333333" x2="43.56666666666666" y2="41.36666666666667" stroke="#f48f34" stroke-width="31.483333333333334" stroke-linecap="round"/>
+<line x1="43.56666666666666" y1="41.36666666666667" x2="50.95" y2="37.1" stroke="#f48f34" stroke-width="30.76666666666667" stroke-linecap="round"/>
+<line x1="50.95" y1="37.1" x2="58.33333333333333" y2="32.833333333333336" stroke="#f48f34" stroke-width="30.05" stroke-linecap="round"/>
+<line x1="58.33333333333333" y1="32.833333333333336" x2="65.71666666666667" y2="28.566666666666666" stroke="#f48f34" stroke-width="29.333333333333332" stroke-linecap="round"/>
+<line x1="65.71666666666667" y1="28.566666666666666" x2="73.1" y2="24.3" stroke="#f48f34" stroke-width="28.616666666666667" stroke-linecap="round"/>
+<circle cx="28.8" cy="49.9" r="5" fill="#000b39"/>
+<circle cx="73.1" cy="24.3" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g></g>
+  </g>
+<g transform="translate(332,382)">
+  <rect width="300" height="300" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="10" y="20" font-family="sans-serif" font-size="13" fill="#20303a">zoom, reach taper</text>
+  <text x="10" y="38" font-family="sans-serif" font-size="11" fill="#5a6a72">3x zoom, same descriptor drawing</text>
+  <clipPath id="zclip-reach"><rect x="4" y="44" width="292" height="252"/></clipPath>
+  <g clip-path="url(#zclip-reach)"><g transform="translate(-11.850000000000023,157) scale(3)"><rect x="-76.8" y="-6.4" width="74.24" height="192" fill="#fee8b8" stroke="#000b39" stroke-width="2"/>
+<line x1="0" y1="0" x2="9.45" y2="1.6666666666666665" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="9.45" y1="1.6666666666666665" x2="18.9" y2="3.333333333333333" stroke="#f48f34" stroke-width="35.199999999999996" stroke-linecap="round"/>
+<line x1="18.9" y1="3.333333333333333" x2="28.35" y2="5" stroke="#f48f34" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="28.35" y1="5" x2="37.8" y2="6.666666666666666" stroke="#f48f34" stroke-width="34" stroke-linecap="round"/>
+<line x1="37.8" y1="6.666666666666666" x2="47.25000000000001" y2="8.333333333333334" stroke="#f48f34" stroke-width="33.4" stroke-linecap="round"/>
+<line x1="47.25000000000001" y1="8.333333333333334" x2="56.7" y2="10" stroke="#f48f34" stroke-width="32.800000000000004" stroke-linecap="round"/>
+<line x1="56.7" y1="10" x2="65.23333333333333" y2="10" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="65.23333333333333" y1="10" x2="73.76666666666667" y2="10" stroke="#f48f34" stroke-width="31.483333333333334" stroke-linecap="round"/>
+<line x1="73.76666666666667" y1="10" x2="82.30000000000001" y2="10" stroke="#f48f34" stroke-width="30.76666666666667" stroke-linecap="round"/>
+<line x1="82.30000000000001" y1="10" x2="90.83333333333334" y2="10" stroke="#f48f34" stroke-width="30.05" stroke-linecap="round"/>
+<line x1="90.83333333333334" y1="10" x2="99.36666666666667" y2="10" stroke="#f48f34" stroke-width="29.333333333333332" stroke-linecap="round"/>
+<line x1="99.36666666666667" y1="10" x2="107.9" y2="10" stroke="#f48f34" stroke-width="28.616666666666667" stroke-linecap="round"/>
+<circle cx="56.7" cy="10" r="5" fill="#000b39"/>
+<circle cx="107.9" cy="10" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g></g>
+  </g>
+<g transform="translate(644,382)">
+  <rect width="300" height="300" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="10" y="20" font-family="sans-serif" font-size="13" fill="#20303a">zoom, hold hand</text>
+  <text x="10" y="38" font-family="sans-serif" font-size="11" fill="#5a6a72">3x zoom, same descriptor drawing</text>
+  <clipPath id="zclip-hold"><rect x="4" y="44" width="292" height="252"/></clipPath>
+  <g clip-path="url(#zclip-hold)"><g transform="translate(-108,149.2) scale(3)"><rect x="-76.8" y="-6.4" width="74.24" height="192" fill="#fee8b8" stroke="#000b39" stroke-width="2"/>
+<line x1="0" y1="0" x2="7.35" y2="6.166666666666666" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="7.35" y1="6.166666666666666" x2="14.7" y2="12.333333333333332" stroke="#f48f34" stroke-width="35.199999999999996" stroke-linecap="round"/>
+<line x1="14.7" y1="12.333333333333332" x2="22.05" y2="18.5" stroke="#f48f34" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="22.05" y1="18.5" x2="29.4" y2="24.666666666666664" stroke="#f48f34" stroke-width="34" stroke-linecap="round"/>
+<line x1="29.4" y1="24.666666666666664" x2="36.75" y2="30.833333333333336" stroke="#f48f34" stroke-width="33.4" stroke-linecap="round"/>
+<line x1="36.75" y1="30.833333333333336" x2="44.1" y2="37" stroke="#f48f34" stroke-width="32.800000000000004" stroke-linecap="round"/>
+<line x1="44.1" y1="37" x2="51.083333333333336" y2="32.1" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="51.083333333333336" y1="32.1" x2="58.06666666666666" y2="27.200000000000003" stroke="#f48f34" stroke-width="31.483333333333334" stroke-linecap="round"/>
+<line x1="58.06666666666666" y1="27.200000000000003" x2="65.05" y2="22.3" stroke="#f48f34" stroke-width="30.76666666666667" stroke-linecap="round"/>
+<line x1="65.05" y1="22.3" x2="72.03333333333333" y2="17.400000000000002" stroke="#f48f34" stroke-width="30.05" stroke-linecap="round"/>
+<line x1="72.03333333333333" y1="17.400000000000002" x2="79.01666666666667" y2="12.5" stroke="#f48f34" stroke-width="29.333333333333332" stroke-linecap="round"/>
+<line x1="79.01666666666667" y1="12.5" x2="86" y2="7.600000000000001" stroke="#f48f34" stroke-width="28.616666666666667" stroke-linecap="round"/>
+<circle cx="44.1" cy="37" r="5" fill="#000b39"/>
+<circle cx="86" cy="7.6" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g></g>
+  </g>
+</svg>
