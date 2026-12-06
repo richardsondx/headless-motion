@@ -47,6 +47,7 @@ import {
   LAYOUT,
 } from "./part.mjs";
 import { faceSVG } from "./face.mjs";
+import { handAt, handSVGParts } from "./hand.mjs";
 import { markingsFor, markingSVG } from "./marking.mjs";
 
 const HME_CLI = fileURLToPath(new URL("../cli/hme.mjs", import.meta.url));
@@ -107,9 +108,16 @@ export function renderCharacter(plan, posed, faceResult, opts = {}) {
   const legLayers = [];
   for (const side of ["left", "right"]) {
     const leg = posed.legs[side];
-    const legShape = legPath([leg.hip.x, leg.hip.y], [leg.knee.x, leg.knee.y], [leg.ankle.x, leg.ankle.y], leg.footBottomY, plan.limbW, plan.footW);
+    const legShape = legPath([leg.hip.x, leg.hip.y], [leg.knee.x, leg.knee.y], [leg.ankle.x, leg.ankle.y], leg.footBottomY, plan.limbW, plan.footW, {
+      footPitchDeg: leg.footPitchDeg ?? 0,
+      planted: leg.planted,
+    });
     parts.push(`<path d="${legShape.d}" ${strokeAttrs(plan, pal.orange)}/>`);
-    legLayers.push({ side, hip: leg.hip, knee: leg.knee, ankle: leg.ankle, footBottomY: leg.footBottomY, folded: leg.folded ?? 0 });
+    legLayers.push({
+      side, hip: leg.hip, knee: leg.knee, ankle: leg.ankle, footBottomY: leg.footBottomY, folded: leg.folded ?? 0,
+      planted: leg.planted, footPitchDeg: leg.footPitchDeg ?? 0,
+      widths: legShape.widths, footPolygon: legShape.footPolygon, sole: legShape.sole, toe: legShape.toe, footDirDeg: legShape.footDirDeg,
+    });
   }
   layers.push({ part: "legs", kind: "legs", legs: legLayers });
 
@@ -136,16 +144,55 @@ export function renderCharacter(plan, posed, faceResult, opts = {}) {
   const armLayers = [];
   for (const side of ["left", "right"]) {
     const arm = posed.arms[side];
+    // Limb rework taper (refs/limbs R-L5): the tube widths fall
+    // from the upper arm at the shoulder, through the elbow, to
+    // the forearm end at the hand, so the forearm segment
+    // renders at most 0.85 of the upper arm width.
+    const armWidths = [plan.limbW, r1(plan.limbW * 0.9), r1(plan.limbW * 0.78)];
     const d = tubePath(
       [
         [arm.shoulder.x, arm.shoulder.y],
         [arm.elbow.x, arm.elbow.y],
         [arm.hand.x, arm.hand.y],
       ],
-      [plan.limbW, plan.limbW, plan.limbW * 0.9],
+      armWidths,
     );
     parts.push(`<path d="${d}" ${strokeAttrs(plan, pal.orange)}/>`);
-    armLayers.push({ side, shoulder: arm.shoulder, elbow: arm.elbow, hand: arm.hand, length: arm.length });
+    // Paws by default (Owner Correction 4): the DV-2 plain paw
+    // sits at every hand point, in every pose, drawn after the
+    // arm so the tube end tucks under the paw. The paw carries
+    // its toe bumps; the seams between the bumps are drawn as
+    // toe lines (data-toe-line) from the paw centre toward each
+    // gap between neighbouring bumps, the line form of the toe
+    // separation the bumps themselves show in the grip proof.
+    // Grip scenes are separate code (gripScene) and keep their
+    // own grip hand behaviour; they do not come through here.
+    const pawAngleDeg = r1((Math.atan2(arm.hand.y - arm.elbow.y, arm.hand.x - arm.elbow.x) * 180) / Math.PI);
+    const paw = handAt(plan, arm.hand, { angleDeg: pawAngleDeg, side });
+    const pawParts = handSVGParts(paw, pal);
+    const toeLines = [];
+    for (let i = 0; i + 1 < paw.bumps.length; i++) {
+      const a = paw.bumps[i];
+      const b = paw.bumps[i + 1];
+      const mx = r1((a.x + b.x) / 2);
+      const my = r1((a.y + b.y) / 2);
+      const dx = mx - paw.centre.x;
+      const dy = my - paw.centre.y;
+      const dl = Math.hypot(dx, dy) || 1;
+      toeLines.push(
+        `<line data-toe-line="${side}" x1="${r1(paw.centre.x + (dx / dl) * paw.w * 0.18)}" y1="${r1(paw.centre.y + (dy / dl) * paw.w * 0.18)}" x2="${mx}" y2="${my}" stroke="${pal.outline}" stroke-width="2"/>`,
+      );
+    }
+    const pawGroup =
+      `<g data-paw="${side}">\n` +
+      [pawParts.wristPart, pawParts.outline, pawParts.farParts, pawParts.nearParts].filter(Boolean).join("\n") +
+      (toeLines.length ? `\n${toeLines.join("\n")}` : "") +
+      `\n</g>`;
+    parts.push(pawGroup);
+    armLayers.push({
+      side, shoulder: arm.shoulder, elbow: arm.elbow, hand: arm.hand, length: arm.length,
+      widths: armWidths, paw: { centre: paw.centre, w: paw.w, bumps: paw.bumps.length, toeLines: toeLines.length, angleDeg: pawAngleDeg },
+    });
   }
   layers.push({ part: "arms", kind: "arms", arms: armLayers });
 
@@ -225,8 +272,9 @@ export function renderCharacter(plan, posed, faceResult, opts = {}) {
     ys.push(leg.footBottomY);
   }
   for (const arm of armLayers) {
-    xs.push(arm.hand.x - plan.limbW / 2, arm.hand.x + plan.limbW / 2);
-    ys.push(arm.hand.y - plan.limbW / 2, arm.hand.y + plan.limbW / 2);
+    const pawHalf = (arm.paw?.w ?? plan.limbW) / 2;
+    xs.push(arm.hand.x - pawHalf, arm.hand.x + pawHalf);
+    ys.push(arm.hand.y - pawHalf, arm.hand.y + pawHalf);
   }
   xs.push(posed.head.cx - posed.head.w / 2 - 4, posed.head.cx + posed.head.w / 2 + 4);
   // The posed head top needs the same 0.42U margin the rest head gets,
