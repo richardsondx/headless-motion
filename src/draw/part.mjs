@@ -434,8 +434,29 @@ export function capsulePath(x1, y1, x2, y2, width) {
 // Spine: hip, knee, ankle. The foot flares at the ankle and ends in a
 // flat bottom. A straight spine gives a standing leg; a bent spine
 // gives a folded sit leg. No internal lines anywhere.
-export function legPath(hip, knee, ankle, footBottomY, limbW, footW) {
-  const r = limbW / 2;
+//
+// Limb rework (Dec 6, 2026, Owner Correction 4, refs/limbs):
+// the leg TAPERS. The outline width at the hip is the thigh width
+// (limbW); at the ankle it is the shin width, at most 0.85 of the
+// thigh (model 0.80, R-L5), interpolated through the knee. The
+// foot ARTICULATES at the ankle: opts.footPitchDeg rotates the
+// foot about the ankle. Pitch 0 (or a planted foot) keeps the
+// legacy flat-bottom foot, footW wide, sole on footBottomY (the
+// B6 stand foot width ratio is untouched). A lifted foot (pitch
+// above 0) is built along its pitch direction: heel behind the
+// ankle, toe forward and down past it, sole along the pitch
+// direction, so the foot reads as a continuation of the shin.
+// The return value carries the geometry the limb checker grades:
+// outline widths, the foot polygon, the sole segment, the toe
+// point, and the foot direction.
+export function legPath(hip, knee, ankle, footBottomY, limbW, footW, opts = {}) {
+  const pitchDeg = opts.footPitchDeg ?? 0;
+  const planted = opts.planted ?? pitchDeg === 0;
+  const shinW = Math.min(opts.shinW ?? limbW * 0.8, limbW * 0.85);
+  const thighHalf = limbW / 2;
+  const kneeHalf = (limbW + shinW) / 4;
+  const shinHalf = shinW / 2;
+  const r = thighHalf;
   const fr = footW / 2;
   // Unit normals along each segment, for the outline offsets.
   const norm = (a, b) => {
@@ -449,14 +470,138 @@ export function legPath(hip, knee, ankle, footBottomY, limbW, footW) {
   // Left side points (one side of the spine), right side points.
   const L = (p, n, w) => [p[0] + n[0] * w, p[1] + n[1] * w];
   const R = (p, n, w) => [p[0] - n[0] * w, p[1] - n[1] * w];
+  const hipL = L(hip, n1, thighHalf);
+  const hipR = R(hip, n1, thighHalf);
+  const kneeL = L(knee, n1, kneeHalf);
+  const kneeR = R(knee, n1, kneeHalf);
+  const kneeL2 = L(knee, n2, kneeHalf);
+  const kneeR2 = R(knee, n2, kneeHalf);
+  const ankL = L(ankle, n2, shinHalf);
+  const ankR = R(ankle, n2, shinHalf);
+  const p = (pt) => `${r1(pt[0])},${r1(pt[1])}`;
+  const widths = { hip: limbW, knee: r1((limbW + shinW) / 2), ankle: r1(shinW) };
+  if (planted || pitchDeg === 0) {
+    // Planted foot: the legacy flat-bottom foot, footW wide, sole
+    // on footBottomY. Only the leg above the ankle changed (taper).
+    const footCx = ankle[0];
+    const footTopY = ankle[1] + thighHalf * 0.4;
+    const footL = [footCx - fr, footBottomY];
+    const footR = [footCx + fr, footBottomY];
+    const footLT = [footCx - fr, footTopY];
+    const footRT = [footCx + fr, footTopY];
+    const d =
+      `M ${p(hipL)}` +
+      ` A ${r1(thighHalf)},${r1(thighHalf)} 0 0 1 ${p(hipR)}` + // rounded hip top
+      ` L ${p(kneeR)}` +
+      ` L ${p(ankR)}` +
+      ` C ${p([ankR[0] + (footRT[0] - ankR[0]) * 0.7, ankR[1] + 6])},${p([footRT[0], footRT[1] - 8])} ${p(footRT)}` +
+      ` L ${p(footR)}` +
+      ` L ${p(footL)}` +
+      ` L ${p(footLT)}` +
+      ` C ${p([footLT[0], footLT[1] - 8])},${p([ankL[0] + (footLT[0] - ankL[0]) * 0.7, ankL[1] + 6])} ${p(ankL)}` +
+      ` L ${p(kneeL2)}` +
+      ` L ${p(kneeL)}` +
+      ` L ${p(hipL)} Z`;
+    return {
+      d, kind: "leg", hip, knee, ankle, footBottomY, planted: true, footPitchDeg: 0,
+      widths,
+      footPolygon: [footLT, footRT, footR, footL].map(([x, y]) => ({ x: r1(x), y: r1(y) })),
+      sole: { from: { x: r1(footL[0]), y: r1(footL[1]) }, to: { x: r1(footR[0]), y: r1(footR[1]) }, angleDeg: 0, y: r1(footBottomY) },
+      toe: { x: r1(footR[0]), y: r1(footBottomY) },
+      heel: { x: r1(footL[0]), y: r1(footBottomY) },
+      footDirDeg: 0,
+    };
+  }
+  // Lifted foot: built at the ankle along the pitch direction.
+  // u is the foot long axis (heel to toe), pointing forward and
+  // down at pitchDeg. The heel sits 0.30 of the foot length
+  // behind the ankle along u (foot.mjs ankleShare, R-F2), the
+  // toe 0.70 ahead. up is the top side of the foot; the sole is
+  // the bottom side, parallel to u, so the sole angle IS the
+  // pitch. Thickness is the planted foot's thickness, 0.102 of
+  // the foot length unit: here footW times 0.23 reproduces the
+  // 13 px planted thickness at U 128 (footW 57).
+  const rad = (pitchDeg * Math.PI) / 180;
+  const u = [Math.cos(rad), Math.sin(rad)];
+  const up = [u[1], -u[0]];
+  const len = footW;
+  const thick = footW * 0.23;
+  const heelC = [ankle[0] - u[0] * len * 0.3, ankle[1] - u[1] * len * 0.3];
+  const toeC = [ankle[0] + u[0] * len * 0.7, ankle[1] + u[1] * len * 0.7];
+  const at = (c, s) => [c[0] + up[0] * s, c[1] + up[1] * s];
+  const heelTop = at(heelC, thick / 2);
+  const toeTop = at(toeC, thick / 2);
+  const toeBot = at(toeC, -thick / 2);
+  const heelBot = at(heelC, -thick / 2);
+  // Which ankle outline point meets the foot top: the one on the
+  // up side of the shin. Walk the outline hip, knee, ankle on the
+  // up side, over the foot top to the toe, back along the sole to
+  // the heel, and up the other side of the ankle.
+  const upIsL = (ankL[0] - ankle[0]) * up[0] + (ankL[1] - ankle[1]) * up[1] > 0;
+  const ankUp = upIsL ? ankL : ankR;
+  const ankDown = upIsL ? ankR : ankL;
+  const kneeUp = upIsL ? kneeL2 : kneeR2;
+  const kneeUp1 = upIsL ? kneeL : kneeR;
+  const kneeDown = upIsL ? kneeR2 : kneeL2;
+  const kneeDown1 = upIsL ? kneeR : kneeL;
+  const hipUp = upIsL ? hipL : hipR;
+  const hipDown = upIsL ? hipR : hipL;
+  const d =
+    `M ${p(hipUp)}` +
+    ` A ${r1(thighHalf)},${r1(thighHalf)} 0 0 ${upIsL ? 1 : 0} ${p(hipDown)}` +
+    ` L ${p(kneeDown1)}` +
+    ` L ${p(kneeDown)}` +
+    ` L ${p(ankDown)}` +
+    ` L ${p(heelBot)}` +
+    ` L ${p(toeBot)}` +
+    ` Q ${p([toeC[0] + u[0] * thick * 0.4, toeC[1] + u[1] * thick * 0.4])} ${p(toeTop)}` +
+    ` L ${p(heelTop)}` +
+    ` L ${p(ankUp)}` +
+    ` L ${p(kneeUp)}` +
+    ` L ${p(kneeUp1)}` +
+    ` L ${p(hipUp)} Z`;
+  return {
+    d, kind: "leg", hip, knee, ankle, footBottomY, planted: false, footPitchDeg: r1(pitchDeg),
+    widths,
+    footPolygon: [heelTop, toeTop, toeBot, heelBot].map(([x, y]) => ({ x: r1(x), y: r1(y) })),
+    sole: {
+      from: { x: r1(heelBot[0]), y: r1(heelBot[1]) },
+      to: { x: r1(toeBot[0]), y: r1(toeBot[1]) },
+      angleDeg: r1(pitchDeg),
+      y: null,
+    },
+    toe: { x: r1(toeC[0]), y: r1(toeC[1]) },
+    heel: { x: r1(heelC[0]), y: r1(heelC[1]) },
+    footDirDeg: r1(pitchDeg),
+  };
+}
+
+// The pre-rework leg: constant limbW end to end, and the foot is
+// the symmetric flare centred on the ankle x, hanging straight
+// down from the ankle with no articulation and no toe direction.
+// Kept as the before-fixture: limb-check.mjs must fail this
+// drawing by name (HOOK_FOOT and LIMB_TAPER). Its foot direction
+// is recorded as 90 degrees (straight down, no forward toe
+// component), which is the geometry the flare actually draws.
+export function legacyLegPath(hip, knee, ankle, footBottomY, limbW, footW) {
+  const r = limbW / 2;
+  const fr = footW / 2;
+  const norm = (a, b) => {
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy) || 1;
+    return [-dy / len, dx / len];
+  };
+  const n1 = norm(hip, knee);
+  const n2 = norm(knee, ankle);
+  const L = (p, n, w) => [p[0] + n[0] * w, p[1] + n[1] * w];
+  const R = (p, n, w) => [p[0] - n[0] * w, p[1] - n[1] * w];
   const hipL = L(hip, n1, r);
   const hipR = R(hip, n1, r);
   const kneeL = L(knee, n1, r);
   const kneeR = R(knee, n1, r);
   const ankL = L(ankle, n2, r);
   const ankR = R(ankle, n2, r);
-  // Foot flare: the foot widens from the ankle to footBottomY.
-  // Foot centre x follows the ankle x; the flat bottom is footW wide.
   const footCx = ankle[0];
   const footTopY = ankle[1] + r * 0.4;
   const footL = [footCx - fr, footBottomY];
@@ -466,7 +611,7 @@ export function legPath(hip, knee, ankle, footBottomY, limbW, footW) {
   const p = (pt) => `${r1(pt[0])},${r1(pt[1])}`;
   const d =
     `M ${p(hipL)}` +
-    ` A ${r1(r)},${r1(r)} 0 0 1 ${p(hipR)}` + // rounded hip top
+    ` A ${r1(r)},${r1(r)} 0 0 1 ${p(hipR)}` +
     ` L ${p(kneeR)}` +
     ` L ${p(ankR)}` +
     ` C ${p([ankR[0] + (footRT[0] - ankR[0]) * 0.7, ankR[1] + 6])},${p([footRT[0], footRT[1] - 8])} ${p(footRT)}` +
@@ -476,7 +621,17 @@ export function legPath(hip, knee, ankle, footBottomY, limbW, footW) {
     ` C ${p([footLT[0], footLT[1] - 8])},${p([ankL[0] + (footLT[0] - ankL[0]) * 0.7, ankL[1] + 6])} ${p(ankL)}` +
     ` L ${p(kneeL)}` +
     ` L ${p(hipL)} Z`;
-  return { d, kind: "leg", hip, knee, ankle, footBottomY };
+  const lifted = footBottomY < ankle[1];
+  return {
+    d, kind: "legacyLeg", hip, knee, ankle, footBottomY,
+    planted: !lifted, footPitchDeg: null,
+    widths: { hip: limbW, knee: limbW, ankle: limbW },
+    footPolygon: [footLT, footRT, footR, footL].map(([x, y]) => ({ x: r1(x), y: r1(y) })),
+    sole: { from: { x: r1(footL[0]), y: r1(footL[1]) }, to: { x: r1(footR[0]), y: r1(footR[1]) }, angleDeg: 0, y: r1(footBottomY) },
+    toe: { x: r1(ankle[0]), y: r1(footBottomY) },
+    heel: { x: r1(ankle[0]), y: r1(ankle[1]) },
+    footDirDeg: 90,
+  };
 }
 
 // Tapered tube along a spine: a filled path whose width follows the

@@ -302,6 +302,7 @@ export function rig(plan, params = {}, pins = null) {
         lifted: 0,
         folded: 0,
         planted: true,
+        footPitchDeg: 0,
         pinned: true,
         reachable: solved.reachable,
       };
@@ -325,6 +326,21 @@ export function rig(plan, params = {}, pins = null) {
     const footY = LAYOUT.footBottomY * U - lift * 0.35 * U;
     const kneeX = hipX + Math.sin(rad) * legLen * 0.5 + side * 0.23 * U * fold;
     const kneeY = hipY + Math.cos(rad) * legLen * 0.5;
+    // Ankle articulation (limb rework, Dec 6, 2026, refs/limbs
+    // R-L1 to R-L3): the foot pitch at the ankle, in degrees,
+    // 0 with the sole flat and horizontal, positive rotating
+    // the toe down and forward. A planted foot (no lift, no
+    // fold) is flat: pitch 0. A folded (sit) foot is flat too:
+    // pitch 0, sole on the ground line. A lifted foot rotates
+    // so its long axis follows the shin: the pitch is the shin
+    // direction (knee to ankle, in screen degrees) clamped to
+    // 10..80, which keeps the foot direction within 45 degrees
+    // of the shin extension for every lift this rig produces
+    // (shin directions 72 to 118 degrees) and keeps the toe
+    // pointing forward (positive x) and down, never back
+    // toward the body.
+    const shinDeg = (Math.atan2(ankleY - kneeY, ankleX - kneeX) * 180) / Math.PI;
+    const footPitchDeg = fold > 0 || lift < 0.05 ? 0 : r1(Math.min(80, Math.max(10, shinDeg)));
     legs[footName] = {
       hip: { x: r1(hipX), y: r1(hipY) },
       knee: { x: r1(kneeX), y: r1(kneeY) },
@@ -333,6 +349,7 @@ export function rig(plan, params = {}, pins = null) {
       lifted: lift,
       folded: fold,
       planted: lift < 0.05,
+      footPitchDeg,
       pinned: false,
       reachable: true,
     };
@@ -350,6 +367,7 @@ export function rig(plan, params = {}, pins = null) {
     x: leg.ankle.x,
     y: leg.footBottomY,
     planted: leg.planted,
+    footPitchDeg: leg.footPitchDeg ?? 0,
     side: name,
     yawDeg: footYawFor({ view: bodyView, side, travelDeg: 0 }),
   }));

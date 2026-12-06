@@ -16,6 +16,7 @@ export {
   earPaths,
   capsulePath,
   legPath,
+  legacyLegPath,
   tubePath,
   tailPath,
   defaultTailSpine,
@@ -34,6 +35,7 @@ export { checkMarkings, checkMarkingCycle, MARKING_CHECK_BARS } from "./marking-
 export { footAt, legacyFoot, footSVGParts, footYawFor, FOOT_RULES } from "./foot.mjs";
 export { checkFoot, checkFootScene, polygonOverlapArea, sitOverlapOutsideJoinZone, FOOT_CHECK_BARS } from "./foot-check.mjs";
 export { renderCharacter, renderScene, move } from "./render.mjs";
+export { checkLimbs, checkLimbScene, LIMB_CHECK_BARS } from "./limb-check.mjs";
 export { checkPose, clashCheck, curvatureSignChanges, footSlip } from "./check.mjs";
 export { inbetween } from "./inbetween.mjs";
 export { validateSmartPrimitive, primitiveToInbetween } from "./smart-primitive.mjs";

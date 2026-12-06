@@ -160,15 +160,19 @@ the weak number.
   splay uses 10 degrees, the middle of the three means. In
   profile the outward angle points out of the screen plane,
   so the projected named yaw is the travel direction itself.
-- R-F6. Sit ankle gap 0.52 of U between ankle centres at
-  full fold. ENGINEERING CHOICE, not a measured rule.
-  EXT-F10 supports only the direction (a small gap between
-  the feet, feet flat and slightly outward in front poses).
-  The value is chosen so the gap exceeds the front foot
-  width (0.437 of U at the B6 ratio), which is what makes
-  the sit overlap bar reachable. No checker bar depends on
-  the exact gap; the bar is overlap 0 outside the 6 px
-  ankle join zone.
+- R-F6. Sit ankle gap between ankle centres at full fold.
+  ENGINEERING CHOICE, not a measured rule. EXT-F10 supports
+  only the direction (a small gap between the feet, feet
+  flat and slightly outward in front poses). The value was
+  0.52 of U until Dec 6, 2026 and is 0.60 of U from the
+  limb rework: refs/limbs R-L4 restates this same choice
+  with a new reason (the widest factory foot is about 0.50
+  of U wide, so 0.52 left about 0.02 of U between the
+  rendered foot outlines, under the owner's 0.05 of U
+  outline gap bar). No checker bar depends on the exact
+  gap; the bars are overlap 0 outside the 6 px ankle join
+  zone and the limb checker's outline gap of at least
+  0.05 of U.
 
 ## Disagreements and limits
 

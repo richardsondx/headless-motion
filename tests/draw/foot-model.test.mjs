@@ -73,8 +73,11 @@ test("F-LEGS-SIT passes after: sit ankles side by side, overlap 0 outside the jo
   assert.equal(res.sitOverlapSqPx, 0);
   // The ankle gap is the named FOOT_RULES gap, not a magic number.
   assert.ok(Math.abs(res.ankleGap - FOOT_RULES.sitAnkleGapU * plan.U) < 0.2, `ankle gap ${res.ankleGap}`);
-  assert.equal(posed.legs.left.ankle.x, -33.3);
-  assert.equal(posed.legs.right.ankle.x, 33.3);
+  // Limb rework (Dec 6, 2026): ankles sit at half the restated
+  // R-F6 gap (0.60 of U, refs/limbs R-L4), so 38.4 at U 128,
+  // not the old 33.3 from the 0.52 gap.
+  assert.equal(posed.legs.left.ankle.x, -38.4);
+  assert.equal(posed.legs.right.ankle.x, 38.4);
 });
 
 test("foot direction error at most 5 degrees in the stand fixture", () => {
@@ -246,7 +249,12 @@ test("clash check: existing behaviour is unchanged for a leg through the trunk a
 });
 
 test("FOOT_RULES keeps the named sit gap and join zone", () => {
-  assert.equal(FOOT_RULES.sitAnkleGapU, 0.52);
+  // Limb rework (Dec 6, 2026): the R-F6 engineering choice was
+  // restated at 0.60 by refs/limbs R-L4, because the widest
+  // factory foot (about 0.50 of U) left only about 0.02 of U
+  // between the rendered sit foot outlines at 0.52, under the
+  // owner's 0.05 outline gap bar.
+  assert.equal(FOOT_RULES.sitAnkleGapU, 0.6);
   assert.equal(FOOT_RULES.joinZonePx, 6);
   assert.equal(FOOT_CHECK_BARS.directionTolDeg, 5);
   assert.equal(FOOT_CHECK_BARS.groundTolPx, 1);

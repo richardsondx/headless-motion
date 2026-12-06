@@ -35,12 +35,18 @@ test("the milo family is the current plan exactly (every legacy size field)", ()
   assert.deepEqual(bodyPlan(128, { family: "milo" }), p);
 });
 
-test("the default milo render is byte-identical to the pre-DV-6 render", () => {
+test("the default milo render is byte-identical to the limb-rework render", () => {
+  // This hash pinned the pre-DV-6 render through DV-6, which
+  // changed no milo pixels. The limb rework (Dec 6, 2026,
+  // Owner Correction 4) changes milo pixels on purpose:
+  // tapered legs and arms, an articulated foot, and a paw at
+  // every hand. The hash now pins THAT render, so any later
+  // silent pixel change still fails here by name.
   const plan = bodyPlan(128);
   const posed = rig(plan, posePreset("stand").params);
   const out = renderCharacter(plan, posed, face(posed.head, posed.view, "neutral"));
   const sha = createHash("sha256").update(out.svg).digest("hex");
-  assert.equal(sha, "9c3b925fc87d628bea3dc7efc6fef20dbeefab51f9f0a9eaf65e50ae3a35bce5");
+  assert.equal(sha, "fe9c2ffde2dd013445403428c8dd4dc1a331a0ee758c724a5e95f9848e4d5407");
 });
 
 test("two families ship, with the stated parameter tables", () => {

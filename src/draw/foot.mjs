@@ -40,10 +40,17 @@
 //   direction. In front view the axis projects downward with
 //   an outward splay: model splay 10 degrees (the Staheli
 //   mean), per side.
-// - R-F6: sit ankle gap 0.52 of U between ankle centres at
-//   full fold. ENGINEERING CHOICE with qualitative support
-//   (R-F4), like R-H5 for the hand. The checker bar is
-//   overlap 0 outside the join zone, not the gap value.
+// - R-F6: sit ankle gap between ankle centres at full fold.
+//   ENGINEERING CHOICE with qualitative support (R-F4), like
+//   R-H5 for the hand. The checker bar is overlap 0 outside
+//   the join zone, not the gap value. Value history: 0.52 of
+//   U until Dec 6, 2026; 0.60 of U from the limb rework
+//   (Owner Correction 4, refs/limbs R-L4, the same R-F6
+//   choice with a new reason): the widest factory foot is
+//   about 0.50 of U wide, so 0.52 left only about 0.02 of U
+//   between the rendered foot outlines, under the owner's
+//   0.05 of U outline gap bar. At 0.60 that outline gap is
+//   about 0.10 of U.
 
 const r1 = (n) => Math.round(n * 10) / 10;
 
@@ -53,7 +60,7 @@ export const FOOT_RULES = Object.freeze({
   heelShare: 0.25, // R-F2: heel quarter, midfoot half, toes quarter.
   widthPerLengthRef: 0.38, // R-F3: reference only, no bar rests on it.
   frontSplayDeg: 10, // R-F5: front-view outward splay, the Staheli mean.
-  sitAnkleGapU: 0.52, // R-F6: ankle-centre gap at full fold, in units of U.
+  sitAnkleGapU: 0.6, // R-F6 as restated by refs/limbs R-L4: ankle-centre gap at full fold, in units of U.
   joinZonePx: 6, // DV-3 amendment: the ankle join zone for the sit fixture.
 });
 
