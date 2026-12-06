@@ -1,0 +1,284 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1100" viewBox="0 0 1160 1100"><rect width="1160" height="1100" fill="#f7f3ea"/><rect x="10" y="10" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="18" y="26" font-family="sans-serif" font-size="12" fill="#000b39">milo · stand</text>
+<g transform="translate(105 44) scale(0.58)"><line x1="-23" y1="60" x2="-23" y2="136.8" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="-23" y1="136.8" x2="-23" y2="213.6" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<polygon points="-50.5,218.4 -48.2,231.5 6.800000000000001,221.9 4.5,208.79999999999998" fill="#f48f34" stroke="#000b39" stroke-width="2"/>
+<line x1="23" y1="60" x2="23" y2="136.8" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="23" y1="136.8" x2="23" y2="213.6" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="30" y2="64.7" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="30" y1="64.7" x2="49.2" y2="112.2" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<circle cx="49.2" cy="112.2" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="200" y="10" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="208" y="26" font-family="sans-serif" font-size="12" fill="#000b39">milo · walk</text>
+<g transform="translate(295 44) scale(0.58)"><line x1="0" y1="60" x2="26.3" y2="132.2" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="26.3" y1="132.2" x2="52.6" y2="204.4" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<polygon points="35.900000000000006,217.6 91.7,217.6 91.7,204.4 35.900000000000006,204.4" fill="#f48f34" stroke="#000b39" stroke-width="2"/>
+<line x1="0" y1="60" x2="19.9" y2="134.2" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="19.9" y1="134.2" x2="19.9" y2="211" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="0" y1="60" x2="0" y2="136.8" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="0" y1="136.8" x2="-6.7" y2="213.3" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="0" y1="60" x2="-19.9" y2="134.2" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="-19.9" y1="134.2" x2="-46.2" y2="206.4" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="30" y2="64.7" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="30" y1="64.7" x2="49.2" y2="112.2" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<circle cx="49.2" cy="112.2" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="390" y="10" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="398" y="26" font-family="sans-serif" font-size="12" fill="#000b39">milo · sit</text>
+<g transform="translate(485 44) scale(0.58)"><line x1="-38.4" y1="60" x2="38.4" y2="60" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="38.4" y1="60" x2="38.4" y2="136.8" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<polygon points="10.899999999999999,132 8.599999999999998,145.10000000000002 63.599999999999994,154.70000000000002 65.9,141.60000000000002" fill="#f48f34" stroke="#000b39" stroke-width="2"/>
+<line x1="38.4" y1="60" x2="115.2" y2="60" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="115.2" y1="60" x2="115.2" y2="136.8" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="64.1" y2="45" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="64.1" y1="45" x2="106" y2="15.6" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<circle cx="106" cy="15.6" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="580" y="10" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="588" y="26" font-family="sans-serif" font-size="12" fill="#000b39">milo · reach</text>
+<g transform="translate(675 44) scale(0.58)"><line x1="-23" y1="60" x2="-23" y2="136.8" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="-23" y1="136.8" x2="-23" y2="213.6" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<polygon points="-39.7,226.79999999999998 16.1,226.79999999999998 16.1,213.6 -39.7,213.6" fill="#f48f34" stroke="#000b39" stroke-width="2"/>
+<line x1="23" y1="60" x2="23" y2="136.8" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="23" y1="136.8" x2="23" y2="213.6" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="76.7" y2="18" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="76.7" y1="18" x2="127.9" y2="18" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<circle cx="127.9" cy="18" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="770" y="10" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="778" y="26" font-family="sans-serif" font-size="12" fill="#000b39">milo · carry</text>
+<g transform="translate(865 44) scale(0.58)"><line x1="-23" y1="60" x2="-23" y2="136.8" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="-23" y1="136.8" x2="-23" y2="213.6" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<polygon points="-39.7,226.79999999999998 16.1,226.79999999999998 16.1,213.6 -39.7,213.6" fill="#f48f34" stroke="#000b39" stroke-width="2"/>
+<line x1="23" y1="60" x2="23" y2="136.8" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="23" y1="136.8" x2="23" y2="213.6" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="48.8" y2="57.9" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="48.8" y1="57.9" x2="93.1" y2="32.3" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<circle cx="93.1" cy="32.3" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="960" y="10" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="968" y="26" font-family="sans-serif" font-size="12" fill="#000b39">milo · wave</text>
+<g transform="translate(1055 74) scale(0.58)"><line x1="-23" y1="60" x2="-23" y2="136.8" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="-23" y1="136.8" x2="-23" y2="213.6" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<polygon points="-39.7,226.79999999999998 16.1,226.79999999999998 16.1,213.6 -39.7,213.6" fill="#f48f34" stroke="#000b39" stroke-width="2"/>
+<line x1="23" y1="60" x2="23" y2="136.8" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="23" y1="136.8" x2="23" y2="213.6" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="44.3" y2="-44.2" stroke="#f48f34" stroke-width="35.8" stroke-linecap="round"/>
+<line x1="44.3" y1="-44.2" x2="39.8" y2="-95.2" stroke="#f48f34" stroke-width="32.2" stroke-linecap="round"/>
+<circle cx="39.8" cy="-95.2" r="23.25" fill="#f48f34" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#f48f34" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="10" y="220" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="18" y="236" font-family="sans-serif" font-size="12" fill="#000b39">pip · stand</text>
+<g transform="translate(105 254) scale(0.58)"><line x1="-20.2" y1="60" x2="-20.2" y2="127.2" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="-20.2" y1="127.2" x2="-20.2" y2="194.4" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<polygon points="-41.7,198.20000000000002 -39.7,209.6 3.3000000000000007,202 1.3000000000000007,190.6" fill="#2f6fd0" stroke="#000b39" stroke-width="2"/>
+<line x1="20.2" y1="60" x2="20.2" y2="127.2" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="20.2" y1="127.2" x2="20.2" y2="194.4" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="28.8" y2="57.6" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="28.8" y1="57.6" x2="45.6" y2="99.1" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<circle cx="45.6" cy="99.1" r="18.2" fill="#2f6fd0" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#2f6fd0" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="200" y="220" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="208" y="236" font-family="sans-serif" font-size="12" fill="#000b39">pip · walk</text>
+<g transform="translate(295 254) scale(0.58)"><line x1="0" y1="60" x2="23" y2="123.1" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="23" y1="123.1" x2="46" y2="186.2" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<polygon points="32.9,197.6 76.6,197.6 76.6,186.2 32.9,186.2" fill="#2f6fd0" stroke="#000b39" stroke-width="2"/>
+<line x1="0" y1="60" x2="17.4" y2="124.9" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="17.4" y1="124.9" x2="17.4" y2="192.1" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<line x1="0" y1="60" x2="0" y2="127.2" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="0" y1="127.2" x2="-5.9" y2="194.1" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<line x1="0" y1="60" x2="-17.4" y2="124.9" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="-17.4" y1="124.9" x2="-40.4" y2="188" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="28.8" y2="57.6" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="28.8" y1="57.6" x2="45.6" y2="99.1" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<circle cx="45.6" cy="99.1" r="18.2" fill="#2f6fd0" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#2f6fd0" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="390" y="220" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="398" y="236" font-family="sans-serif" font-size="12" fill="#000b39">pip · sit</text>
+<g transform="translate(485 254) scale(0.58)"><line x1="-33.6" y1="60" x2="33.6" y2="60" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="33.6" y1="60" x2="33.6" y2="127.2" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<polygon points="12.100000000000001,123.4 10.100000000000001,134.8 53.1,142.4 55.1,131" fill="#2f6fd0" stroke="#000b39" stroke-width="2"/>
+<line x1="33.6" y1="60" x2="100.8" y2="60" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="100.8" y1="60" x2="100.8" y2="127.2" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="58.6" y2="40.4" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="58.6" y1="40.4" x2="95.3" y2="14.7" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<circle cx="95.3" cy="14.7" r="18.2" fill="#2f6fd0" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#2f6fd0" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="580" y="220" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="588" y="236" font-family="sans-serif" font-size="12" fill="#000b39">pip · reach</text>
+<g transform="translate(675 254) scale(0.58)"><line x1="-20.2" y1="60" x2="-20.2" y2="127.2" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="-20.2" y1="127.2" x2="-20.2" y2="194.4" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<polygon points="-33.3,205.8 10.400000000000002,205.8 10.400000000000002,194.4 -33.3,194.4" fill="#2f6fd0" stroke="#000b39" stroke-width="2"/>
+<line x1="20.2" y1="60" x2="20.2" y2="127.2" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="20.2" y1="127.2" x2="20.2" y2="194.4" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="69.6" y2="16.8" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="69.6" y1="16.8" x2="114.4" y2="16.8" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<circle cx="114.4" cy="16.8" r="18.2" fill="#2f6fd0" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#2f6fd0" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="770" y="220" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="778" y="236" font-family="sans-serif" font-size="12" fill="#000b39">pip · carry</text>
+<g transform="translate(865 254) scale(0.58)"><line x1="-20.2" y1="60" x2="-20.2" y2="127.2" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="-20.2" y1="127.2" x2="-20.2" y2="194.4" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<polygon points="-33.3,205.8 10.400000000000002,205.8 10.400000000000002,194.4 -33.3,194.4" fill="#2f6fd0" stroke="#000b39" stroke-width="2"/>
+<line x1="20.2" y1="60" x2="20.2" y2="127.2" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="20.2" y1="127.2" x2="20.2" y2="194.4" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="45.2" y2="51.6" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="45.2" y1="51.6" x2="84" y2="29.2" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<circle cx="84" cy="29.2" r="18.2" fill="#2f6fd0" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#2f6fd0" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="960" y="220" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="968" y="236" font-family="sans-serif" font-size="12" fill="#000b39">pip · wave</text>
+<g transform="translate(1055 284) scale(0.58)"><line x1="-20.2" y1="60" x2="-20.2" y2="127.2" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="-20.2" y1="127.2" x2="-20.2" y2="194.4" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<polygon points="-33.3,205.8 10.400000000000002,205.8 10.400000000000002,194.4 -33.3,194.4" fill="#2f6fd0" stroke="#000b39" stroke-width="2"/>
+<line x1="20.2" y1="60" x2="20.2" y2="127.2" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="20.2" y1="127.2" x2="20.2" y2="194.4" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="41.3" y2="-37.7" stroke="#2f6fd0" stroke-width="28" stroke-linecap="round"/>
+<line x1="41.3" y1="-37.7" x2="37.4" y2="-82.3" stroke="#2f6fd0" stroke-width="25.2" stroke-linecap="round"/>
+<circle cx="37.4" cy="-82.3" r="18.2" fill="#2f6fd0" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#2f6fd0" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="10" y="430" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="18" y="446" font-family="sans-serif" font-size="12" fill="#000b39">bruno · stand</text>
+<g transform="translate(105 464) scale(0.58)"><line x1="-23" y1="60" x2="-23" y2="136.8" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="-23" y1="136.8" x2="-23" y2="213.6" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<polygon points="-45.6,217.6 -43.3,230.7 1.8999999999999986,222.7 -0.3999999999999986,209.6" fill="#7a4a21" stroke="#000b39" stroke-width="2"/>
+<line x1="23" y1="60" x2="23" y2="136.8" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="23" y1="136.8" x2="23" y2="213.6" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="30" y2="64.7" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="30" y1="64.7" x2="49.2" y2="112.2" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<circle cx="49.2" cy="112.2" r="19.1" fill="#7a4a21" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#7a4a21" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="200" y="430" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="208" y="446" font-family="sans-serif" font-size="12" fill="#000b39">bruno · walk</text>
+<g transform="translate(295 464) scale(0.58)"><line x1="0" y1="60" x2="26.3" y2="132.2" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="26.3" y1="132.2" x2="52.6" y2="204.4" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<polygon points="38.8,217.6 84.7,217.6 84.7,204.4 38.8,204.4" fill="#7a4a21" stroke="#000b39" stroke-width="2"/>
+<line x1="0" y1="60" x2="19.9" y2="134.2" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="19.9" y1="134.2" x2="19.9" y2="211" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<line x1="0" y1="60" x2="0" y2="136.8" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="0" y1="136.8" x2="-6.7" y2="213.3" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<line x1="0" y1="60" x2="-19.9" y2="134.2" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="-19.9" y1="134.2" x2="-46.2" y2="206.4" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="30" y2="64.7" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="30" y1="64.7" x2="49.2" y2="112.2" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<circle cx="49.2" cy="112.2" r="19.1" fill="#7a4a21" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#7a4a21" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="390" y="430" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="398" y="446" font-family="sans-serif" font-size="12" fill="#000b39">bruno · sit</text>
+<g transform="translate(485 464) scale(0.58)"><line x1="-38.4" y1="60" x2="38.4" y2="60" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="38.4" y1="60" x2="38.4" y2="136.8" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<polygon points="15.799999999999997,132.8 13.5,145.9 58.7,153.9 61,140.8" fill="#7a4a21" stroke="#000b39" stroke-width="2"/>
+<line x1="38.4" y1="60" x2="115.2" y2="60" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="115.2" y1="60" x2="115.2" y2="136.8" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="64.1" y2="45" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="64.1" y1="45" x2="106" y2="15.6" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<circle cx="106" cy="15.6" r="19.1" fill="#7a4a21" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#7a4a21" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="580" y="430" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="588" y="446" font-family="sans-serif" font-size="12" fill="#000b39">bruno · reach</text>
+<g transform="translate(675 464) scale(0.58)"><line x1="-23" y1="60" x2="-23" y2="136.8" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="-23" y1="136.8" x2="-23" y2="213.6" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<polygon points="-36.8,226.79999999999998 9.100000000000001,226.79999999999998 9.100000000000001,213.6 -36.8,213.6" fill="#7a4a21" stroke="#000b39" stroke-width="2"/>
+<line x1="23" y1="60" x2="23" y2="136.8" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="23" y1="136.8" x2="23" y2="213.6" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="76.7" y2="18" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="76.7" y1="18" x2="127.9" y2="18" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<circle cx="127.9" cy="18" r="19.1" fill="#7a4a21" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#7a4a21" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="770" y="430" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="778" y="446" font-family="sans-serif" font-size="12" fill="#000b39">bruno · carry</text>
+<g transform="translate(865 464) scale(0.58)"><line x1="-23" y1="60" x2="-23" y2="136.8" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="-23" y1="136.8" x2="-23" y2="213.6" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<polygon points="-36.8,226.79999999999998 9.100000000000001,226.79999999999998 9.100000000000001,213.6 -36.8,213.6" fill="#7a4a21" stroke="#000b39" stroke-width="2"/>
+<line x1="23" y1="60" x2="23" y2="136.8" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="23" y1="136.8" x2="23" y2="213.6" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="48.8" y2="57.9" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="48.8" y1="57.9" x2="93.1" y2="32.3" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<circle cx="93.1" cy="32.3" r="19.1" fill="#7a4a21" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#7a4a21" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="960" y="430" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="968" y="446" font-family="sans-serif" font-size="12" fill="#000b39">bruno · wave</text>
+<g transform="translate(1055 494) scale(0.58)"><line x1="-23" y1="60" x2="-23" y2="136.8" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="-23" y1="136.8" x2="-23" y2="213.6" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<polygon points="-36.8,226.79999999999998 9.100000000000001,226.79999999999998 9.100000000000001,213.6 -36.8,213.6" fill="#7a4a21" stroke="#000b39" stroke-width="2"/>
+<line x1="23" y1="60" x2="23" y2="136.8" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="23" y1="136.8" x2="23" y2="213.6" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="44.3" y2="-44.2" stroke="#7a4a21" stroke-width="29.4" stroke-linecap="round"/>
+<line x1="44.3" y1="-44.2" x2="39.8" y2="-95.2" stroke="#7a4a21" stroke-width="26.5" stroke-linecap="round"/>
+<circle cx="39.8" cy="-95.2" r="19.1" fill="#7a4a21" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#7a4a21" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="10" y="640" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="18" y="656" font-family="sans-serif" font-size="12" fill="#000b39">fern · stand</text>
+<g transform="translate(105 674) scale(0.58)"><line x1="-21.6" y1="60" x2="-21.6" y2="132" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="-21.6" y1="132" x2="-21.6" y2="204" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<polygon points="-51.1,209.2 -48.900000000000006,221.4 10.099999999999998,211 7.899999999999999,198.8" fill="#7b4fd0" stroke="#000b39" stroke-width="2"/>
+<line x1="21.6" y1="60" x2="21.6" y2="132" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="21.6" y1="132" x2="21.6" y2="204" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="29.4" y2="61.2" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="29.4" y1="61.2" x2="47.4" y2="105.7" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<circle cx="47.4" cy="105.7" r="24.95" fill="#7b4fd0" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#7b4fd0" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="200" y="640" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="208" y="656" font-family="sans-serif" font-size="12" fill="#000b39">fern · walk</text>
+<g transform="translate(295 674) scale(0.58)"><line x1="0" y1="60" x2="24.6" y2="127.7" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="24.6" y1="127.7" x2="49.2" y2="195.4" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<polygon points="31.200000000000003,207.6 91.1,207.6 91.1,195.4 31.200000000000003,195.4" fill="#7b4fd0" stroke="#000b39" stroke-width="2"/>
+<line x1="0" y1="60" x2="18.6" y2="129.5" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="18.6" y1="129.5" x2="18.6" y2="201.5" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="0" y1="60" x2="0" y2="132" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="0" y1="132" x2="-6.3" y2="203.7" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="0" y1="60" x2="-18.6" y2="129.5" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="-18.6" y1="129.5" x2="-43.2" y2="197.2" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="29.4" y2="61.2" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="29.4" y1="61.2" x2="47.4" y2="105.7" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<circle cx="47.4" cy="105.7" r="24.95" fill="#7b4fd0" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#7b4fd0" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="390" y="640" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="398" y="656" font-family="sans-serif" font-size="12" fill="#000b39">fern · sit</text>
+<g transform="translate(485 674) scale(0.58)"><line x1="-36" y1="60" x2="36" y2="60" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="36" y1="60" x2="36" y2="132" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<polygon points="6.5,126.8 4.300000000000001,139 63.3,149.4 65.5,137.2" fill="#7b4fd0" stroke="#000b39" stroke-width="2"/>
+<line x1="36" y1="60" x2="108" y2="60" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="108" y1="60" x2="108" y2="132" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="61.4" y2="42.7" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="61.4" y1="42.7" x2="100.7" y2="15.2" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<circle cx="100.7" cy="15.2" r="24.95" fill="#7b4fd0" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#7b4fd0" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="580" y="640" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="588" y="656" font-family="sans-serif" font-size="12" fill="#000b39">fern · reach</text>
+<g transform="translate(675 674) scale(0.58)"><line x1="-21.6" y1="60" x2="-21.6" y2="132" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="-21.6" y1="132" x2="-21.6" y2="204" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<polygon points="-39.6,216.2 20.299999999999997,216.2 20.299999999999997,204 -39.6,204" fill="#7b4fd0" stroke="#000b39" stroke-width="2"/>
+<line x1="21.6" y1="60" x2="21.6" y2="132" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="21.6" y1="132" x2="21.6" y2="204" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="73.2" y2="17.4" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="73.2" y1="17.4" x2="121.2" y2="17.4" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<circle cx="121.2" cy="17.4" r="24.95" fill="#7b4fd0" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#7b4fd0" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="770" y="640" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="778" y="656" font-family="sans-serif" font-size="12" fill="#000b39">fern · carry</text>
+<g transform="translate(865 674) scale(0.58)"><line x1="-21.6" y1="60" x2="-21.6" y2="132" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="-21.6" y1="132" x2="-21.6" y2="204" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<polygon points="-39.6,216.2 20.299999999999997,216.2 20.299999999999997,204 -39.6,204" fill="#7b4fd0" stroke="#000b39" stroke-width="2"/>
+<line x1="21.6" y1="60" x2="21.6" y2="132" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="21.6" y1="132" x2="21.6" y2="204" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="47" y2="54.8" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="47" y1="54.8" x2="88.6" y2="30.8" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<circle cx="88.6" cy="30.8" r="24.95" fill="#7b4fd0" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#7b4fd0" stroke="#000b39" stroke-width="2.5"/></g>
+<rect x="960" y="640" width="182" height="202" fill="white" stroke="#000b39" stroke-width="1"/>
+<text x="968" y="656" font-family="sans-serif" font-size="12" fill="#000b39">fern · wave</text>
+<g transform="translate(1055 704) scale(0.58)"><line x1="-21.6" y1="60" x2="-21.6" y2="132" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="-21.6" y1="132" x2="-21.6" y2="204" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<polygon points="-39.6,216.2 20.299999999999997,216.2 20.299999999999997,204 -39.6,204" fill="#7b4fd0" stroke="#000b39" stroke-width="2"/>
+<line x1="21.6" y1="60" x2="21.6" y2="132" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="21.6" y1="132" x2="21.6" y2="204" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<line x1="20" y1="8" x2="42.8" y2="-40.9" stroke="#7b4fd0" stroke-width="38.4" stroke-linecap="round"/>
+<line x1="42.8" y1="-40.9" x2="38.6" y2="-88.7" stroke="#7b4fd0" stroke-width="34.6" stroke-linecap="round"/>
+<circle cx="38.6" cy="-88.7" r="24.95" fill="#7b4fd0" stroke="#000b39" stroke-width="2"/>
+<circle cx="0" cy="-24" r="26" fill="#7b4fd0" stroke="#000b39" stroke-width="2.5"/></g>
+<text x="10" y="872" font-family="sans-serif" font-size="13" fill="#000b39">3x zoom: walk midswing foot (ankle 0 deg, contact none)</text>
+<g transform="translate(60 940) scale(3)"><polygon points="-16.7,13.2 39.1,13.2 39.1,0 -16.7,0" fill="#f48f34" stroke="#000b39" stroke-width="1"/><circle cx="0" cy="0" r="2.5" fill="#000b39"/></g>
+<text x="580" y="872" font-family="sans-serif" font-size="13" fill="#000b39">3x zoom: carry rod grip (4 fingers over the rod, thumb opposite)</text>
+<g transform="translate(710 940) scale(3)"><line x1="-30" y1="7" x2="30" y2="-7" stroke="#000b39" stroke-width="5.7"/><rect x="-25.700000000000003" y="-4.949999999999999" width="10.2" height="19.7" rx="4" fill="#f48f34" stroke="#000b39" stroke-width="0.8" transform="rotate(-13.299999999999997 -20.6 4.9)"/><rect x="-12" y="-8.25" width="10.2" height="19.7" rx="4" fill="#f48f34" stroke="#000b39" stroke-width="0.8" transform="rotate(-13.299999999999997 -6.9 1.6)"/><rect x="1.8000000000000007" y="-11.45" width="10.2" height="19.7" rx="4" fill="#f48f34" stroke="#000b39" stroke-width="0.8" transform="rotate(-13.299999999999997 6.9 -1.6)"/><rect x="15.500000000000002" y="-14.75" width="10.2" height="19.7" rx="4" fill="#f48f34" stroke="#000b39" stroke-width="0.8" transform="rotate(-13.299999999999997 20.6 -4.9)"/><rect x="28.000000000000004" y="-5.050000000000001" width="9.4" height="15.9" rx="4" fill="#fee8b8" stroke="#000b39" stroke-width="0.8" transform="rotate(-13.299999999999997 32.7 2.9)"/></g></svg>

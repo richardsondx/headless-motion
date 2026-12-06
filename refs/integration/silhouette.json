@@ -1,0 +1,170 @@
+[
+ {
+  "character": "milo",
+  "pose": "stand",
+  "family": "milo",
+  "widthU": 1.308,
+  "limbRatio": 0.28
+ },
+ {
+  "character": "milo",
+  "pose": "walk",
+  "family": "milo",
+  "widthU": 1.226,
+  "limbRatio": 0.28
+ },
+ {
+  "character": "milo",
+  "pose": "sit",
+  "family": "milo",
+  "widthU": 1.805,
+  "limbRatio": 0.28
+ },
+ {
+  "character": "milo",
+  "pose": "reach",
+  "family": "milo",
+  "widthU": 2.817,
+  "limbRatio": 0.28
+ },
+ {
+  "character": "milo",
+  "pose": "carry",
+  "family": "milo",
+  "widthU": 1.301,
+  "limbRatio": 0.28
+ },
+ {
+  "character": "milo",
+  "pose": "wave",
+  "family": "milo",
+  "widthU": 2.214,
+  "limbRatio": 0.28
+ },
+ {
+  "character": "pip",
+  "pose": "stand",
+  "family": "milo",
+  "widthU": 1.279,
+  "limbRatio": 0.25
+ },
+ {
+  "character": "pip",
+  "pose": "walk",
+  "family": "milo",
+  "widthU": 1.196,
+  "limbRatio": 0.25
+ },
+ {
+  "character": "pip",
+  "pose": "sit",
+  "family": "milo",
+  "widthU": 1.776,
+  "limbRatio": 0.25
+ },
+ {
+  "character": "pip",
+  "pose": "reach",
+  "family": "milo",
+  "widthU": 2.788,
+  "limbRatio": 0.25
+ },
+ {
+  "character": "pip",
+  "pose": "carry",
+  "family": "milo",
+  "widthU": 1.271,
+  "limbRatio": 0.25
+ },
+ {
+  "character": "pip",
+  "pose": "wave",
+  "family": "milo",
+  "widthU": 2.186,
+  "limbRatio": 0.25
+ },
+ {
+  "character": "bruno",
+  "pose": "stand",
+  "family": "heavy",
+  "widthU": 1.258,
+  "limbRatio": 0.23
+ },
+ {
+  "character": "bruno",
+  "pose": "walk",
+  "family": "heavy",
+  "widthU": 1.176,
+  "limbRatio": 0.23
+ },
+ {
+  "character": "bruno",
+  "pose": "sit",
+  "family": "heavy",
+  "widthU": 1.755,
+  "limbRatio": 0.23
+ },
+ {
+  "character": "bruno",
+  "pose": "reach",
+  "family": "heavy",
+  "widthU": 2.767,
+  "limbRatio": 0.23
+ },
+ {
+  "character": "bruno",
+  "pose": "carry",
+  "family": "heavy",
+  "widthU": 1.251,
+  "limbRatio": 0.23
+ },
+ {
+  "character": "bruno",
+  "pose": "wave",
+  "family": "heavy",
+  "widthU": 2.164,
+  "limbRatio": 0.23
+ },
+ {
+  "character": "fern",
+  "pose": "stand",
+  "family": "milo",
+  "widthU": 1.348,
+  "limbRatio": 0.32
+ },
+ {
+  "character": "fern",
+  "pose": "walk",
+  "family": "milo",
+  "widthU": 1.265,
+  "limbRatio": 0.32
+ },
+ {
+  "character": "fern",
+  "pose": "sit",
+  "family": "milo",
+  "widthU": 1.846,
+  "limbRatio": 0.32
+ },
+ {
+  "character": "fern",
+  "pose": "reach",
+  "family": "milo",
+  "widthU": 2.858,
+  "limbRatio": 0.32
+ },
+ {
+  "character": "fern",
+  "pose": "carry",
+  "family": "milo",
+  "widthU": 1.342,
+  "limbRatio": 0.32
+ },
+ {
+  "character": "fern",
+  "pose": "wave",
+  "family": "milo",
+  "widthU": 2.255,
+  "limbRatio": 0.32
+ }
+]
