@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="924" viewBox="0 0 860 924">
+<rect width="860" height="924" fill="#f4f1ea"/>
+<g>
+  <rect x="20" y="16" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="30" y="36" font-family="sans-serif" font-size="13" fill="#20303a">stand, pair</text>
+  <text x="30" y="54" font-family="sans-serif" font-size="11" fill="#5a6a72">knee 0 deg, taper 1.00 to 0.80</text>
+  <line x1="28" y1="196" x2="208" y2="196" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(103.74 196) scale(0.62) translate(0 -153.6)"><polygon points="-23.0,-17.9 -40.9,0.0 -40.4,25.6 -39.6,51.2 -39.1,76.8 -38.5,102.4 -37.9,128.0 -37.3,153.6 -8.7,153.6 -8.2,128.0 -7.4,102.4 -6.9,76.8 -6.4,51.2 -5.6,25.6 -5.1,0.0 -23.0,-17.9" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="-23" cy="76.8" r="4" fill="#fc978e"/></g><g transform="translate(132.26 196) scale(0.62) translate(0 -153.6)"><polygon points="23.0,-17.9 5.1,0.0 5.6,25.6 6.4,51.2 6.9,76.8 7.4,102.4 8.2,128.0 8.7,153.6 37.3,153.6 37.9,128.0 38.5,102.4 39.1,76.8 39.6,51.2 40.4,25.6 40.9,0.0 23.0,-17.9" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="23" cy="76.8" r="4" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="228" y="16" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="238" y="36" font-family="sans-serif" font-size="13" fill="#20303a">sit, fold</text>
+  <text x="238" y="54" font-family="sans-serif" font-size="11" fill="#5a6a72">knee 90 deg, thigh flat, shin down</text>
+  <line x1="236" y1="196" x2="416" y2="196" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(288 196) scale(0.62) translate(-115.2 -76.8)"><polygon points="20.5,0.0 38.4,17.9 64.0,17.4 89.6,16.6 103.8,11.4 99.7,25.6 100.4,51.2 100.9,76.8 129.5,76.8 130.1,51.2 130.8,25.6 126.6,-11.4 89.6,-16.6 64.0,-17.4 38.4,-17.9 20.5,0.0" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="115.2" cy="0" r="4" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="436" y="16" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="446" y="36" font-family="sans-serif" font-size="13" fill="#20303a">kneel, on heels</text>
+  <text x="446" y="54" font-family="sans-serif" font-size="11" fill="#5a6a72">knee 135 deg, shin flat back</text>
+  <line x1="444" y1="196" x2="624" y2="196" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(534 196) scale(0.62) translate(-54.3 -54.3)"><polygon points="-12.7,-12.7 -12.7,12.7 5.8,30.4 24.4,48.0 39.4,48.1 28.7,38.8 3.1,39.4 -22.5,40.0 -22.5,68.6 3.1,69.1 28.7,69.8 69.2,60.5 48.0,24.4 30.4,5.8 12.7,-12.7 -12.7,-12.7" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="54.3" cy="54.3" r="4" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="20" y="242" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="30" y="262" font-family="sans-serif" font-size="13" fill="#20303a">walk, initial-contact</text>
+  <text x="30" y="280" font-family="sans-serif" font-size="11" fill="#5a6a72">hip 20 deg, knee 0 deg</text>
+  <line x1="28" y1="422" x2="208" y2="422" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(98 422) scale(0.62) translate(0 -144.4)"><polygon points="-6.1,-16.8 -16.8,6.1 -7.5,30.0 1.9,53.9 11.2,77.7 20.4,101.6 29.9,125.4 39.2,149.3 66.0,139.5 57.8,115.3 49.7,90.9 41.4,66.7 33.2,42.5 25.1,18.1 16.8,-6.1 -6.1,-16.8" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="26.3" cy="72.2" r="4" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="228" y="242" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="238" y="262" font-family="sans-serif" font-size="13" fill="#20303a">walk, loading-response</text>
+  <text x="238" y="280" font-family="sans-serif" font-size="11" fill="#5a6a72">hip 15 deg, knee 15 deg</text>
+  <line x1="236" y1="422" x2="416" y2="422" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(306 422) scale(0.62) translate(0 -151)"><polygon points="-4.6,-17.3 -17.3,4.6 -10.1,29.2 -2.8,53.8 3.9,76.3 4.3,99.8 5.0,125.4 5.6,151.0 34.2,151.0 34.8,125.4 35.5,99.8 35.9,72.1 29.4,45.2 23.4,20.2 17.3,-4.6 -4.6,-17.3" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="19.9" cy="74.2" r="4" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="436" y="242" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="446" y="262" font-family="sans-serif" font-size="13" fill="#20303a">walk, midstance</text>
+  <text x="446" y="280" font-family="sans-serif" font-size="11" fill="#5a6a72">hip 0 deg, knee 5 deg</text>
+  <line x1="444" y1="422" x2="624" y2="422" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(514 422) scale(0.62) translate(0 -153.3)"><polygon points="0.0,-17.9 -17.9,0.0 -17.4,25.6 -16.6,51.2 -16.1,76.1 -17.7,100.9 -19.3,126.5 -20.9,152.1 7.5,154.5 10.3,129.1 13.3,103.6 16.1,77.5 16.6,51.2 17.4,25.6 17.9,0.0 0.0,-17.9" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="0" cy="76.8" r="4" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="644" y="242" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="654" y="262" font-family="sans-serif" font-size="13" fill="#20303a">walk, terminal-stance</text>
+  <text x="654" y="280" font-family="sans-serif" font-size="11" fill="#5a6a72">hip -15 deg, knee 5 deg</text>
+  <line x1="652" y1="422" x2="832" y2="422" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(722 422) scale(0.62) translate(0 -146.4)"><polygon points="4.6,-17.3 -17.3,-4.6 -23.4,20.2 -29.4,45.2 -35.3,69.4 -43.3,92.9 -51.4,117.3 -59.6,141.5 -32.8,151.3 -23.5,127.4 -14.0,103.6 -4.5,79.0 2.8,53.8 10.1,29.2 17.3,4.6 4.6,-17.3" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="-19.9" cy="74.2" r="4" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="20" y="464" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="30" y="484" font-family="sans-serif" font-size="13" fill="#20303a">walk, pre-swing</text>
+  <text x="30" y="502" font-family="sans-serif" font-size="11" fill="#5a6a72">hip -5 deg, knee 35 deg</text>
+  <line x1="28" y1="644" x2="208" y2="644" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(98 644) scale(0.62) translate(0 -135.3)"><polygon points="1.6,-17.8 -17.8,-1.6 -19.5,24.0 -21.1,49.6 -21.6,70.3 -35.1,86.1 -51.0,106.2 -67.0,126.1 -45.2,144.5 -28.3,125.3 -11.2,106.1 8.2,82.7 12.1,52.5 15.1,27.0 17.8,1.6 1.6,-17.8" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="-6.7" cy="76.5" r="4" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="228" y="464" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="238" y="484" font-family="sans-serif" font-size="13" fill="#20303a">walk, initial-swing</text>
+  <text x="238" y="502" font-family="sans-serif" font-size="11" fill="#5a6a72">hip 15 deg, knee 60 deg</text>
+  <line x1="236" y1="644" x2="416" y2="644" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(306 644) scale(0.62) translate(0 -128.5)"><polygon points="-4.6,-17.3 -17.3,4.6 -10.1,29.2 -2.8,53.8 4.3,70.0 -9.2,81.3 -26.8,99.9 -44.5,118.4 -24.3,138.6 -5.8,120.9 12.8,103.3 35.5,78.4 29.4,45.2 23.4,20.2 17.3,-4.6 -4.6,-17.3" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="19.9" cy="74.2" r="4" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="436" y="464" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="446" y="484" font-family="sans-serif" font-size="13" fill="#20303a">walk, midswing</text>
+  <text x="446" y="502" font-family="sans-serif" font-size="11" fill="#5a6a72">hip 25 deg, knee 30 deg</text>
+  <line x1="444" y1="644" x2="624" y2="644" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(514 644) scale(0.62) translate(0 -146.1)"><polygon points="-7.6,-16.2 -16.2,7.6 -4.9,30.5 6.6,53.5 16.6,72.4 14.8,93.7 13.2,119.3 11.6,144.9 40.0,147.3 42.8,121.9 45.8,96.4 48.4,66.8 36.8,39.4 26.5,15.8 16.2,-7.6 -7.6,-16.2" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="32.5" cy="69.6" r="4" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="644" y="464" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="654" y="484" font-family="sans-serif" font-size="13" fill="#20303a">walk, terminal-swing</text>
+  <text x="654" y="502" font-family="sans-serif" font-size="11" fill="#5a6a72">hip 25 deg, knee 0 deg</text>
+  <line x1="652" y1="644" x2="832" y2="644" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(722 644) scale(0.62) translate(0 -139.2)"><polygon points="-7.6,-16.2 -16.2,7.6 -4.9,30.5 6.6,53.5 17.9,76.4 29.2,99.4 40.7,122.3 52.0,145.3 78.0,133.1 67.6,109.7 57.4,86.2 47.1,62.8 36.8,39.4 26.5,15.8 16.2,-7.6 -7.6,-16.2" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="32.5" cy="69.6" r="4" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="20" y="686" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="30" y="706" font-family="sans-serif" font-size="13" fill="#20303a">zoom, sit knee</text>
+  <text x="30" y="724" font-family="sans-serif" font-size="11" fill="#5a6a72">3x zoom, knee marked</text>
+  <clipPath id="clip-20"><rect x="24" y="730" width="188" height="162"/></clipPath>
+  <g clip-path="url(#clip-20)"><g transform="translate(118 811) scale(1.8599999999999999) translate(-115.2 0)"><polygon points="20.5,0.0 38.4,17.9 64.0,17.4 89.6,16.6 103.8,11.4 99.7,25.6 100.4,51.2 100.9,76.8 129.5,76.8 130.1,51.2 130.8,25.6 126.6,-11.4 89.6,-16.6 64.0,-17.4 38.4,-17.9 20.5,0.0" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="115.2" cy="0" r="4" fill="#fc978e"/></g></g>
+  </g>
+<g>
+  <rect x="228" y="686" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="238" y="706" font-family="sans-serif" font-size="13" fill="#20303a">zoom, midswing knee</text>
+  <text x="238" y="724" font-family="sans-serif" font-size="11" fill="#5a6a72">3x zoom, knee marked</text>
+  <clipPath id="clip-228"><rect x="232" y="730" width="188" height="162"/></clipPath>
+  <g clip-path="url(#clip-228)"><g transform="translate(326 811) scale(1.8599999999999999) translate(-32.5 -69.6)"><polygon points="-7.6,-16.2 -16.2,7.6 -4.9,30.5 6.6,53.5 16.6,72.4 14.8,93.7 13.2,119.3 11.6,144.9 40.0,147.3 42.8,121.9 45.8,96.4 48.4,66.8 36.8,39.4 26.5,15.8 16.2,-7.6 -7.6,-16.2" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="32.5" cy="69.6" r="4" fill="#fc978e"/></g></g>
+  </g>
+<g>
+  <rect x="436" y="686" width="196" height="210" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="446" y="706" font-family="sans-serif" font-size="13" fill="#20303a">zoom, kneel fold</text>
+  <text x="446" y="724" font-family="sans-serif" font-size="11" fill="#5a6a72">3x zoom, knee marked</text>
+  <clipPath id="clip-436"><rect x="440" y="730" width="188" height="162"/></clipPath>
+  <g clip-path="url(#clip-436)"><g transform="translate(534 811) scale(1.8599999999999999) translate(-54.3 -54.3)"><polygon points="-12.7,-12.7 -12.7,12.7 5.8,30.4 24.4,48.0 39.4,48.1 28.7,38.8 3.1,39.4 -22.5,40.0 -22.5,68.6 3.1,69.1 28.7,69.8 69.2,60.5 48.0,24.4 30.4,5.8 12.7,-12.7 -12.7,-12.7" fill="#f48f34" stroke="#000b39" stroke-width="3"/><circle cx="54.3" cy="54.3" r="4" fill="#fc978e"/></g></g>
+  </g>
+</svg>
