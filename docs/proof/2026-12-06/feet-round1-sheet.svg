@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1116" height="1052" viewBox="0 0 1116 1052">
+<rect width="1116" height="1052" fill="#f4f1ea"/>
+<g>
+  <rect x="20" y="16" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="30" y="36" font-family="sans-serif" font-size="13" fill="#20303a">stand, front</text>
+  <text x="30" y="54" font-family="sans-serif" font-size="11" fill="#5a6a72">ankle 0 deg, contact flat, toe 80 deg</text>
+  <line x1="28" y1="164" x2="274" y2="164" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(141 150.9) scale(1.6)"><polygon points="-27.5,4.8 -25.2,17.9 29.8,8.3 27.5,-4.8" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="0" y1="0" x2="2.3" y2="13.1" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="0" cy="0" r="3.5" fill="#000b39"/><circle cx="2.3" cy="13.1" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="294" y="16" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="304" y="36" font-family="sans-serif" font-size="13" fill="#20303a">stand, three-quarter</text>
+  <text x="304" y="54" font-family="sans-serif" font-size="11" fill="#5a6a72">ankle 0 deg, contact flat, toe 40 deg</text>
+  <line x1="302" y1="164" x2="548" y2="164" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(415 150.9) scale(1.6)"><polygon points="-17.9,21.4 -2.3,34.5 33.5,-8.3 17.9,-21.4" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="0" y1="0" x2="15.6" y2="13.1" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="0" cy="0" r="3.5" fill="#000b39"/><circle cx="15.6" cy="13.1" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="568" y="16" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="578" y="36" font-family="sans-serif" font-size="13" fill="#20303a">stand, profile</text>
+  <text x="578" y="54" font-family="sans-serif" font-size="11" fill="#5a6a72">ankle 0 deg, contact flat, toe 0 deg</text>
+  <line x1="576" y1="164" x2="822" y2="164" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(689 150.9) scale(1.6)"><polygon points="-16.7,13.2 39.1,13.2 39.1,0 -16.7,0" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="-16.7" y1="6.6" x2="39.1" y2="6.6" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-16.7" cy="6.6" r="3.5" fill="#000b39"/><circle cx="39.1" cy="6.6" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="20" y="222" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="30" y="242" font-family="sans-serif" font-size="13" fill="#20303a">walk, initial-contact</text>
+  <text x="30" y="260" font-family="sans-serif" font-size="11" fill="#5a6a72">ankle 0 deg, contact heel, toe 0 deg</text>
+  <line x1="28" y1="370" x2="274" y2="370" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(141 356.9) scale(1.6)"><polygon points="-16.7,13.2 39.1,13.2 39.1,0 -16.7,0" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="-16.7" y1="6.6" x2="39.1" y2="6.6" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-16.7" cy="6.6" r="3.5" fill="#000b39"/><circle cx="39.1" cy="6.6" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="294" y="222" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="304" y="242" font-family="sans-serif" font-size="13" fill="#20303a">walk, loading-response</text>
+  <text x="304" y="260" font-family="sans-serif" font-size="11" fill="#5a6a72">ankle -10 deg, contact flat, toe 10 deg</text>
+  <line x1="302" y1="370" x2="548" y2="370" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(415 356.9) scale(1.6)"><polygon points="-17.6,10.2 37.4,19.9 39.6,6.9 -15.4,-2.8" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="-16.5" y1="3.7" x2="38.5" y2="13.4" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-16.5" cy="3.7" r="3.5" fill="#000b39"/><circle cx="38.5" cy="13.4" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="568" y="222" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="578" y="242" font-family="sans-serif" font-size="13" fill="#20303a">walk, midstance</text>
+  <text x="578" y="260" font-family="sans-serif" font-size="11" fill="#5a6a72">ankle 5 deg, contact flat, toe -5 deg</text>
+  <line x1="576" y1="370" x2="822" y2="370" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(689 356.9) scale(1.6)"><polygon points="-16.1,14.6 39.5,9.7 38.3,-3.3 -17.3,1.6" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="-16.7" y1="8.1" x2="38.9" y2="3.2" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-16.7" cy="8.1" r="3.5" fill="#000b39"/><circle cx="38.9" cy="3.2" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="842" y="222" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="852" y="242" font-family="sans-serif" font-size="13" fill="#20303a">walk, terminal-stance</text>
+  <text x="852" y="260" font-family="sans-serif" font-size="11" fill="#5a6a72">ankle 10 deg, contact forefoot, toe -10 deg</text>
+  <line x1="850" y1="370" x2="1096" y2="370" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(963 356.9) scale(1.6)"><polygon points="-15.4,16 39.6,6.3 37.4,-6.7 -17.6,3" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="-16.5" y1="9.5" x2="38.5" y2="-0.2" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-16.5" cy="9.5" r="3.5" fill="#000b39"/><circle cx="38.5" cy="-0.2" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="20" y="424" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="30" y="444" font-family="sans-serif" font-size="13" fill="#20303a">walk, pre-swing</text>
+  <text x="30" y="462" font-family="sans-serif" font-size="11" fill="#5a6a72">ankle -20 deg, contact toe, toe 20 deg</text>
+  <line x1="28" y1="572" x2="274" y2="572" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(141 558.9) scale(1.6)"><polygon points="-17.9,7.1 34.5,26.2 38.9,13.8 -13.5,-5.3" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="-15.7" y1="0.9" x2="36.7" y2="20" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-15.7" cy="0.9" r="3.5" fill="#000b39"/><circle cx="36.7" cy="20" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="294" y="424" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="304" y="444" font-family="sans-serif" font-size="13" fill="#20303a">walk, initial-swing</text>
+  <text x="304" y="462" font-family="sans-serif" font-size="11" fill="#5a6a72">ankle -10 deg, contact none, toe 10 deg</text>
+  <line x1="302" y1="572" x2="548" y2="572" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(415 558.9) scale(1.6)"><polygon points="-17.6,10.2 37.4,19.9 39.6,6.9 -15.4,-2.8" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="-16.5" y1="3.7" x2="38.5" y2="13.4" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-16.5" cy="3.7" r="3.5" fill="#000b39"/><circle cx="38.5" cy="13.4" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="568" y="424" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="578" y="444" font-family="sans-serif" font-size="13" fill="#20303a">walk, midswing</text>
+  <text x="578" y="462" font-family="sans-serif" font-size="11" fill="#5a6a72">ankle 0 deg, contact none, toe 0 deg</text>
+  <line x1="576" y1="572" x2="822" y2="572" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(689 558.9) scale(1.6)"><polygon points="-16.7,13.2 39.1,13.2 39.1,0 -16.7,0" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="-16.7" y1="6.6" x2="39.1" y2="6.6" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-16.7" cy="6.6" r="3.5" fill="#000b39"/><circle cx="39.1" cy="6.6" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="842" y="424" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="852" y="444" font-family="sans-serif" font-size="13" fill="#20303a">walk, terminal-swing</text>
+  <text x="852" y="462" font-family="sans-serif" font-size="11" fill="#5a6a72">ankle 0 deg, contact none, toe 0 deg</text>
+  <line x1="850" y1="572" x2="1096" y2="572" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(963 558.9) scale(1.6)"><polygon points="-16.7,13.2 39.1,13.2 39.1,0 -16.7,0" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="-16.7" y1="6.6" x2="39.1" y2="6.6" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-16.7" cy="6.6" r="3.5" fill="#000b39"/><circle cx="39.1" cy="6.6" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="20" y="640" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="30" y="660" font-family="sans-serif" font-size="13" fill="#20303a">sit, Milo pair</text>
+  <text x="30" y="678" font-family="sans-serif" font-size="11" fill="#5a6a72">gap 0.2 of U, both flat</text>
+  <line x1="28" y1="788" x2="274" y2="788" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(99 774.9) scale(1.6)"><polygon points="-27.5,-4.8 -29.8,8.3 25.2,17.9 27.5,4.8" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="0" y1="0" x2="-2.3" y2="13.1" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="0" cy="0" r="3.5" fill="#000b39"/><circle cx="-2.3" cy="13.1" r="3.5" fill="#fc978e"/></g><g transform="translate(203 774.9) scale(1.6)"><polygon points="-27.5,4.8 -25.2,17.9 29.8,8.3 27.5,-4.8" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="0" y1="0" x2="2.3" y2="13.1" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="0" cy="0" r="3.5" fill="#000b39"/><circle cx="2.3" cy="13.1" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="294" y="640" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="304" y="660" font-family="sans-serif" font-size="13" fill="#20303a">sit, fern pair</text>
+  <text x="304" y="678" font-family="sans-serif" font-size="11" fill="#5a6a72">gap 0.1 of U, both flat</text>
+  <line x1="302" y1="788" x2="548" y2="788" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(373 775.8) scale(1.6)"><polygon points="-29.5,-5.2 -31.7,7 27.3,17.4 29.5,5.2" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="0" y1="0" x2="-2.2" y2="12.2" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="0" cy="0" r="3.5" fill="#000b39"/><circle cx="-2.2" cy="12.2" r="3.5" fill="#fc978e"/></g><g transform="translate(477 775.8) scale(1.6)"><polygon points="-29.5,5.2 -27.3,17.4 31.7,7 29.5,-5.2" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="0" y1="0" x2="2.2" y2="12.2" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="0" cy="0" r="3.5" fill="#000b39"/><circle cx="2.2" cy="12.2" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="568" y="640" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="578" y="660" font-family="sans-serif" font-size="13" fill="#20303a">step up, Milo</text>
+  <text x="578" y="678" font-family="sans-serif" font-size="11" fill="#5a6a72">lead +20 deg flat on step, trail -14 deg toe</text>
+  <line x1="576" y1="788" x2="822" y2="788" stroke="#8a9a92" stroke-width="2"/>
+  <rect x="686" y="743" width="136" height="45" fill="#e8e2d4" stroke="#c9c2b4"/><g transform="translate(635 774.9) scale(1.6)"><polygon points="-17.8,9 36.3,22.4 39.5,9.6 -14.6,-3.8" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="-16.2" y1="2.6" x2="37.9" y2="16" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-16.2" cy="2.6" r="3.5" fill="#000b39"/><circle cx="37.9" cy="16" r="3.5" fill="#fc978e"/></g><g transform="translate(727 729.9) scale(1.6)"><polygon points="-16.7,13.2 39.1,13.2 39.1,0 -16.7,0" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="-16.7" y1="6.6" x2="39.1" y2="6.6" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-16.7" cy="6.6" r="3.5" fill="#000b39"/><circle cx="39.1" cy="6.6" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="20" y="846" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="30" y="866" font-family="sans-serif" font-size="13" fill="#20303a">zoom 3x: walk pre-swing foot</text>
+  <text x="30" y="884" font-family="sans-serif" font-size="11" fill="#5a6a72">ankle -20 deg, contact toe</text>
+  <line x1="28" y1="994" x2="274" y2="994" stroke="#8a9a92" stroke-width="2"/>
+  <clipPath id="zclip0"><rect x="22" y="890" width="258" height="144"/></clipPath><g clip-path="url(#zclip0)"><g transform="translate(141 980.9) scale(3.2)"><polygon points="-17.9,7.1 34.5,26.2 38.9,13.8 -13.5,-5.3" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="-15.7" y1="0.9" x2="36.7" y2="20" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-15.7" cy="0.9" r="3.5" fill="#000b39"/><circle cx="36.7" cy="20" r="3.5" fill="#fc978e"/></g></g>
+  </g>
+<g>
+  <rect x="294" y="846" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="304" y="866" font-family="sans-serif" font-size="13" fill="#20303a">zoom panel: sit feet</text>
+  <text x="304" y="884" font-family="sans-serif" font-size="11" fill="#5a6a72">gap 0.2 of U</text>
+  <line x1="302" y1="994" x2="548" y2="994" stroke="#8a9a92" stroke-width="2"/>
+  <g transform="translate(373 980.9) scale(1.6)"><polygon points="-27.5,-4.8 -29.8,8.3 25.2,17.9 27.5,4.8" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="0" y1="0" x2="-2.3" y2="13.1" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="0" cy="0" r="3.5" fill="#000b39"/><circle cx="-2.3" cy="13.1" r="3.5" fill="#fc978e"/></g><g transform="translate(477 980.9) scale(1.6)"><polygon points="-27.5,4.8 -25.2,17.9 29.8,8.3 27.5,-4.8" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="0" y1="0" x2="2.3" y2="13.1" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="0" cy="0" r="3.5" fill="#000b39"/><circle cx="2.3" cy="13.1" r="3.5" fill="#fc978e"/></g>
+  </g>
+<g>
+  <rect x="568" y="846" width="262" height="190" fill="#ffffff" stroke="#c9c2b4"/>
+  <text x="578" y="866" font-family="sans-serif" font-size="13" fill="#20303a">zoom 3x: step-up lead foot</text>
+  <text x="578" y="884" font-family="sans-serif" font-size="11" fill="#5a6a72">ankle 20 deg, contact flat-on-step</text>
+  <line x1="576" y1="994" x2="822" y2="994" stroke="#8a9a92" stroke-width="2"/>
+  <clipPath id="zclip1"><rect x="570" y="890" width="258" height="144"/></clipPath><g clip-path="url(#zclip1)"><g transform="translate(689 980.9) scale(3.2)"><polygon points="-16.7,13.2 39.1,13.2 39.1,0 -16.7,0" fill="#f48f34" stroke="#000b39" stroke-width="3"/><line x1="-16.7" y1="6.6" x2="39.1" y2="6.6" stroke="#000b39" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-16.7" cy="6.6" r="3.5" fill="#000b39"/><circle cx="39.1" cy="6.6" r="3.5" fill="#fc978e"/></g></g>
+  </g>
+</svg>
