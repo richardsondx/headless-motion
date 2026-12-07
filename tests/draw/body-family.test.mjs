@@ -42,11 +42,16 @@ test("the default milo render is byte-identical to the limb-rework render", () =
   // tapered legs and arms, an articulated foot, and a paw at
   // every hand. The hash now pins THAT render, so any later
   // silent pixel change still fails here by name.
+  // Dec 6, 2026, Round 5 rework (Owner Correction 6): the ear
+  // paths now carry a data-ear attribute so the identity
+  // checker can count ears in the SVG. The attribute draws no
+  // pixel; the hash moves for the attribute only and now pins
+  // the attributed render.
   const plan = bodyPlan(128);
   const posed = rig(plan, posePreset("stand").params);
   const out = renderCharacter(plan, posed, face(posed.head, posed.view, "neutral"));
   const sha = createHash("sha256").update(out.svg).digest("hex");
-  assert.equal(sha, "fe9c2ffde2dd013445403428c8dd4dc1a331a0ee758c724a5e95f9848e4d5407");
+  assert.equal(sha, "67e07b39df20d64613b18dc0605000f4aa3c73d808ae6eaa9f3451ac2455d71d");
 });
 
 test("two families ship, with the stated parameter tables", () => {

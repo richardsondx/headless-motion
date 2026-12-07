@@ -70,6 +70,17 @@ export const POSE_PRESETS = Object.freeze({
     params: { headTurn: 0, headTilt: 0.5, bodyLean: 0.5, bodyTurn: 0, armRaiseL: 0, armRaiseR: 1, armSwingL: 0.5, armSwingR: 0.5, legLiftL: 0, legLiftR: 0, legFold: 0, squashStretch: 0.5, mouthOpen: 0.6, eyeClose: 0, tailCurl: 0.5 },
     note: "Raised arm waves, head level, weight even.",
   },
+  // Added Dec 6, 2026 for the Round 5 rework (Owner Correction
+  // 6): the integration poses reach and carry had no rig preset,
+  // so the real pipeline could not pose them at all.
+  reach: {
+    params: { headTurn: 0.55, headTilt: 0.5, bodyLean: 0.65, bodyTurn: 0.3, armRaiseL: 0, armRaiseR: 0.9, armSwingL: 0.5, armSwingR: 0.65, legLiftL: 0, legLiftR: 0, legFold: 0, squashStretch: 0.5, mouthOpen: 0, eyeClose: 0, tailCurl: 0.5 },
+    note: "Right arm raised and swung forward in a reach, head and body turned partway toward the reaching hand, weight even.",
+  },
+  carry: {
+    params: { headTurn: 0.3, headTilt: 0.5, bodyLean: 0.6, bodyTurn: 0.15, armRaiseL: 0.5, armRaiseR: 0.5, armSwingL: 0.62, armSwingR: 0.62, legLiftL: 0, legLiftR: 0, legFold: 0, squashStretch: 0.5, mouthOpen: 0, eyeClose: 0, tailCurl: 0.5 },
+    note: "Both arms raised halfway and swung forward, elbows bent under a held load, head turned partway, weight even.",
+  },
   // Same gait phase as walk (left leg up, right leg planted) so a
   // blend between walk and run never smears the feet: both presets
   // agree on which foot is up. Run is bigger in every number.
