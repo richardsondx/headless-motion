@@ -10,7 +10,7 @@
 //   walkTo {to:{x,y}, gait:"walk"|"run", energy:0..1}
 //   gesture {pose:"point"|"wave"|"present"|"shrug"|"up"|"cheer"|"stop"|"hold"|"hips", arm:"left"|"right"|"both"}
 //   react {emotion:"laugh"|"cry"|"surprise", intensity:0..1, hold?}
-//   face {expression:"neutral"|"happy"|"surprised"|"sleepy"}
+//   face {expression:"neutral"|"happy"|"sad"|"angry"|"scared"|"surprised"|"sleepy"|"proud"|"embarrassed"|"thinking"}
 //   look_at {target:{x,y}|instanceId}
 //   hop {}
 //   turn_around {degrees:180}
@@ -58,7 +58,9 @@ export const GESTURE_POSES = Object.freeze([
   "hips",
 ]);
 
-export const FACE_EXPRESSIONS = Object.freeze(["neutral", "happy", "surprised", "sleepy"]);
+// The full face.mjs EXPRESSIONS set (item 4, Dec 7, 2026): the
+// validator accepts every expression the draw layer can draw.
+export const FACE_EXPRESSIONS = Object.freeze(["neutral", "happy", "sad", "angry", "scared", "surprised", "sleepy", "proud", "embarrassed", "thinking"]);
 export const REACT_EMOTIONS = Object.freeze(["laugh", "cry", "surprise"]);
 export const POSE_NAMES = Object.freeze(["sit", "stand", "idle"]);
 export const GAITS = Object.freeze(["walk", "run"]);

@@ -48,6 +48,14 @@ export const EXPRESSIONS = Object.freeze({
   angry: { eyes: "dots", mouth: "flat", brows: "angry" },
   scared: { eyes: "wide", mouth: "o", brows: "scared", mouthScale: 0.55 },
   thinking: { eyes: "dots", mouth: "flat", brows: "thinking", mouthDX: 0.04 },
+  // Item 4 (Dec 7, 2026): the set grows from 8 to 10, the full
+  // backlog list. proud is a smile under high, slightly arched
+  // brows; embarrassed is closed eyes and a flat mouth under
+  // worried brows whose inner ends rise. Each differs from every
+  // other entry by a mark shape change or a mark move of at least
+  // 0.02H under the same EXPRESSION_DISTINCT measure.
+  proud: { eyes: "dots", mouth: "smile", brows: "proud" },
+  embarrassed: { eyes: "closed", mouth: "flat", brows: "embarrassed" },
 });
 
 // Brow geometry per brow style, as fractions of head width H.
@@ -59,6 +67,8 @@ export const BROW_STYLES = Object.freeze({
   sad: { dy: -0.085, tiltInner: -0.03 },
   angry: { dy: -0.075, tiltInner: 0.032 },
   thinking: { dy: -0.1, tiltInner: 0, asym: -0.035 },
+  proud: { dy: -0.12, tiltInner: 0.012 },
+  embarrassed: { dy: -0.095, tiltInner: -0.045 },
 });
 
 // Mouth types face() can draw, and the only mouthShape values a

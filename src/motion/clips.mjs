@@ -42,15 +42,14 @@
 //   - walk legLift 0.6, run legLift 0.85, run mouthOpen 0.4:
 //     src/draw/rig.mjs POSE_PRESETS walk/run.
 //   - point target (0.86, -0.32): src/rig/arm-poses.mjs ARM_POSES.point.
-//   - face expressions: src/draw/face.mjs EXPRESSIONS
-//     (neutral/happy/surprised/sleepy only).
+//   - face expressions: src/draw/face.mjs EXPRESSIONS (the full
+//     10-expression set since item 4, Dec 7, 2026).
 //
-// KNOWN GAP (honest, not invented): there is no "sad"/"cry" expression
-// in src/draw/face.mjs EXPRESSIONS, and the character fixtures list
-// "sad" only as a name, with no mouth/eye geometry. The cry clip
-// therefore uses expression "neutral" plus mouthOpen/eyeClose values;
-// a real sad face needs a face-module addition, not a number invented
-// here. See the cry clip's `notes`.
+// NOTE (corrected Dec 7, 2026): "sad" does exist in face.mjs
+// EXPRESSIONS (added in DV-1), but there is still no dedicated
+// "cry" expression. The cry clip keeps its original design: it
+// uses expression "neutral" plus mouthOpen/eyeClose values to
+// carry the cry. See the cry clip's `notes`.
 
 import { ARM_POSES } from "../rig/arm-poses.mjs";
 import { solveArmPose } from "../rig/ik.mjs";
@@ -378,10 +377,9 @@ const laugh = makeClip({
 
 // ----------------------------------------------------------------- cry
 // One-shot 48f. Face + body only; arms stay free (no `arms` field).
-// GAP: no "sad"/"cry" expression exists in src/draw/face.mjs
-// EXPRESSIONS (neutral/happy/surprised/sleepy only), so the clip uses
-// expression "neutral" with mouthOpen/eyeClose carrying the cry. Do
-// not invent a sad face geometry here.
+// NOTE: "sad" exists in src/draw/face.mjs EXPRESSIONS, but there
+// is no dedicated "cry" expression, so the clip keeps expression
+// "neutral" with mouthOpen/eyeClose carrying the cry.
 const cry = makeClip({
   id: "cry",
   loop: false,
@@ -392,7 +390,7 @@ const cry = makeClip({
     { foot: "right", contact: [0, 1] },
   ],
   notes:
-    "GAP: no sad/cry expression in face.mjs EXPRESSIONS; sample uses expression neutral + mouthOpen 0.5 / eyeClose 0.6 at peak. Derived: slow envelope (rise 0-0.25, hold to 0.75, fall); head bows 12deg, lean 6deg forward.",
+    "NOTE: sad exists in face.mjs EXPRESSIONS but there is no dedicated cry expression; sample uses expression neutral + mouthOpen 0.5 / eyeClose 0.6 at peak. Derived: slow envelope (rise 0-0.25, hold to 0.75, fall); head bows 12deg, lean 6deg forward.",
   sample(p) {
     const e = p < 0.25 ? p / 0.25 : p < 0.75 ? 1 : 1 - (p - 0.75) / 0.25;
     return {

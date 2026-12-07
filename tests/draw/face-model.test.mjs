@@ -1,4 +1,5 @@
-// DV-1 face model tests: the turn band table, the 8 expressions,
+// DV-1 face model tests: the turn band table, the expressions
+// (8 from DV-1, 10 since item 4, Dec 7, 2026),
 // gaze, eye placement, and fixture F-EYE-085 (fails before, passes
 // after). The checker is src/draw/face-check.mjs; this file also
 // proves the checker can fail, by feeding it broken models.
@@ -10,9 +11,10 @@ import { checkFaceModel } from "../../src/draw/face-check.mjs";
 
 const head = { cx: 197, cy: 270, w: 217, h: 216 };
 
-test("the expression set holds 8 expressions", () => {
+test("the expression set holds 10 expressions", () => {
+  // Item 4 (Dec 7, 2026): proud and embarrassed join the DV-1 eight.
   assert.deepEqual(Object.keys(EXPRESSIONS).sort(), [
-    "angry", "happy", "neutral", "sad", "scared", "sleepy", "surprised", "thinking",
+    "angry", "embarrassed", "happy", "neutral", "proud", "sad", "scared", "sleepy", "surprised", "thinking",
   ]);
 });
 
@@ -78,9 +80,9 @@ test("the checker fails a model whose far eye vanishes at 0.85", () => {
   assert.ok(r.findings.some((x) => x.fault === "FAR_EYE_AREA"), JSON.stringify(r.findings.slice(0, 3)));
 });
 
-test("the checker passes the real model: 21 samples x 8 expressions", () => {
+test("the checker passes the real model: 21 samples x 10 expressions", () => {
   const r = checkFaceModel(head);
-  assert.equal(r.samples, 21 * 8);
+  assert.equal(r.samples, 21 * 10);
   assert.deepEqual(r.findings, []);
   assert.equal(r.ok, true);
 });

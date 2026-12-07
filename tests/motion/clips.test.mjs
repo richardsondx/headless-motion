@@ -185,8 +185,9 @@ test("laugh/cry/surprise own face + body only — arms stay free", () => {
   }
   assert.equal(clip("laugh").sample(0.5).face.expression, "happy");
   assert.equal(clip("surprise").sample(0.25).face.expression, "surprised");
-  // Cry gap: no sad expression exists in face.mjs, so the clip uses
-  // neutral + mouth/eye values (see clips.mjs cry notes).
+  // Cry: sad exists in face.mjs, but there is no dedicated cry
+  // expression, so the clip uses neutral + mouth/eye values
+  // (see clips.mjs cry notes).
   assert.equal(clip("cry").sample(0.5).face.expression, "neutral");
 });
 
@@ -397,5 +398,8 @@ test("primitive: camera cut/pan/zoom, beat windows, contact, face", () => {
     head: { tiltDeg: 0, turn: 0, expression: "happy" },
   });
   assert.equal(face("happy", 0).face.mouthOpen, 0);
-  assert.throws(() => face("sad", 1), /UNKNOWN_EXPRESSION/);
+  // Item 4 (Dec 7, 2026): sad is a real expression now, so the
+  // unknown-expression case uses a name outside the 10-set.
+  assert.deepEqual(face("sad", 1).face, { expression: "sad", mouthOpen: 0, eyeClose: 0 });
+  assert.throws(() => face("furious", 1), /UNKNOWN_EXPRESSION/);
 });

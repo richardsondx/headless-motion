@@ -36,7 +36,9 @@ test("unknown verb, instance, frame range, pose, and expression are rejected wit
   assert.ok(codes(validateDirectives([{ on: "milo-1", do: "hop", t0: 5, t1: 5.5 }], bundle)).includes("BAD_FRAME_RANGE"));
   assert.ok(codes(validateDirectives([{ on: "milo-1", do: "gesture", pose: "backflip", t0: 0, t1: 10 }], bundle)).includes("UNKNOWN_POSE"));
   assert.ok(codes(validateDirectives([{ on: "milo-1", do: "pose", pose: "handstand", t0: 0, t1: 10 }], bundle)).includes("UNKNOWN_POSE"));
-  assert.ok(codes(validateDirectives([{ on: "milo-1", do: "face", expression: "angry", t0: 0, t1: 10 }], bundle)).includes("UNKNOWN_EXPRESSION"));
+  // Item 4 (Dec 7, 2026): "angry" is now a valid face expression, so
+  // the unknown-expression case uses a name outside the 10-set.
+  assert.ok(codes(validateDirectives([{ on: "milo-1", do: "face", expression: "furious", t0: 0, t1: 10 }], bundle)).includes("UNKNOWN_EXPRESSION"));
   assert.ok(codes(validateDirectives([{ on: "milo-1", do: "react", emotion: "bored", t0: 0, t1: 10 }], bundle)).includes("UNKNOWN_EXPRESSION"));
   assert.deepEqual(codes(validateDirectives([{ on: "milo-1", do: "hop", t0: 0, t1: 10 }], bundle)), []);
 });
