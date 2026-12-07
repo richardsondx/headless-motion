@@ -88,9 +88,12 @@ function assertWithinLimits(c, phase, s) {
   }
 }
 
-test("clip catalogue: all 11 clips, version, durations, strides", () => {
-  assert.equal(CLIPS.length, 11);
-  assert.deepEqual([...CLIP_IDS].sort(), ["breathe", "cry", "idle", "laugh", "point", "run", "sit", "stand", "surprise", "turn", "walk"]);
+test("clip catalogue: all 21 clips, version, durations, strides", () => {
+  // Item 9 (Dec 7, 2026): the catalogue grew from 11 to 21 clips;
+  // the 10 new clips and their combinations are graded in
+  // tests/motion/clips-item9.test.mjs.
+  assert.equal(CLIPS.length, 21);
+  assert.deepEqual([...CLIP_IDS].sort(), ["breathe", "carry", "climb", "cry", "dance", "fall", "idle", "jump", "laugh", "look", "point", "pull", "push", "react", "run", "sit", "stand", "surprise", "turn", "walk", "wave"]);
   const expected = {
     walk: { loop: true, durationFrames: 24, strideLengthH: 0.5 },
     run: { loop: true, durationFrames: 16, strideLengthH: 0.8 },
@@ -103,6 +106,16 @@ test("clip catalogue: all 11 clips, version, durations, strides", () => {
     point: { loop: false, durationFrames: 24, strideLengthH: 0 },
     idle: { loop: true, durationFrames: 48, strideLengthH: 0 },
     breathe: { loop: true, durationFrames: 72, strideLengthH: 0 },
+    carry: { loop: true, durationFrames: 48, strideLengthH: 0 },
+    push: { loop: true, durationFrames: 24, strideLengthH: 0 },
+    pull: { loop: true, durationFrames: 24, strideLengthH: -0.3 },
+    climb: { loop: true, durationFrames: 32, strideLengthH: 0 },
+    jump: { loop: false, durationFrames: 24, strideLengthH: 0 },
+    fall: { loop: false, durationFrames: 24, strideLengthH: 0 },
+    dance: { loop: true, durationFrames: 32, strideLengthH: 0 },
+    wave: { loop: false, durationFrames: 24, strideLengthH: 0 },
+    look: { loop: false, durationFrames: 48, strideLengthH: 0 },
+    react: { loop: false, durationFrames: 18, strideLengthH: 0 },
   };
   for (const c of CLIPS) {
     assert.equal(c.version, CLIP_VERSION, c.id);

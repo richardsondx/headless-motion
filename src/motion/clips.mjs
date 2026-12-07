@@ -1,6 +1,6 @@
 // Motion clip library — P1 (hme.clip/1.0).
 //
-// Eleven clips. Pure and deterministic: no random, no date, no network,
+// Twenty-one clips. Pure and deterministic: no random, no date, no network,
 // no scene writes. A clip is { id, version, loop, durationFrames,
 // strideLengthH, footPhase, sample(phase) }.
 //
@@ -144,6 +144,15 @@ function restArms(swingDeg = 0) {
     right: { targetUnits: rotateTarget(REST.right, -swingDeg), hand: "mitt" },
   };
 }
+/**
+ * Raised-forward hand targets for the item 9 clips. ARM_POSES.up,
+ * wave, and cheer point above the horizontal, and the IK solver puts
+ * their shoulder angle past the fixtures' 90deg upperArm limit
+ * (measured Dec 7, 2026: up reads 144deg on milo). The point target
+ * (0.86, -0.32) is the highest raised target that stays inside the
+ * limit (88deg milo, 90deg nia), so raised clip arms aim there.
+ */
+const RAISED = { left: { x: -0.82, y: -0.3 }, right: { x: 0.82, y: -0.3 } };
 const neutralFace = (expression = "neutral", mouthOpen = 0, eyeClose = 0) => ({
   expression,
   mouthOpen: r3(mouthOpen),
@@ -542,7 +551,365 @@ const breathe = makeClip({
   },
 });
 
-export const CLIPS = Object.freeze([walk, run, sit, stand, turn, laugh, cry, surprise, point, idle, breathe]);
+// --------------------------------------------------------------- carry
+// Loop 48f. Both arms hold the ARM_POSES.hold targets for the whole
+// cycle; a small sway and bob carry the held weight. Legs stand.
+const carry = makeClip({
+  id: "carry",
+  loop: true,
+  durationFrames: 48,
+  strideLengthH: 0,
+  footPhase: [
+    { foot: "left", contact: [0, 1] },
+    { foot: "right", contact: [0, 1] },
+  ],
+  notes: "Derived: hold targets are ARM_POSES.hold (distance 0.616 L); sway 2deg and bob 0.006H at one cycle per 48f, the idle rates, so a held prop does not jitter.",
+  sample(p) {
+    const s = Math.sin(TAU * p);
+    return {
+      phase: r3(p),
+      bodyLeanDeg: r3(3 + 1 * s),
+      bobH: r3(0.006 * (0.5 - 0.5 * Math.cos(TAU * p))),
+      rootXH: 0,
+      armSwingDeg: 0,
+      legLiftL: 0,
+      legLiftR: 0,
+      legSwingDegL: 0,
+      legSwingDegR: 0,
+      arms: {
+        left: { targetUnits: { ...ARM_POSES.hold.targets.left }, hand: "fist" },
+        right: { targetUnits: { ...ARM_POSES.hold.targets.right }, hand: "fist" },
+      },
+      face: neutralFace(),
+    };
+  },
+});
+
+// ---------------------------------------------------------------- push
+// Loop 24f, pushing in place: both arms reach forward together, the
+// body leans in, and the feet step alternately against the load with
+// no root travel (the load, not the character, is what moves).
+const push = makeClip({
+  id: "push",
+  loop: true,
+  durationFrames: 24,
+  strideLengthH: 0,
+  footPhase: [
+    { foot: "left", contact: [0, 0.5] },
+    { foot: "right", contact: [0.5, 1] },
+  ],
+  notes: "Derived: arm targets blend by angular blend between rest and (0.6, 0.2) mirrored (distance 0.632 L) at 2 pushes per cycle; lean peaks 7deg inside the 10deg torso limit; steps match the walk contact pattern with zero travel.",
+  sample(p) {
+    const a = bumpInterval(p, 0, 0.5) * 0.5 + bumpInterval(p, 0.5, 1) * 0.5 + 0.5 * Math.abs(Math.sin(TAU * p));
+    const reach = 0.35 + 0.65 * a;
+    const lt = blendArmTargets(REST.left, { x: -0.6, y: 0.2 }, reach);
+    const rt = blendArmTargets(REST.right, { x: 0.6, y: 0.2 }, reach);
+    return {
+      phase: r3(p),
+      bodyLeanDeg: r3(4 + 3 * a),
+      bobH: r3(0.008 * a),
+      rootXH: 0,
+      armSwingDeg: 0,
+      legLiftL: r3(0.35 * bumpInterval(p, 0.5, 1)),
+      legLiftR: r3(0.35 * bumpInterval(p, 0, 0.5)),
+      legSwingDegL: r3(12 * Math.sin(TAU * p)),
+      legSwingDegR: r3(-12 * Math.sin(TAU * p)),
+      arms: {
+        left: { targetUnits: lt, hand: "open" },
+        right: { targetUnits: rt, hand: "open" },
+      },
+      face: neutralFace(),
+    };
+  },
+});
+
+// ---------------------------------------------------------------- pull
+// Loop 24f, hauling backward: arms grip forward, pull in to the body,
+// and the character travels backward 0.3H per cycle.
+const pull = makeClip({
+  id: "pull",
+  loop: true,
+  durationFrames: 24,
+  strideLengthH: -0.3,
+  footPhase: [
+    { foot: "left", contact: [0, 0.5] },
+    { foot: "right", contact: [0.5, 1] },
+  ],
+  notes: "Derived: grip targets alternate between (0.62, 0.18) mirrored (0.645 L) and the hold targets as the haul repeats; lean -5deg (backward, inside the torso limit); travel is negative: rootXH ends at -0.3H, the same distance for every character because it is in H units.",
+  sample(p) {
+    const a = 0.5 + 0.5 * Math.sin(TAU * p);
+    const lt = blendArmTargets({ x: -0.62, y: 0.18 }, ARM_POSES.hold.targets.left, a);
+    const rt = blendArmTargets({ x: 0.62, y: 0.18 }, ARM_POSES.hold.targets.right, a);
+    return {
+      phase: r3(p),
+      bodyLeanDeg: r3(-5 + 1 * Math.sin(TAU * p)),
+      bobH: r3(0.008 * (0.5 - 0.5 * Math.cos(TAU * p))),
+      rootXH: r3(-0.3 * p),
+      armSwingDeg: 0,
+      legLiftL: r3(0.35 * bumpInterval(p, 0.5, 1)),
+      legLiftR: r3(0.35 * bumpInterval(p, 0, 0.5)),
+      legSwingDegL: r3(-12 * Math.sin(TAU * p)),
+      legSwingDegR: r3(12 * Math.sin(TAU * p)),
+      arms: {
+        left: { targetUnits: lt, hand: "fist" },
+        right: { targetUnits: rt, hand: "fist" },
+      },
+      face: neutralFace(),
+    };
+  },
+});
+
+// --------------------------------------------------------------- climb
+// Loop 32f, climbing in place: arms reach up alternately (RAISED targets,
+// one side at a time), legs lift high alternately, no root travel.
+const climb = makeClip({
+  id: "climb",
+  loop: true,
+  durationFrames: 32,
+  strideLengthH: 0,
+  footPhase: [
+    { foot: "left", contact: [0, 0.5] },
+    { foot: "right", contact: [0.5, 1] },
+  ],
+  notes: "Derived: the reaching arm blends its grip to the RAISED target on its side (distance 0.874 L) while the other arm holds a mid grip at (0.45, -0.2) mirrored; leg lift peaks 0.85, the run lift, on the reaching side's opposite leg.",
+  sample(p) {
+    const aL = bumpInterval(p, 0, 0.5);
+    const aR = bumpInterval(p, 0.5, 1);
+    const gripL = { x: -0.45, y: -0.2 };
+    const gripR = { x: 0.45, y: -0.2 };
+    return {
+      phase: r3(p),
+      bodyLeanDeg: r3(2 * Math.sin(TAU * p)),
+      bobH: r3(-0.015 + 0.01 * Math.sin(TAU * p)),
+      rootXH: 0,
+      armSwingDeg: 0,
+      legLiftL: r3(0.85 * aR),
+      legLiftR: r3(0.85 * aL),
+      legSwingDegL: r3(20 * Math.sin(TAU * p)),
+      legSwingDegR: r3(-20 * Math.sin(TAU * p)),
+      arms: {
+        left: { targetUnits: blendArmTargets(gripL, RAISED.left, aL), hand: "open" },
+        right: { targetUnits: blendArmTargets(gripR, RAISED.right, aR), hand: "open" },
+      },
+      face: neutralFace(),
+    };
+  },
+});
+
+// ---------------------------------------------------------------- jump
+// One-shot 24f: crouch, airborne, land. Both feet leave the ground
+// together; the airborne interval is stated, not hidden.
+const jump = makeClip({
+  id: "jump",
+  loop: false,
+  durationFrames: 24,
+  strideLengthH: 0,
+  footPhase: [
+    { foot: "left", contact: [0, 0.25] },
+    { foot: "left", contact: [0.75, 1] },
+    { foot: "right", contact: [0, 0.25] },
+    { foot: "right", contact: [0.75, 1] },
+  ],
+  airborne: [[0.25, 0.75]],
+  notes: "Derived: root rises 0.12H at mid-flight (bobH negative is up); legs lift 0.7 together only while airborne; arms swing to the RAISED targets at the peak and return; crouch folds the legs 0.35 before and after flight.",
+  sample(p) {
+    const air = bumpInterval(p, 0.25, 0.75);
+    const crouch = bumpInterval(p, 0, 0.25) * 0.5 + bumpInterval(p, 0.75, 1) * 0.5;
+    const lt = blendArmTargets(REST.left, RAISED.left, air);
+    const rt = blendArmTargets(REST.right, RAISED.right, air);
+    return {
+      phase: r3(p),
+      bodyLeanDeg: r3(3 * air),
+      bobH: r3(0.03 * crouch - 0.12 * air),
+      rootXH: 0,
+      armSwingDeg: 0,
+      legLiftL: r3(0.7 * air),
+      legLiftR: r3(0.7 * air),
+      legSwingDegL: 0,
+      legSwingDegR: 0,
+      legFold: r3(0.15 * crouch + 0.3 * air),
+      arms: {
+        left: { targetUnits: lt, hand: "mitt" },
+        right: { targetUnits: rt, hand: "mitt" },
+      },
+      face: neutralFace("happy", 0.3 * air, 0),
+    };
+  },
+});
+
+// ---------------------------------------------------------------- fall
+// One-shot 24f: a trip and fall forward, ending low. Feet stay on the
+// ground line; the fall is in the root drop, fold, and lean.
+const fall = makeClip({
+  id: "fall",
+  loop: false,
+  durationFrames: 24,
+  strideLengthH: 0,
+  footPhase: [
+    { foot: "left", contact: [0, 1] },
+    { foot: "right", contact: [0, 1] },
+  ],
+  notes: "Derived: ease-in over the full clip (a fall accelerates, so no ease-out); ends at bobH 0.09H, legFold 0.55, lean 8deg at the torso limit margin; arms blend to ARM_POSES.shrug as a flail; expression scared (exists in face.mjs).",
+  sample(p) {
+    const s = p * p;
+    const lt = blendArmTargets(REST.left, ARM_POSES.shrug.targets.left, s);
+    const rt = blendArmTargets(REST.right, ARM_POSES.shrug.targets.right, s);
+    return {
+      phase: r3(p),
+      bodyLeanDeg: r3(8 * s),
+      bobH: r3(0.09 * s),
+      rootXH: 0,
+      armSwingDeg: 0,
+      legLiftL: 0,
+      legLiftR: 0,
+      legSwingDegL: 0,
+      legSwingDegR: 0,
+      legFold: r3(0.55 * s),
+      arms: {
+        left: { targetUnits: lt, hand: "open" },
+        right: { targetUnits: rt, hand: "open" },
+      },
+      head: { tiltDeg: r3(10 * s), turn: 0 },
+      face: neutralFace("scared", 0.6 * s, 0),
+    };
+  },
+});
+
+// --------------------------------------------------------------- dance
+// Loop 32f: side sway, alternating arm raises, small alternating steps.
+const dance = makeClip({
+  id: "dance",
+  loop: true,
+  durationFrames: 32,
+  strideLengthH: 0,
+  footPhase: [
+    { foot: "left", contact: [0, 0.5] },
+    { foot: "right", contact: [0.5, 1] },
+  ],
+  notes: "Derived: arms blend rest to the RAISED targets one side at a time in turn; lean sways 5deg; steps lift 0.3 on the side opposite the raised arm; bob bumps twice per cycle at 0.01H; expression happy.",
+  sample(p) {
+    const aL = bumpInterval(p, 0, 0.5);
+    const aR = bumpInterval(p, 0.5, 1);
+    const s = Math.sin(TAU * p);
+    return {
+      phase: r3(p),
+      bodyLeanDeg: r3(5 * s),
+      bobH: r3(0.01 * (0.5 - 0.5 * Math.cos(2 * TAU * p))),
+      rootXH: 0,
+      armSwingDeg: 0,
+      legLiftL: r3(0.3 * aR),
+      legLiftR: r3(0.3 * aL),
+      legSwingDegL: r3(10 * s * aR),
+      legSwingDegR: r3(-10 * s * aL),
+      arms: {
+        left: { targetUnits: blendArmTargets(REST.left, RAISED.left, aL), hand: "open" },
+        right: { targetUnits: blendArmTargets(REST.right, RAISED.right, aR), hand: "open" },
+      },
+      face: neutralFace("happy", 0.2, 0),
+    };
+  },
+});
+
+// ---------------------------------------------------------------- wave
+// One-shot 24f. Owns the RIGHT arm only (point target), raised then
+// oscillated; the left arm is free, as in the point clip.
+const wave = makeClip({
+  id: "wave",
+  loop: false,
+  durationFrames: 24,
+  strideLengthH: 0,
+  footPhase: [
+    { foot: "left", contact: [0, 1] },
+    { foot: "right", contact: [0, 1] },
+  ],
+  notes: "Derived: raise over the first 25%, three oscillations of 0 to 12deg around the point target (0.86, -0.32), the highest raised target inside the shoulder limit (see RAISED), lower over the last 25%; the angular blend keeps the raise under the per-frame angle bar, as in the point clip.",
+  sample(p) {
+    const raise = p < 0.25 ? easeInOut(p / 0.25) : p < 0.75 ? 1 : 1 - easeInOut((p - 0.75) / 0.25);
+    // Oscillation rotates only toward the horizontal (0 to 12deg):
+    // rotating the other way steepens the target past the point
+    // direction and the solved shoulder leaves its 90deg limit
+    // (measured Dec 7, 2026: -100deg at -12deg of rotation).
+    const osc = p >= 0.25 && p <= 0.75 ? 6 + 6 * Math.sin(TAU * 3 * ((p - 0.25) / 0.5)) : 0;
+    const raised = blendArmTargets(REST.right, ARM_POSES.point.targets.right, raise);
+    return {
+      phase: r3(p),
+      bodyLeanDeg: 0,
+      bobH: 0,
+      rootXH: 0,
+      armSwingDeg: 0,
+      legLiftL: 0,
+      legLiftR: 0,
+      legSwingDegL: 0,
+      legSwingDegR: 0,
+      arms: {
+        right: { targetUnits: rotateTarget(raised, osc * raise), hand: "open" },
+      },
+      face: neutralFace("happy", 0, 0),
+    };
+  },
+});
+
+// ---------------------------------------------------------------- look
+// One-shot 48f, look around: head turn and tilt only, plus face. The
+// head turn channel stays inside [0, 1]: it rises to 0.6 and returns,
+// then tilts the other way, so the gaze sweeps without a neck snap.
+const look = makeClip({
+  id: "look",
+  loop: false,
+  durationFrames: 48,
+  strideLengthH: 0,
+  footPhase: [
+    { foot: "left", contact: [0, 1] },
+    { foot: "right", contact: [0, 1] },
+  ],
+  notes: "Derived: turn is a single smooth bump to 0.6 over 48f; tilt sways 6deg at one cycle per clip; body and arms are NOT owned, so look layers over idle or walk through the combination table.",
+  sample(p) {
+    return {
+      phase: r3(p),
+      head: { tiltDeg: r3(6 * Math.sin(TAU * p)), turn: r3(0.6 * Math.sin(Math.PI * p)) },
+      face: neutralFace("thinking", 0, 0),
+    };
+  },
+});
+
+// --------------------------------------------------------------- react
+// One-shot 18f: a startled reaction, both arms thrown up, body back.
+// Shorter and sharper than surprise, and it owns both arms.
+const react = makeClip({
+  id: "react",
+  loop: false,
+  durationFrames: 18,
+  strideLengthH: 0,
+  footPhase: [
+    { foot: "left", contact: [0, 1] },
+    { foot: "right", contact: [0, 1] },
+  ],
+  notes: "Derived: attack in the first 35% (6 frames, the fastest rise that keeps the arm targets under the 30deg per-frame continuity bar), decay to 40% by the end; arms blend to the RAISED targets; lean back 5deg, head back 8deg; expression scared (exists in face.mjs).",
+  sample(p) {
+    const e = p < 0.35 ? easeInOut(p / 0.35) : 1 - 0.6 * ((p - 0.35) / 0.65);
+    const lt = blendArmTargets(REST.left, RAISED.left, e);
+    const rt = blendArmTargets(REST.right, RAISED.right, e);
+    return {
+      phase: r3(p),
+      bodyLeanDeg: r3(-5 * e),
+      bobH: r3(-0.008 * e),
+      rootXH: 0,
+      armSwingDeg: 0,
+      legLiftL: 0,
+      legLiftR: 0,
+      legSwingDegL: 0,
+      legSwingDegR: 0,
+      arms: {
+        left: { targetUnits: lt, hand: "open" },
+        right: { targetUnits: rt, hand: "open" },
+      },
+      head: { tiltDeg: r3(-8 * e), turn: 0 },
+      face: neutralFace("scared", 0.7 * e, 0),
+    };
+  },
+});
+
+export const CLIPS = Object.freeze([walk, run, sit, stand, turn, laugh, cry, surprise, point, idle, breathe, carry, push, pull, climb, jump, fall, dance, wave, look, react]);
 export const CLIP_IDS = Object.freeze(CLIPS.map((c) => c.id));
 const CLIP_BY_ID = new Map(CLIPS.map((c) => [c.id, c]));
 
@@ -561,6 +928,74 @@ export function resolveClip(c) {
 /** Sample a clip (object or id) at phase in [0,1]. */
 export function clipSample(c, phase) {
   return resolveClip(c).sample(phase);
+}
+
+// ---------------------------------------------------------- combinations
+// Named combinations: clips layered in one sample, in the order
+// listed. Merging follows the partial-state contract at the top of
+// this file: a later clip owns the channels it writes; `arms` merges
+// per side, so a one-arm clip (wave, point) replaces only that arm
+// over a gait, and `head` / `face` merge per field. Root travel comes
+// from the gait clip: the overlay clips here own no root channel, or
+// own it at zero, and a combination's stride is its first clip's.
+export const COMBINATIONS = Object.freeze([
+  Object.freeze({ id: "walk-wave", clips: Object.freeze(["walk", "wave"]) }),
+  Object.freeze({ id: "walk-carry", clips: Object.freeze(["walk", "carry"]) }),
+  Object.freeze({ id: "run-point", clips: Object.freeze(["run", "point"]) }),
+  Object.freeze({ id: "idle-look", clips: Object.freeze(["idle", "look"]) }),
+  Object.freeze({ id: "walk-look", clips: Object.freeze(["walk", "look"]) }),
+]);
+export const COMBINATION_IDS = Object.freeze(COMBINATIONS.map((c) => c.id));
+const COMBINATION_BY_ID = new Map(COMBINATIONS.map((c) => [c.id, c]));
+
+/** Look up a named combination by id. Throws UNKNOWN_COMBINATION. */
+export function combination(id) {
+  const c = COMBINATION_BY_ID.get(id);
+  if (!c) throw new Error(`UNKNOWN_COMBINATION "${id}"; known combinations: ${COMBINATION_IDS.join(", ")}`);
+  return c;
+}
+
+/** Merge partial clip states in order; later clips win per channel. */
+export function mergeClipStates(states) {
+  const out = {};
+  for (const s of states) {
+    for (const [k, v] of Object.entries(s)) {
+      if (k === "phase") continue;
+      if (k === "arms" && v && typeof v === "object") {
+        out.arms = { ...(out.arms ?? {}), ...v };
+      } else if ((k === "head" || k === "face") && v && typeof v === "object") {
+        out[k] = { ...(out[k] ?? {}), ...v };
+      } else {
+        out[k] = v;
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Sample a named combination at a phase. Every member clip is sampled
+ * at the same phase. The first clip is the base: it owns root, legs,
+ * lean, and bob. Later clips are overlays: they contribute only their
+ * arms (per side), head, and face channels, so a carry or a wave can
+ * ride on a walk without erasing its legs or its travel. The
+ * combination's stride and foot phases are the first clip's, checked
+ * in clips-check.mjs.
+ */
+export function sampleCombination(id, phase) {
+  const combo = combination(id);
+  checkPhase(phase);
+  const [baseId, ...overlayIds] = combo.clips;
+  const merged = { ...clip(baseId).sample(phase) };
+  for (const oid of overlayIds) {
+    const s = clip(oid).sample(phase);
+    const overlay = {};
+    if (s.arms) overlay.arms = s.arms;
+    if (s.head) overlay.head = s.head;
+    if (s.face) overlay.face = s.face;
+    Object.assign(merged, mergeClipStates([merged, overlay]));
+  }
+  return merged;
 }
 
 /**
