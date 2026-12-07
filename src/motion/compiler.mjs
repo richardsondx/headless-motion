@@ -64,9 +64,10 @@
 // root moves flat.
 //
 // Known honest limits (recorded, not hidden):
-// - The cry clip uses face expression "neutral" (there is no sad
-//   face in src/draw/face.mjs EXPRESSIONS); mouth/eye values carry
-//   the cry. See the clip's own GAP note.
+// - The cry clip uses face expression "neutral" (sad exists in
+//   src/draw/face.mjs EXPRESSIONS, but there is no dedicated cry
+//   expression); mouth/eye values carry the cry. See the clip's
+//   own note.
 // - solveTwoBone picks its elbow branch from the target's side of
 //   straight down, so a walk swing that crosses straight down
 //   would flip the elbow every half cycle (a 55 deg one-frame elbow

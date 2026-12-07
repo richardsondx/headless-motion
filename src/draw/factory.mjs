@@ -240,7 +240,7 @@ export function buildCharacter(line, U = null) {
       meta: Object.freeze({ id: spec.name, name: spec.name, version: "1.0.0" }),
       colours: Object.freeze({ fur: spec.fur, belly: spec.belly }),
       costumes: Object.freeze([Object.freeze({ id: spec.clothing, palette: Object.freeze({ shirt: spec.accent }) })]),
-      expressions: Object.freeze(["neutral", "happy", "sad", "surprised"]),
+      expressions: Object.freeze(["neutral", "happy", "sad", "angry", "scared", "surprised", "sleepy", "proud", "embarrassed", "thinking"]),
     }),
   };
   def.identityHash = identityHash(def);

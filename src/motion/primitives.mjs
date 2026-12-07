@@ -435,18 +435,31 @@ export function contact(action, propId) {
 
 // ------------------------------------------------------------------ face
 // face(expression, weight): expression must exist in face.mjs
-// EXPRESSIONS (neutral/happy/surprised/sleepy). Weight 0..1 blends
-// mouthOpen/eyeClose from neutral toward the expression's values.
+// EXPRESSIONS and in FACE_AMOUNTS below (the same 10 names since
+// item 4, Dec 7, 2026). Weight 0..1 blends mouthOpen/eyeClose from
+// neutral toward the expression's values.
 // Derived target values (face.mjs gives shapes, not 0..1 amounts):
 //   happy: mouth 0.8, eyes closed 0.7; surprised: mouth 0.9, eyes 0;
 //   sleepy: mouth 0.2, eyes closed 1; neutral: 0, 0.
-// GAP: there is no "sad" expression in EXPRESSIONS, so face("sad")
-// throws UNKNOWN_EXPRESSION — see the cry clip note.
-const FACE_AMOUNTS = Object.freeze({
+//   sad: frown mouth stays shut 0, eyes open 0; angry: flat mouth
+//   shut 0, eyes open 0; scared: small o mouth 0.45, wide eyes 0;
+//   thinking: flat mouth shut 0, eyes open 0; proud: smile mouth
+//   0.25, eyes open 0; embarrassed: flat mouth shut 0, closed
+//   eyes 0.8. Amounts follow each expression's eye/mouth shapes:
+//   closed-eye expressions carry eyeClose, open/oval mouths carry
+//   mouthOpen scaled by the mouth's drawn size, flat/frown/smile
+//   mouths stay near shut.
+export const FACE_AMOUNTS = Object.freeze({
   neutral: { mouthOpen: 0, eyeClose: 0 },
   happy: { mouthOpen: 0.8, eyeClose: 0.7 },
   surprised: { mouthOpen: 0.9, eyeClose: 0 },
   sleepy: { mouthOpen: 0.2, eyeClose: 1 },
+  sad: { mouthOpen: 0, eyeClose: 0 },
+  angry: { mouthOpen: 0, eyeClose: 0 },
+  scared: { mouthOpen: 0.45, eyeClose: 0 },
+  thinking: { mouthOpen: 0, eyeClose: 0 },
+  proud: { mouthOpen: 0.25, eyeClose: 0 },
+  embarrassed: { mouthOpen: 0, eyeClose: 0.8 },
 });
 export function face(expression, weight) {
   if (!EXPRESSIONS[expression] || !FACE_AMOUNTS[expression]) {
