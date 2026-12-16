@@ -4,7 +4,7 @@
 
 Headless Motion is a programmable 2D animation engine for people and agents. Its working file is JSON. You can review a change to the timing in Git, replace a drawing without repainting a shot, or ask where a character's hand was on frame 412.
 
-[First render](#first-render) · [Episode kit](docs/lessons/headless.md) · [Scene format](src/scene/scene.schema.json) · [MCP server](mcp/README.md) · [Benchmarks](BENCHMARKS.md)
+[First render](#first-render) · [Style Lab](docs/style) · [Episode kit](docs/lessons/headless.md) · [Scene format](src/scene/scene.schema.json) · [MCP server](mcp/README.md) · [Benchmarks](BENCHMARKS.md)
 
 ![Pip draws, boards and flies a machine in three excerpts from the helicopter episode](assets/brand/pip.gif)
 
@@ -39,6 +39,14 @@ Watch **`out/star/movie/video-muxed.mp4`**. Change `pace` or `pencilLength` and 
 | What happens when | `beats.json` records the story beats. `scene.json` contains the timed tracks. |
 | How to reproduce a take | Save `recipe.json` to replay a drawing. Keep `scene.json`, `score.wav`, external assets and the render environment to reproduce the performance. |
 
+## Learn from a clip
+
+![The same satellite flies with two palettes and two different rhythms](assets/brand/orbit.gif)
+
+One route, two performances. The left satellite takes its colors and timing from a mountain sunset. The right one borrows from a night sky full of particles. Watch the opening hold.
+
+[Style Lab](docs/style) measures a local clip, reconstructs its first frame as editable shapes and applies selected drawing and timing traits to another scene. The [study card](docs/style/dusk.svg) shows what it measured. Extraction uses optional Python dependencies. Replaying a profile takes only Node.
+
 ## Bring your own scene
 
 The episode director is one client of the engine. Write shapes, type, cameras and animation tracks directly for a title sequence, an explainer or a world of your own.
@@ -50,7 +58,7 @@ The episode director is one client of the engine. Write shapes, type, cameras an
 ```sh
 node src/cli/hme.mjs --help
 node src/cli/hme.mjs help render
-node src/cli/hme.mjs gates out/star/scene.json
+node src/cli/hme.mjs validate out/star/scene.json
 node --test tests/lesson/*.test.mjs
 ```
 

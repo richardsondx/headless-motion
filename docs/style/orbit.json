@@ -1,0 +1,1624 @@
+{
+  "schema": "hme.scene/1.0",
+  "meta": {
+    "id": "orbit",
+    "width": 1920,
+    "height": 1080,
+    "duration": 120,
+    "fps": 24,
+    "seed": 42,
+    "register": "dark"
+  },
+  "palette": {
+    "sky": "#101337",
+    "night": "#28204d",
+    "shade": "#3d5087",
+    "ocean": "#498fca",
+    "mint": "#9dd4da",
+    "paper": "#fffadc",
+    "gold": "#ff9923",
+    "amber": "#c05423"
+  },
+  "fonts": [],
+  "nodes": [
+    {
+      "id": "sky",
+      "type": "shape",
+      "parent": null,
+      "z": 0,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "rect",
+        "fill": {
+          "type": "linear",
+          "angle": 160,
+          "stops": [
+            {
+              "at": 0,
+              "color": "sky"
+            },
+            {
+              "at": 1,
+              "color": "night"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "star1",
+      "type": "shape",
+      "parent": null,
+      "z": 1,
+      "box": {
+        "x": 317,
+        "y": 119,
+        "w": 4,
+        "h": 4
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star2",
+      "type": "shape",
+      "parent": null,
+      "z": 2,
+      "box": {
+        "x": 635,
+        "y": 481,
+        "w": 6,
+        "h": 6
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star3",
+      "type": "shape",
+      "parent": null,
+      "z": 3,
+      "box": {
+        "x": 953,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star4",
+      "type": "shape",
+      "parent": null,
+      "z": 4,
+      "box": {
+        "x": 1271,
+        "y": 861,
+        "w": 10,
+        "h": 10
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star5",
+      "type": "shape",
+      "parent": null,
+      "z": 5,
+      "box": {
+        "x": 1594,
+        "y": 884,
+        "w": 2,
+        "h": 2
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star6",
+      "type": "shape",
+      "parent": null,
+      "z": 6,
+      "box": {
+        "x": 12,
+        "y": 74,
+        "w": 4,
+        "h": 4
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "shine7",
+      "type": "shape",
+      "parent": null,
+      "z": 7,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "paper",
+        "d": "M333,560 q2,17 15,19 q-13,2 -15,19 q-2,-17 -15,-19 q13,-2 15,-19Z"
+      }
+    },
+    {
+      "id": "star8",
+      "type": "shape",
+      "parent": null,
+      "z": 8,
+      "box": {
+        "x": 648,
+        "y": 250,
+        "w": 8,
+        "h": 8
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star9",
+      "type": "shape",
+      "parent": null,
+      "z": 9,
+      "box": {
+        "x": 966,
+        "y": 166,
+        "w": 10,
+        "h": 10
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star10",
+      "type": "shape",
+      "parent": null,
+      "z": 10,
+      "box": {
+        "x": 1289,
+        "y": 329,
+        "w": 2,
+        "h": 2
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star11",
+      "type": "shape",
+      "parent": null,
+      "z": 11,
+      "box": {
+        "x": 1607,
+        "y": 729,
+        "w": 4,
+        "h": 4
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star12",
+      "type": "shape",
+      "parent": null,
+      "z": 12,
+      "box": {
+        "x": 25,
+        "y": 301,
+        "w": 6,
+        "h": 6
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star13",
+      "type": "shape",
+      "parent": null,
+      "z": 13,
+      "box": {
+        "x": 343,
+        "y": 115,
+        "w": 8,
+        "h": 8
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "shine14",
+      "type": "shape",
+      "parent": null,
+      "z": 14,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "paper",
+        "d": "M666,157 q2,17 15,19 q-13,2 -15,19 q-2,-17 -15,-19 q13,-2 15,-19Z"
+      }
+    },
+    {
+      "id": "star15",
+      "type": "shape",
+      "parent": null,
+      "z": 15,
+      "box": {
+        "x": 984,
+        "y": 474,
+        "w": 2,
+        "h": 2
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star16",
+      "type": "shape",
+      "parent": null,
+      "z": 16,
+      "box": {
+        "x": 1302,
+        "y": 1014,
+        "w": 4,
+        "h": 4
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star17",
+      "type": "shape",
+      "parent": null,
+      "z": 17,
+      "box": {
+        "x": 1620,
+        "y": 726,
+        "w": 6,
+        "h": 6
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star18",
+      "type": "shape",
+      "parent": null,
+      "z": 18,
+      "box": {
+        "x": 38,
+        "y": 680,
+        "w": 8,
+        "h": 8
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star19",
+      "type": "shape",
+      "parent": null,
+      "z": 19,
+      "box": {
+        "x": 356,
+        "y": 876,
+        "w": 10,
+        "h": 10
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star20",
+      "type": "shape",
+      "parent": null,
+      "z": 20,
+      "box": {
+        "x": 679,
+        "y": 249,
+        "w": 2,
+        "h": 2
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "shine21",
+      "type": "shape",
+      "parent": null,
+      "z": 21,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "paper",
+        "d": "M999,912 q2,17 15,19 q-13,2 -15,19 q-2,-17 -15,-19 q13,-2 15,-19Z"
+      }
+    },
+    {
+      "id": "star22",
+      "type": "shape",
+      "parent": null,
+      "z": 22,
+      "box": {
+        "x": 1315,
+        "y": 781,
+        "w": 6,
+        "h": 6
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star23",
+      "type": "shape",
+      "parent": null,
+      "z": 23,
+      "box": {
+        "x": 1633,
+        "y": 875,
+        "w": 8,
+        "h": 8
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star24",
+      "type": "shape",
+      "parent": null,
+      "z": 24,
+      "box": {
+        "x": 51,
+        "y": 141,
+        "w": 10,
+        "h": 10
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star25",
+      "type": "shape",
+      "parent": null,
+      "z": 25,
+      "box": {
+        "x": 374,
+        "y": 724,
+        "w": 2,
+        "h": 2
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star26",
+      "type": "shape",
+      "parent": null,
+      "z": 26,
+      "box": {
+        "x": 692,
+        "y": 474,
+        "w": 4,
+        "h": 4
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star27",
+      "type": "shape",
+      "parent": null,
+      "z": 27,
+      "box": {
+        "x": 1010,
+        "y": 466,
+        "w": 6,
+        "h": 6
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "shine28",
+      "type": "shape",
+      "parent": null,
+      "z": 28,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "paper",
+        "d": "M1332,685 q2,17 15,19 q-13,2 -15,19 q-2,-17 -15,-19 q13,-2 15,-19Z"
+      }
+    },
+    {
+      "id": "star29",
+      "type": "shape",
+      "parent": null,
+      "z": 29,
+      "box": {
+        "x": 1646,
+        "y": 106,
+        "w": 10,
+        "h": 10
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star30",
+      "type": "shape",
+      "parent": null,
+      "z": 30,
+      "box": {
+        "x": 69,
+        "y": 829,
+        "w": 2,
+        "h": 2
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star31",
+      "type": "shape",
+      "parent": null,
+      "z": 31,
+      "box": {
+        "x": 387,
+        "y": 719,
+        "w": 4,
+        "h": 4
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star32",
+      "type": "shape",
+      "parent": null,
+      "z": 32,
+      "box": {
+        "x": 705,
+        "y": 851,
+        "w": 6,
+        "h": 6
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star33",
+      "type": "shape",
+      "parent": null,
+      "z": 33,
+      "box": {
+        "x": 1023,
+        "y": 155,
+        "w": 8,
+        "h": 8
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star34",
+      "type": "shape",
+      "parent": null,
+      "z": 34,
+      "box": {
+        "x": 1341,
+        "y": 771,
+        "w": 10,
+        "h": 10
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "shine35",
+      "type": "shape",
+      "parent": null,
+      "z": 35,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "paper",
+        "d": "M1665,546 q2,17 15,19 q-13,2 -15,19 q-2,-17 -15,-19 q13,-2 15,-19Z"
+      }
+    },
+    {
+      "id": "star36",
+      "type": "shape",
+      "parent": null,
+      "z": 36,
+      "box": {
+        "x": 82,
+        "y": 594,
+        "w": 4,
+        "h": 4
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star37",
+      "type": "shape",
+      "parent": null,
+      "z": 37,
+      "box": {
+        "x": 400,
+        "y": 866,
+        "w": 6,
+        "h": 6
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star38",
+      "type": "shape",
+      "parent": null,
+      "z": 38,
+      "box": {
+        "x": 718,
+        "y": 310,
+        "w": 8,
+        "h": 8
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star39",
+      "type": "shape",
+      "parent": null,
+      "z": 39,
+      "box": {
+        "x": 1036,
+        "y": -4,
+        "w": 10,
+        "h": 10
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star40",
+      "type": "shape",
+      "parent": null,
+      "z": 40,
+      "box": {
+        "x": 1359,
+        "y": 999,
+        "w": 2,
+        "h": 2
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star41",
+      "type": "shape",
+      "parent": null,
+      "z": 41,
+      "box": {
+        "x": 1677,
+        "y": 99,
+        "w": 4,
+        "h": 4
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "shine42",
+      "type": "shape",
+      "parent": null,
+      "z": 42,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "paper",
+        "d": "M98,495 q2,17 15,19 q-13,2 -15,19 q-2,-17 -15,-19 q13,-2 15,-19Z"
+      }
+    },
+    {
+      "id": "star43",
+      "type": "shape",
+      "parent": null,
+      "z": 43,
+      "box": {
+        "x": 413,
+        "y": 95,
+        "w": 8,
+        "h": 8
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star44",
+      "type": "shape",
+      "parent": null,
+      "z": 44,
+      "box": {
+        "x": 731,
+        "y": 991,
+        "w": 10,
+        "h": 10
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star45",
+      "type": "shape",
+      "parent": null,
+      "z": 45,
+      "box": {
+        "x": 1054,
+        "y": 1064,
+        "w": 2,
+        "h": 2
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star46",
+      "type": "shape",
+      "parent": null,
+      "z": 46,
+      "box": {
+        "x": 1372,
+        "y": 304,
+        "w": 4,
+        "h": 4
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star47",
+      "type": "shape",
+      "parent": null,
+      "z": 47,
+      "box": {
+        "x": 1690,
+        "y": 856,
+        "w": 6,
+        "h": 6
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star48",
+      "type": "shape",
+      "parent": null,
+      "z": 48,
+      "box": {
+        "x": 108,
+        "y": 580,
+        "w": 8,
+        "h": 8
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "shine49",
+      "type": "shape",
+      "parent": null,
+      "z": 49,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "paper",
+        "d": "M431,532 q2,17 15,19 q-13,2 -15,19 q-2,-17 -15,-19 q13,-2 15,-19Z"
+      }
+    },
+    {
+      "id": "star50",
+      "type": "shape",
+      "parent": null,
+      "z": 50,
+      "box": {
+        "x": 749,
+        "y": 759,
+        "w": 2,
+        "h": 2
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star51",
+      "type": "shape",
+      "parent": null,
+      "z": 51,
+      "box": {
+        "x": 1067,
+        "y": 139,
+        "w": 4,
+        "h": 4
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star52",
+      "type": "shape",
+      "parent": null,
+      "z": 52,
+      "box": {
+        "x": 1385,
+        "y": 831,
+        "w": 6,
+        "h": 6
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star53",
+      "type": "shape",
+      "parent": null,
+      "z": 53,
+      "box": {
+        "x": 1703,
+        "y": 695,
+        "w": 8,
+        "h": 8
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star54",
+      "type": "shape",
+      "parent": null,
+      "z": 54,
+      "box": {
+        "x": 121,
+        "y": 801,
+        "w": 10,
+        "h": 10
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star55",
+      "type": "shape",
+      "parent": null,
+      "z": 55,
+      "box": {
+        "x": 444,
+        "y": 84,
+        "w": 2,
+        "h": 2
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "shine56",
+      "type": "shape",
+      "parent": null,
+      "z": 56,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "paper",
+        "d": "M764,657 q2,17 15,19 q-13,2 -15,19 q-2,-17 -15,-19 q13,-2 15,-19Z"
+      }
+    },
+    {
+      "id": "star57",
+      "type": "shape",
+      "parent": null,
+      "z": 57,
+      "box": {
+        "x": 1080,
+        "y": 436,
+        "w": 6,
+        "h": 6
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star58",
+      "type": "shape",
+      "parent": null,
+      "z": 58,
+      "box": {
+        "x": 1398,
+        "y": 440,
+        "w": 8,
+        "h": 8
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star59",
+      "type": "shape",
+      "parent": null,
+      "z": 59,
+      "box": {
+        "x": 1716,
+        "y": 686,
+        "w": 10,
+        "h": 10
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star60",
+      "type": "shape",
+      "parent": null,
+      "z": 60,
+      "box": {
+        "x": 139,
+        "y": 109,
+        "w": 2,
+        "h": 2
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "star61",
+      "type": "shape",
+      "parent": null,
+      "z": 61,
+      "box": {
+        "x": 457,
+        "y": 839,
+        "w": 4,
+        "h": 4
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star62",
+      "type": "shape",
+      "parent": null,
+      "z": 62,
+      "box": {
+        "x": 775,
+        "y": 741,
+        "w": 6,
+        "h": 6
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "shine63",
+      "type": "shape",
+      "parent": null,
+      "z": 63,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "paper",
+        "d": "M1097,870 q2,17 15,19 q-13,2 -15,19 q-2,-17 -15,-19 q13,-2 15,-19Z"
+      }
+    },
+    {
+      "id": "star64",
+      "type": "shape",
+      "parent": null,
+      "z": 64,
+      "box": {
+        "x": 1411,
+        "y": 201,
+        "w": 10,
+        "h": 10
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star65",
+      "type": "shape",
+      "parent": null,
+      "z": 65,
+      "box": {
+        "x": 1734,
+        "y": 834,
+        "w": 2,
+        "h": 2
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "star66",
+      "type": "shape",
+      "parent": null,
+      "z": 66,
+      "box": {
+        "x": 152,
+        "y": 634,
+        "w": 4,
+        "h": 4
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "moon",
+      "type": "shape",
+      "parent": null,
+      "z": 67,
+      "box": {
+        "x": 1264,
+        "y": 33,
+        "w": 172,
+        "h": 172
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "pit",
+      "type": "shape",
+      "parent": null,
+      "z": 68,
+      "box": {
+        "x": 1356,
+        "y": 110,
+        "w": 48,
+        "h": 48
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "pit-two",
+      "type": "shape",
+      "parent": null,
+      "z": 69,
+      "box": {
+        "x": 1317,
+        "y": 151,
+        "w": 24,
+        "h": 24
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "mint"
+      }
+    },
+    {
+      "id": "ring",
+      "type": "shape",
+      "parent": null,
+      "z": 70,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "none",
+        "d": "M212 802 C105 532 1645 58 1698 288 C1770 548 238 1052 212 802Z",
+        "stroke": {
+          "color": "mint",
+          "width": 6
+        }
+      }
+    },
+    {
+      "id": "haze",
+      "type": "shape",
+      "parent": null,
+      "z": 71,
+      "box": {
+        "x": 611,
+        "y": 191,
+        "w": 698,
+        "h": 698
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "shade"
+      }
+    },
+    {
+      "id": "globe",
+      "type": "shape",
+      "parent": null,
+      "z": 72,
+      "box": {
+        "x": 636,
+        "y": 216,
+        "w": 648,
+        "h": 648
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "gold"
+      }
+    },
+    {
+      "id": "belt",
+      "type": "shape",
+      "parent": null,
+      "z": 73,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "paper",
+        "d": "M637 518 Q945 525 1233 365 Q1253 398 1265 433 Q935 600 636 587Z"
+      }
+    },
+    {
+      "id": "belt-two",
+      "type": "shape",
+      "parent": null,
+      "z": 74,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "amber",
+        "d": "M656 662 Q960 663 1284 534 Q1284 558 1280 582 Q977 716 671 688Z"
+      }
+    },
+    {
+      "id": "umbra",
+      "type": "shape",
+      "parent": null,
+      "z": 75,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "amber",
+        "d": "M1063 233 A324 324 0 0 1 755 791 Q1274 712 1063 233Z"
+      }
+    },
+    {
+      "id": "front",
+      "type": "shape",
+      "parent": null,
+      "z": 76,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "none",
+        "d": "M212 802 C238 1052 1770 548 1698 288",
+        "stroke": {
+          "color": "paper",
+          "width": 32
+        }
+      }
+    },
+    {
+      "id": "filament",
+      "type": "shape",
+      "parent": null,
+      "z": 77,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "none",
+        "d": "M210 814 C238 1120 1810 580 1698 288",
+        "stroke": {
+          "color": "mint",
+          "width": 5
+        }
+      }
+    },
+    {
+      "id": "probe",
+      "type": "shape",
+      "parent": null,
+      "z": 78,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 450,
+        "h": 230
+      },
+      "props": {
+        "kind": "rect",
+        "fill": "none"
+      }
+    },
+    {
+      "id": "rod",
+      "type": "shape",
+      "parent": "probe",
+      "z": 79,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "none",
+        "d": "M10 120 L442 120 M225 130 L225 10",
+        "stroke": {
+          "color": "paper",
+          "width": 13
+        }
+      }
+    },
+    {
+      "id": "panel0",
+      "type": "shape",
+      "parent": "probe",
+      "z": 80,
+      "box": {
+        "x": 0,
+        "y": 65,
+        "w": 166,
+        "h": 110
+      },
+      "props": {
+        "kind": "rect",
+        "radius": 18,
+        "fill": "shade",
+        "stroke": {
+          "color": "mint",
+          "width": 8
+        }
+      }
+    },
+    {
+      "id": "grid0",
+      "type": "shape",
+      "parent": "probe",
+      "z": 81,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "none",
+        "d": "M55 70 v100 M110 70 v100 M5 120 h156",
+        "stroke": {
+          "color": "mint",
+          "width": 4
+        }
+      }
+    },
+    {
+      "id": "panel284",
+      "type": "shape",
+      "parent": "probe",
+      "z": 82,
+      "box": {
+        "x": 284,
+        "y": 65,
+        "w": 166,
+        "h": 110
+      },
+      "props": {
+        "kind": "rect",
+        "radius": 18,
+        "fill": "shade",
+        "stroke": {
+          "color": "mint",
+          "width": 8
+        }
+      }
+    },
+    {
+      "id": "grid284",
+      "type": "shape",
+      "parent": "probe",
+      "z": 83,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "props": {
+        "kind": "path",
+        "fill": "none",
+        "d": "M339 70 v100 M394 70 v100 M289 120 h156",
+        "stroke": {
+          "color": "mint",
+          "width": 4
+        }
+      }
+    },
+    {
+      "id": "body",
+      "type": "shape",
+      "parent": "probe",
+      "z": 84,
+      "box": {
+        "x": 158,
+        "y": 47,
+        "w": 134,
+        "h": 148
+      },
+      "props": {
+        "kind": "rect",
+        "radius": 30,
+        "fill": "paper",
+        "stroke": {
+          "color": "night",
+          "width": 8
+        }
+      }
+    },
+    {
+      "id": "lens",
+      "type": "shape",
+      "parent": "probe",
+      "z": 85,
+      "box": {
+        "x": 179,
+        "y": 73,
+        "w": 92,
+        "h": 92
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "sky"
+      }
+    },
+    {
+      "id": "glass",
+      "type": "shape",
+      "parent": "probe",
+      "z": 86,
+      "box": {
+        "x": 195,
+        "y": 89,
+        "w": 60,
+        "h": 60
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "ocean"
+      }
+    },
+    {
+      "id": "reflection",
+      "type": "shape",
+      "parent": "probe",
+      "z": 87,
+      "box": {
+        "x": 204,
+        "y": 100,
+        "w": 20,
+        "h": 20
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "paper"
+      }
+    },
+    {
+      "id": "signal",
+      "type": "shape",
+      "parent": "probe",
+      "z": 88,
+      "box": {
+        "x": 210,
+        "y": -3,
+        "w": 30,
+        "h": 30
+      },
+      "props": {
+        "kind": "ellipse",
+        "fill": "gold"
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "node": "probe",
+      "prop": "transform.x",
+      "keys": [
+        {
+          "f": 0,
+          "v": 20
+        },
+        {
+          "f": 20,
+          "v": 229
+        },
+        {
+          "f": 40,
+          "v": 557
+        },
+        {
+          "f": 60,
+          "v": 943
+        },
+        {
+          "f": 79,
+          "v": 1242
+        },
+        {
+          "f": 99,
+          "v": 1400
+        },
+        {
+          "f": 119,
+          "v": 1430
+        }
+      ]
+    },
+    {
+      "node": "probe",
+      "prop": "transform.y",
+      "keys": [
+        {
+          "f": 0,
+          "v": 529
+        },
+        {
+          "f": 20,
+          "v": 724
+        },
+        {
+          "f": 40,
+          "v": 776
+        },
+        {
+          "f": 60,
+          "v": 689
+        },
+        {
+          "f": 79,
+          "v": 562
+        },
+        {
+          "f": 99,
+          "v": 392
+        },
+        {
+          "f": 119,
+          "v": 189
+        }
+      ]
+    },
+    {
+      "node": "probe",
+      "prop": "transform.rotation",
+      "keys": [
+        {
+          "f": 0,
+          "v": 22
+        },
+        {
+          "f": 20,
+          "v": 13
+        },
+        {
+          "f": 40,
+          "v": 0
+        },
+        {
+          "f": 60,
+          "v": -14
+        },
+        {
+          "f": 79,
+          "v": -27
+        },
+        {
+          "f": 99,
+          "v": -42
+        },
+        {
+          "f": 119,
+          "v": -62
+        }
+      ]
+    }
+  ],
+  "events": []
+}

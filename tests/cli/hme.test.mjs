@@ -13,8 +13,8 @@ const SCHEMA = JSON.parse(readFileSync(join(ROOT, "src", "cli", "insight-schema.
 const NAMES = COMMANDS.map((c) => c.name);
 const run = (args) => spawnSync(process.execPath, [HME, ...args], { encoding: "utf8" });
 
-test("hme --help lists all 28 commands", () => {
-  assert.deepEqual([...NAMES].sort(), ["blur-grain", "colour", "compare", "composition", "context", "contour", "control", "diagnose", "export", "extract", "fix", "fonts", "frame-style", "gates", "gradient", "layering", "ledger", "mcp", "path", "player-pass", "render", "rig", "timing", "trace", "type", "validate", "vignette", "zoom-velocity"]);
+test("hme --help lists all registered commands", () => {
+  assert.deepEqual([...NAMES].sort(), ["apply-style", "blur-grain", "colour", "compare", "composition", "context", "contour", "control", "diagnose", "direct", "export", "extract", "fix", "fonts", "frame-style", "gates", "gradient", "layering", "learn-style", "ledger", "lesson", "mcp", "path", "player-pass", "render", "rig", "timing", "trace", "type", "validate", "vignette", "zoom-velocity"]);
   const r = run(["--help"]);
   assert.equal(r.status, 0);
   for (const name of NAMES) assert.ok(r.stdout.includes(name), `--help is missing ${name}`);
@@ -31,30 +31,10 @@ for (const cmd of COMMANDS) {
   });
 }
 
-// Commands with no module yet still report "not implemented yet".
-// Compare is implemented (U2), context is implemented (U5),
-// diagnose and extract are implemented (U3), control and
-// player-pass are implemented (U4), fonts is implemented (U8),
-// trace is implemented (U7), mcp is implemented (U6), and render,
-// validate, and gates are implemented (U11); their own
-// files cover the no-argument case instead. Colour, contour, and
-// vignette are implemented too, so they are excluded for the same
-// reason, and layering is implemented as well. Zoom-velocity is
-// implemented too, so it is excluded for the same reason. Timing is
-// implemented too, so it is excluded for the same reason. Ledger is
-// implemented too, so it is excluded for the same reason. Rig and fix
-// are implemented too, so they are excluded for the same reason. Gradient is
-// implemented too (Unit G), so it is excluded for the same reason. Type has a stub
-// module (T1): its own test file covers the no-argument case, and a
-// real measurement run reports "not implemented yet" only after its
-// arguments validate. (mcp reads stdin, so a
-// bare `hme mcp` with no input waits for requests instead of
-// exiting; it is not a placeholder and must not be tested that way.)
-for (const cmd of COMMANDS.filter((c) => !["compare", "context", "diagnose", "extract", "control", "player-pass", "fonts", "trace", "mcp", "render", "validate", "gates", "blur-grain", "colour", "contour", "vignette", "layering", "type", "zoom-velocity", "timing", "ledger", "rig", "fix", "path", "gradient", "composition", "export", "frame-style"].includes(c.name))) {
-  test(`${cmd.name} without --help says not implemented yet and exits 2`, () => {
-    const r = run([cmd.name]);
+for (const name of ["apply-style", "learn-style", "lesson", "direct"]) {
+  test(name + " requires arguments", () => {
+    const r = run([name]);
     assert.equal(r.status, 2);
-    assert.ok(r.stderr.includes("not implemented yet"), `stderr was: ${r.stderr}`);
     assert.ok(!/at .*\.mjs:\d+/.test(r.stderr), "must not print a stack trace");
   });
 }

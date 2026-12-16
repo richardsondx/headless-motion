@@ -64,7 +64,7 @@ test("frame-style measures a 2 second testsrc video and writes prompt, CSV, and 
     assert.ok(prompt.includes("Mean change"), prompt);
     assert.ok(existsSync(csvPath), "CSV file must exist");
     const csvLines = readFileSync(csvPath, "utf8").trim().split("\n");
-    assert.equal(csvLines[0], "frame,time_s,mean_abs_diff,changed,mean_luma");
+    assert.equal(csvLines[0], "frame,time_s,mean_abs_diff,changed,shot_cut,border_mad,center_mad,mean_luma,flat_fill_ratio,outline_density,grain");
     assert.equal(csvLines.length, 49, "one header row plus 48 frame rows");
     const report = JSON.parse(readFileSync(reportPath, "utf8"));
     assert.equal(report.verdict.status, "PASS");

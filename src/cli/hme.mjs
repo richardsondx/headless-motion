@@ -48,7 +48,27 @@ export const VERSION = "0.1.0";
 
 // One entry per command. Later units import COMMANDS to wire their module
 // and to keep --help and the MCP tool list in step.
+import { runStyle } from "./style.mjs";
+
 export const COMMANDS = [
+  {
+    name: "learn-style",
+    summary: "Measure a clip or still and reconstruct its first frame as shapes.",
+    usage: "hme learn-style <media> --dir <directory> [--seconds <n>]",
+    args: ["<media>  A local image or video."],
+    options: ["--dir <directory>  Write style.json, frames.json, study.svg and redraw.scene.json.",
+      "--seconds <n>  First 10 seconds by default, up to 60 seconds or 1800 frames."],
+    example: "hme learn-style docs/showcase/particles-night.mp4 --dir out/night",
+  },
+  {
+    name: "apply-style",
+    summary: "Transfer measured paint, line weight, rounding and optional timing.",
+    usage: "hme apply-style <style.json> <scene.json> --out <file> [--motion] [--shot <n>]",
+    args: ["<style.json>  Profile from learn-style.", "<scene.json>  An editable HME scene."],
+    options: ["--out <file>  Write the new scene.", "--motion  Transfer median shot timing.",
+      "--shot <n>  Transfer timing from this zero-based shot instead."],
+    example: "hme apply-style out/night/style.json docs/style/orbit.json --out out/night/orbit.json",
+  },
   {
     name: "direct",
     summary: "Generate artwork, solve contacts and optionally render an episode from a brief.",
@@ -639,6 +659,7 @@ async function main(argv) {
     process.stdout.write(commandHelp(cmd));
     return 0;
   }
+  if (["learn-style", "apply-style"].includes(cmd.name)) return runStyle(argv);
   if (cmd.name === "compare") {
     return runCompare(argv.slice(1));
   }
