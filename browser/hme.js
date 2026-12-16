@@ -90,7 +90,7 @@ export function createPlayer(canvas, input, { cache = true, autoRepair = true } 
   return { seek, stats, duration, fps, report };
 }
 
-export function renderVideo(scene, { onProgress, signal, cache = true, autoRepair = true } = {}) {
+export function renderVideo(scene, { onProgress, signal, format = "webm", cache = true, autoRepair = true } = {}) {
   return new Promise((resolve,reject) => {
     const worker = new Worker(new URL("./encode.js",import.meta.url), { type:"module" });
     function finish(fn,value) {
@@ -107,6 +107,6 @@ export function renderVideo(scene, { onProgress, signal, cache = true, autoRepai
       else if (data.blob) finish(resolve,data.blob);
       else onProgress?.(data.progress);
     };
-    try { worker.postMessage({scene,cache,autoRepair}); } catch (e) { finish(reject,e); }
+    try { worker.postMessage({scene,cache,autoRepair,format}); } catch (e) { finish(reject,e); }
   });
 }

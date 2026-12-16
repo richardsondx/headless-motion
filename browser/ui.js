@@ -59,26 +59,29 @@ $("#file").onchange = async e => {
 $("#export").onclick = async () => {
   if (job) return job.abort();
   if (!player) return;
+  const format = $("#format").value;
+  $("#format").disabled = true;
   job = new AbortController();
   $("#export").textContent = "Cancel";
   $("#edit").disabled = true;
   status.textContent = "Starting encoder…";
   const start = performance.now();
   try {
-    const blob = await renderVideo(scene,{signal:job.signal,onProgress:p => {
+    const blob = await renderVideo(scene,{format,signal:job.signal,onProgress:p => {
       status.textContent = "Encoding "+Math.round(p*100)+"%";
     }});
     const link = document.createElement("a");
-    link.download = scene.meta.id+".webm";
+    link.download = scene.meta.id+"."+format;
     link.href = URL.createObjectURL(blob);
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href),60000);
-    status.textContent = "Encoded in "+((performance.now()-start)/1000).toFixed(2)+" s";
+    status.textContent = format.toUpperCase()+" encoded in "+((performance.now()-start)/1000).toFixed(2)+" s";
   } catch (e) { status.textContent = job.signal.aborted ? "Cancelled" : e.message; }
   finally {
     job = null;
     $("#edit").disabled = false;
-    $("#export").textContent = "Export WebM ↓";
+    $("#format").disabled = false;
+    $("#export").textContent = "Download ↓";
   }
 };
 const input = $("#instructions");
@@ -161,7 +164,7 @@ const dialog = $("dialog");
 const address = new URL("./",location.href).href;
 $("#prompt").value = `Act as my animation director. Use Headless Motion at ${address}#instructions in a browser that can reach that URL. If I haven't supplied a creative brief, ask what to animate. You are the creative model. Translate my brief into a complete hme.scene/1.0 JSON object.
 
-Open the page. If a preview is showing, click Edit instructions. Paste the entire object into #instructions (Scene instructions), then click #run (Render). Do not paste JavaScript or prose. Auto repair is enabled by default. Inspect #review for changes. Read #status and correct unresolved errors using Copy repair prompt. Keep the original input and return the repaired JSON when available. Inspect the start, middle and end by moving the Frame slider. Revise via Edit instructions. When satisfied, click Export WebM and save the download. Return the video and scene JSON. If browser access is unavailable, return just the complete JSON for me to paste.
+Open the page. If a preview is showing, click Edit instructions. Paste the entire object into #instructions (Scene instructions), then click #run (Render). Do not paste JavaScript or prose. Auto repair is enabled by default. Inspect #review for changes. Read #status and correct unresolved errors using Copy repair prompt. Keep the original input and return the repaired JSON when available. Inspect the start, middle and end by moving the Frame slider. Revise via Edit instructions. When satisfied, choose MP4 (default), MOV or WebM under Video format and click Download. If H.264 encoding is unavailable, select WebM. Return the video and scene JSON. If browser access is unavailable, return just the complete JSON for me to paste.
 
 Use 1920×1080. Use integer frames starting at 0. Duration counts frames. Use unique IDs, numeric z order, pixel boxes, parent null or an existing node ID, rect, ellipse or path with SVG d. Use hex colors, fill "none" or palette keys, optional stroke {"color":"#ffffff","width":3}. Use these exact timeline prop names: transform.x and transform.y (offsets from the box), transform.rotation (degrees), transform.scale, transform.opacity (0 to 1), props.fill (solid color) or props.stroke.color. Keys must be ordered. Use only shapes. No text nodes, images, audio, cameras or scripts. The output is silent. The example at ${address}orbit.json shows parent motion.
 

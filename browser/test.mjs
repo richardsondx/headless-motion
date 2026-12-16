@@ -84,6 +84,8 @@ test("agent can paste the guide example, correct errors, edit and download", asy
     await page.waitForFunction(() => Number(document.querySelector("input[type=range]").value) > 0);
     await page.click("#play");
     assert.equal(await page.innerText("#play"),"▶ Play");
+    assert.equal(await page.inputValue("#format"),"mp4");
+    await page.selectOption("#format","webm");
     const [download] = await Promise.all([
       page.waitForEvent("download",{timeout:10000}),
       page.click("#export"),
@@ -185,5 +187,33 @@ test("strict mode, original paste, repaired export and manual correction prompt"
     await page.click("#run");
     assert.ok(await page.isVisible("#preview"));
     assert.ok(await page.isHidden("#review"));
+  });
+});
+
+test("MP4 and MOV use H.264 containers or provide an explicit fallback", async () => {
+  await withPage(async page => {
+    const results = await page.evaluate(async () => {
+      const {renderVideo} = await import("./hme.js");
+      const scene = await (await fetch("./orbit.json")).json();
+      scene.meta.duration = 3;
+      scene.timeline = [];
+      const results = [];
+      for (const format of ["mp4","mov"]) {
+        try {
+          const blob = await renderVideo(scene,{format});
+          results.push([blob.type,await blob.slice(4,12).text()]);
+        } catch (error) {
+          if (!error.message.includes("H.264 encoding unavailable")) throw error;
+          results.push(null);
+        }
+      }
+      return results;
+    });
+    if (results[0] === null) assert.deepEqual(results,[null,null]);
+    else {
+      assert.equal(results[0][0],"video/mp4");
+      assert.match(results[0][1],/^ftyp(?!qt)/);
+      assert.deepEqual(results[1],["video/quicktime","ftypqt  "]);
+    }
   });
 });

@@ -65,6 +65,10 @@ summary{cursor:pointer;font-size:14px}
 #copyResult{margin:4px auto;color:#b3d8ff}
 #manual{border:1px solid #334358}
 @media(max-width:480px){form .actions{gap:6px;flex-wrap:wrap}#repairMode{font-size:12px}#run{padding:10px 13px}}
+#format{border:1px solid #ffffff30;background:#141921;color:#fff;border-radius:9px;padding:9px 12px;font:500 14px system-ui;cursor:pointer}
+.downloads{display:flex;align-items:center;gap:8px}
+#preview .actions{flex-wrap:wrap}
+@media(max-width:480px){#format,#export{font-size:12px;padding:8px 10px}#preview .actions{gap:6px}}
 </style>
 </head>
 <body>
@@ -90,7 +94,10 @@ summary{cursor:pointer;font-size:14px}
 <button id="example">Try the Orbit example <span>↗</span></button>
 </div>
 <div id="preview" hidden>
-<div class="actions"><button id="edit">← Edit instructions</button><button id="export">Export WebM ↓</button></div>
+<div class="actions"><button id="edit">← Edit instructions</button><div class="downloads">
+<select id="format" aria-label="Video format">
+<option value="mp4">MP4</option><option value="mov">MOV</option><option value="webm">WebM</option>
+</select><button id="export">Download ↓</button></div></div>
 <canvas id="picture" aria-label="Scene preview"></canvas>
 <section><button id="play">▶ Play</button><input type="range" aria-label="Frame" value="0" min="0"><output></output></section>
 <div id="info"></div>
