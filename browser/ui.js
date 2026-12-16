@@ -13,24 +13,31 @@ function pause() {
   raf = null;
   $("#play").textContent = "▶ Play";
 }
+function renderTime(start) {
+  const ms = performance.now() - start;
+  const elapsed = ms < 0.1 ? "<0.1 ms" : ms < 1000 ? ms.toFixed(1)+" ms" : (ms/1000).toFixed(2)+" s";
+  return "Rendered in "+elapsed;
+}
 function load(input) {
+  const start = performance.now();
   pause();
   player = createPlayer($("#picture"),input,{autoRepair:$("#autoRepair").checked});
   scene = player.report.scene;
   slider.max = player.duration-1;
   seek(0);
+  const timing = renderTime(start);
   const {id,width,height} = scene.meta;
   $("#info").textContent = [id,width+" × "+height,player.fps+" fps",player.stats.cached+" of "+player.stats.shapes+" shapes cached"].join("  ·  ");
   $("#editor").hidden = true;
   $("#preview").hidden = false;
   status.dataset.state = "rendered";
-  status.textContent = "Ready";
+  status.textContent = timing+" · Preview";
   const still = player.duration === 1;
   $("#play").disabled = slider.disabled = still;
   if (still) {
     $("#play").textContent = "Still";
     $("output").textContent = "1 frame";
-    status.textContent = "Still image · Add more frames and motion tracks to enable playback.";
+    status.textContent = timing+" · Still image · Add more frames and motion tracks to enable playback.";
     $("#edit").focus({preventScroll:true});
     return;
   }
@@ -75,7 +82,7 @@ $("#export").onclick = async () => {
     link.href = URL.createObjectURL(blob);
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href),60000);
-    status.textContent = format.toUpperCase()+" encoded in "+((performance.now()-start)/1000).toFixed(2)+" s";
+    status.textContent = renderTime(start)+" · "+format.toUpperCase()+" export";
   } catch (e) { status.textContent = job.signal.aborted ? "Cancelled" : e.message; }
   finally {
     job = null;

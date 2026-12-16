@@ -75,11 +75,13 @@ test("agent can paste the guide example, correct errors, edit and download", asy
     assert.equal(await page.isDisabled("#play"),true);
     assert.equal(await page.isDisabled("input[type=range]"),true);
     assert.equal(await page.innerText("output"),"1 frame");
+    assert.match(await page.innerText("#status"),/^Rendered in <?[0-9.]+ (ms|s) · Still image/);
     await page.click("#edit");
     await page.fill("#instructions",example);
     await page.click("#run");
     assert.equal(await page.getAttribute("#status","data-state"),"rendered",await page.innerText("#status"));
     assert.equal(await page.isEnabled("#play"),true);
+    assert.match(await page.innerText("#status"),/^Rendered in <?[0-9.]+ (ms|s) · Preview/);
     if (await page.innerText("#play") === "▶ Play") await page.click("#play");
     await page.waitForFunction(() => Number(document.querySelector("input[type=range]").value) > 0);
     await page.click("#play");
@@ -92,6 +94,7 @@ test("agent can paste the guide example, correct errors, edit and download", asy
     ]);
     assert.equal(download.suggestedFilename(),"transit.webm");
     assert.equal(await download.failure(),null);
+    assert.match(await page.innerText("#status"),/^Rendered in <?[0-9.]+ (ms|s) · WEBM export/);
     await page.click("#edit");
     assert.equal(await page.inputValue("#instructions"),example);
     await page.click("#example");
