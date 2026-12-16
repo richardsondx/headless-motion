@@ -2,6 +2,7 @@
 import sys
 import json
 import hashlib
+from objects import detect, summarize
 from pathlib import Path
 
 import cv2 as cv
@@ -152,14 +153,17 @@ def timing(rows, fps):
                 progress=list(map(q, np.median(curves, axis=0))) if curves else None)
 
 
-def observe(path, seconds):
+def observe(path, seconds, start=0):
     if not path.is_file():
         raise ValueError('Expected a local image or video')
     cap = cv.VideoCapture(str(path))
     fps = cap.get(cv.CAP_PROP_FPS)
     if not 0 < fps <= 240:
         fps = 24
-    rows, samples = [], []
+    offset = round(start*fps)
+    if offset and not cap.set(cv.CAP_PROP_POS_FRAMES, offset):
+        raise ValueError("Cannot seek to requested frame")
+    rows, samples, objects = [], [], []
     limit = min(round(seconds*fps), 1800)
     stride = max(1, int(np.ceil(min(limit, max(1, cap.get(cv.CAP_PROP_FRAME_COUNT)))/24)))
     prev = None
@@ -173,6 +177,7 @@ def observe(path, seconds):
                                       interpolation=cv.INTER_AREA), cv.COLOR_BGR2RGB)
         if prev is not None and frame.shape != prev.shape:
             raise ValueError('Frame dimensions changed')
+        objects.append(detect(frame))
         rows.append(measure(prev, frame) if i else {})
         if i % stride == 0 and len(samples) < 24:
             samples.append(frame)
@@ -186,12 +191,14 @@ def observe(path, seconds):
         digest = hashlib.sha256()
         for block in iter(lambda: source.read(1048576), b''):
             digest.update(block)
-    source = dict(sha256=digest.hexdigest(), width=w, height=h, frames=len(rows),
+    source = dict(startFrame=offset, sha256=digest.hexdigest(), width=w, height=h, frames=len(rows),
                   fps=q(fps) if len(rows)>1 else None, samples=len(samples),
                   raster=list(prev.shape[1::-1]), opencv=cv.__version__, numpy=np.__version__)
-    return dict(profile=dict(schema='hme.style/1', source=source, palette=palette,
-                             drawing=geometry, motion=timing(rows, fps)), frames=rows, layers=layers)
+    motion = timing(rows, fps)
+    roles = summarize(objects,source['raster'],motion['shots'] if motion else [])
+    return dict(objects=objects, profile=dict(roles=roles, schema='hme.style/1', source=source, palette=palette,
+                             drawing=geometry, motion=motion), frames=rows, layers=layers)
 
 
 if __name__ == '__main__':
-    print(json.dumps(observe(Path(sys.argv[1]), float(sys.argv[2])), allow_nan=False))
+    print(json.dumps(observe(Path(sys.argv[1]), float(sys.argv[2]), float(sys.argv[3])), allow_nan=False))

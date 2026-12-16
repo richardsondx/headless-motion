@@ -1,5 +1,7 @@
 # Style Lab
 
+**New · [From atomic clusters to a living reef](semantic.md)** — study the construction of repeated objects, then compile a new scene with `compose-style`.
+
 Take a local clip or still, measure its drawing, reconstruct the first frame as editable vector shapes, then transfer selected traits to another scene. This runs offline with classical computer vision and the Headless Motion renderer. No model weights or API keys.
 
 ![One orbit scene rendered with dusk and night profiles](../../assets/brand/orbit.gif)
@@ -39,12 +41,13 @@ ffmpeg -i out/dusk/movie/video.mp4 -i out/night/movie/video.mp4 \
   -filter_complex hstack -pix_fmt yuv420p out/Style-Lab.mp4
 ```
 
-For a still, run `node src/cli/hme.mjs learn-style assets/brand/hero-dock-dusk.png --dir out/still`. Omit `--motion` when applying a still. The observer reads the opening 10 seconds by default, capped at 60 seconds or 1,800 frames. Trim long videos to a representative shot before measuring. Use local material you have permission to adapt.
+For a still, run `node src/cli/hme.mjs learn-style assets/brand/hero-dock-dusk.png --dir out/still`. Omit `--motion` when applying a still. The observer reads 10 seconds by default from `--start` (zero by default), capped at 60 seconds or 1,800 frames. Trim long videos to a representative shot before measuring. Use local material you have permission to adapt.
 
 ![Dusk study with swatches, reconstruction, shape measurements and motion graph](dusk.svg)
 
 | Output | How to use it |
 | --- | --- |
+| `objects.json` and `objects.svg` | Inspect candidate parts, adjacent-frame identities and a diagram of typical groups. |
 | `study.svg` | Inspect the palette, simplified reconstruction and motion spikes. Each graph is scaled to its own peak. |
 | `style.json` | Keep the measured palette, drawing statistics, source digest, library versions, shot spans and curves. Review or edit before transfer. |
 | `frames.json` | Inspect adjacent frame pairs by zero-based destination frame. The first frame has no predecessor. A cut or missing track has no measured travel. |

@@ -52,12 +52,20 @@ import { runStyle } from "./style.mjs";
 
 export const COMMANDS = [
   {
+    name: "compose-style",
+    summary: "Construct an original scene from a brief and inferred object roles.",
+    usage: "hme compose-style <brief.json> [--style <style.json>] --out <scene.json>",
+    args: ["<brief.json>  A reef or dock brief."],
+    options: ["--style <file>  Measured profile for reef briefs.", "--out <file>  Native vector scene."],
+    example: "hme compose-style docs/style/briefs/reef.json --style out/study/style.json --out out/reef.json",
+  },
+  {
     name: "learn-style",
     summary: "Measure a clip or still and reconstruct its first frame as shapes.",
-    usage: "hme learn-style <media> --dir <directory> [--seconds <n>]",
+    usage: "hme learn-style <media> --dir <directory> [--start <s>] [--seconds <n>]",
     args: ["<media>  A local image or video."],
-    options: ["--dir <directory>  Write style.json, frames.json, study.svg and redraw.scene.json.",
-      "--seconds <n>  First 10 seconds by default, up to 60 seconds or 1800 frames."],
+    options: ["--dir <directory>  Write style.json, objects.json, objects.svg, frames.json, study.svg and redraw.scene.json.",
+      "--start <s>  Offset in seconds.", "--seconds <n>  First 10 seconds by default, up to 60 seconds or 1800 frames."],
     example: "hme learn-style docs/showcase/particles-night.mp4 --dir out/night",
   },
   {
@@ -659,7 +667,7 @@ async function main(argv) {
     process.stdout.write(commandHelp(cmd));
     return 0;
   }
-  if (["learn-style", "apply-style"].includes(cmd.name)) return runStyle(argv);
+  if (["learn-style", "apply-style", "compose-style"].includes(cmd.name)) return runStyle(argv);
   if (cmd.name === "compare") {
     return runCompare(argv.slice(1));
   }

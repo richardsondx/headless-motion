@@ -14,7 +14,7 @@ const NAMES = COMMANDS.map((c) => c.name);
 const run = (args) => spawnSync(process.execPath, [HME, ...args], { encoding: "utf8" });
 
 test("hme --help lists all registered commands", () => {
-  assert.deepEqual([...NAMES].sort(), ["apply-style", "blur-grain", "colour", "compare", "composition", "context", "contour", "control", "diagnose", "direct", "export", "extract", "fix", "fonts", "frame-style", "gates", "gradient", "layering", "learn-style", "ledger", "lesson", "mcp", "path", "player-pass", "render", "rig", "timing", "trace", "type", "validate", "vignette", "zoom-velocity"]);
+  assert.deepEqual([...NAMES].sort(), ["apply-style", "blur-grain", "colour", "compare", "compose-style", "composition", "context", "contour", "control", "diagnose", "direct", "export", "extract", "fix", "fonts", "frame-style", "gates", "gradient", "layering", "learn-style", "ledger", "lesson", "mcp", "path", "player-pass", "render", "rig", "timing", "trace", "type", "validate", "vignette", "zoom-velocity"]);
   const r = run(["--help"]);
   assert.equal(r.status, 0);
   for (const name of NAMES) assert.ok(r.stdout.includes(name), `--help is missing ${name}`);
@@ -31,7 +31,7 @@ for (const cmd of COMMANDS) {
   });
 }
 
-for (const name of ["apply-style", "learn-style", "lesson", "direct"]) {
+for (const name of ["apply-style", "compose-style", "learn-style", "lesson", "direct"]) {
   test(name + " requires arguments", () => {
     const r = run([name]);
     assert.equal(r.status, 2);

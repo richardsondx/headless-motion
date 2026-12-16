@@ -6,9 +6,17 @@ Headless Motion is a programmable 2D animation engine for people and agents. Its
 
 [First render](#first-render) · [Style Lab](docs/style) · [Episode kit](docs/lessons/headless.md) · [Scene format](src/scene/scene.schema.json) · [MCP server](mcp/README.md) · [Benchmarks](BENCHMARKS.md)
 
-![Pip draws, boards and flies a machine in three excerpts from the helicopter episode](assets/brand/pip.gif)
+## Style Lab
 
-*Pip invents a helicopter.* The lines Pip draws become the machine that carries him. A local text model proposed part relationships for this experiment. Code built the geometry, planned the climb and drew the frames. [Read the experiment and its limits](docs/lessons/invention.md).
+**Can an animation about atoms teach a new scene how to move?**
+
+![Midnight Bloom, three luminous jellyfish separate into six above a reef](assets/brand/reef.gif)
+
+*Midnight Bloom* is a five-second experiment with [4.8 seconds of Kurzgesagt’s How Radioactive Are Your Teeth?](https://www.youtube.com/watch?v=FPZuklD9eRg&t=33s). Watch the glowing marks along the bells. Three groups of 13 become six groups of seven. Style Lab measured that change in the original footage and used it to build the jellyfish.
+
+The [brief](docs/style/briefs/reef.json) supplies the habitat, seed, tentacle count and duration. Code supplies anatomy and swimming. The [measured profile](docs/style/teeth.style.json) supplies the palette, repeated details, scale change and timing. No footage is embedded in the new scene.
+
+[Inspect the detections](docs/style/objects.svg) · [Compare the same brief with a different video](docs/style/control.png) · [Reproduce the experiment](docs/style/semantic.md)
 
 ## First render
 
@@ -30,6 +38,12 @@ HME_STREAM=1 node src/cli/hme.mjs direct docs/lessons/star.json --dir out/star -
 
 Watch **`out/star/movie/video-muxed.mp4`**. Change `pace` or `pencilLength` and render to another directory. Compare the two `contacts.json` files to see what the actor had to change.
 
+## Direct a character
+
+![Pip draws, boards and flies a machine in three excerpts from the helicopter episode](assets/brand/pip.gif)
+
+*Pip invents a helicopter.* The lines Pip draws become the machine that carries him. A local text model proposed part relationships for this experiment. Code built the geometry, planned the climb and drew the frames. [Read the experiment and its limits](docs/lessons/invention.md).
+
 ## Where the decisions live
 
 | You want to change | Start here |
@@ -39,7 +53,7 @@ Watch **`out/star/movie/video-muxed.mp4`**. Change `pace` or `pencilLength` and 
 | What happens when | `beats.json` records the story beats. `scene.json` contains the timed tracks. |
 | How to reproduce a take | Save `recipe.json` to replay a drawing. Keep `scene.json`, `score.wav`, external assets and the render environment to reproduce the performance. |
 
-## Learn from a clip
+## Restyle an existing scene
 
 ![The same satellite flies with two palettes and two different rhythms](assets/brand/orbit.gif)
 
@@ -53,7 +67,12 @@ The episode director is one client of the engine. Write shapes, type, cameras an
 
 ![Layered illustration of a dock at dusk](assets/brand/hero-dock-dusk.png)
 
-[Inspect the dock scene](docs/showcase/dock-dusk.scene.json) or explore the [showcase](docs/showcase).
+*Evening at the Pier* uses 500 native shapes and 56 animation tracks. The cats, the fishing rod and every layer of the lake are [constructed in code](src/styles/dock.mjs). [Inspect the scene](docs/showcase/dock-dusk.scene.json) or explore the [showcase](docs/showcase).
+
+```sh
+node src/cli/hme.mjs compose-style docs/style/briefs/dock.json --out out/dock.json
+HME_STREAM=1 node src/cli/hme.mjs render out/dock.json --profile draft --render-out out/dock
+```
 
 ```sh
 node src/cli/hme.mjs --help

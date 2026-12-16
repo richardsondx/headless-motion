@@ -43,3 +43,46 @@ export function studyCard({profile,frames}, scene) {
     : label(32,500,"Single frame. Timing and movement are unobserved.",19)}
   </svg>\n`;
 }
+
+// An evidence view made from detection coordinates alone. Choose typical frames
+// by matching the modal count in each quarter, never by a source-specific index.
+export function objectCard({profile,objects}) {
+  const {source,roles}=profile;
+  const role=roles.find(r=>r.separation) ?? roles[0];
+  const [w,h]=source.raster;
+  const rows=objects.slice(role.start,role.start+role.frames).map(r=>r.filter(o=>o.role==="compound"));
+  const window=Math.max(1,Math.floor(rows.length/4));
+  const label=(x,y,t,size=18,fill="#edf4ff")=>
+    `<text x="${x}" y="${y}" fill="${fill}" font-size="${size}">${t}</text>`;
+  const teal="#56ebd9",muted="#b1bcd6";
+  function panel(x,end) {
+    const count=(end?role.after:role.before)??0;
+    const group=end?role.final:role.initial;
+    const start=end?rows.length-window:0;
+    const candidates=rows.slice(start,start+window).map((row,i)=>({
+      row,i:start+i,loss:Math.abs(row.length-count)*100+
+        row.reduce((sum,o)=>sum+Math.abs(o.parts.length-(group?.repeats??0)),0)+Math.abs(i-window/2)/window}));
+    const {row,i}=candidates.sort((a,b)=>a.loss-b.loss)[0];
+    const scale=Math.min(224/w,278/h);
+    const shapes=row.map(({box:[u,v,a,b],parts})=>
+      `<rect x="${u}" y="${v}" width="${a}" height="${b}" fill="none" stroke="${muted}" stroke-width="1.5"/>`+
+      parts.map(([dx,dy,r])=>`<circle cx="${u+dx*a}" cy="${v+dy*b}" r="${r*Math.min(a,b)/2}" fill="${teal}" opacity=".85"/>`).join("")).join("");
+    return `<rect x="${x}" y="75" width="224" height="278" rx="12" fill="#080f22"/>
+      <g transform="translate(${x+112-w*scale/2} ${214-h*scale/2}) scale(${scale})">${shapes}</g>`+
+      label(x,385,"Frame "+(source.startFrame+role.start+i),16,muted)+
+      label(x,411,row.length+" groups",19);
+  }
+  const max=Math.max(1,...rows.map(r=>r.length));
+  const graph=rows.map((r,i)=>`${520+400*i/Math.max(1,rows.length-1)},${335-100*r.length/max}`).join(" ");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" font-family="system-ui,sans-serif">
+    <rect width="960" height="440" rx="16" fill="#121b34"/>
+    ${label(24,43,"Style Lab    /    Detected groups and parts",24)}
+    ${panel(24,false)}${panel(266,true)}
+    ${label(520,100,"Modal parts per group",16,muted)}
+    ${label(520,145,(role.initial?.repeats??"—")+" → "+(role.final?.repeats??"—"),36,teal)}
+    ${label(520,192,role.separation?"Relative size    "+(100*role.separation.sizeRatio).toFixed(1)+"%":"No separation inferred")}
+    <polyline points="${graph}" stroke="${teal}" stroke-width="2.5" fill="none"/>
+    ${label(520,385,"Raw group count across "+rows.length+" frames",16,muted)}
+    ${label(520,411,"Shot starting at frame "+(source.startFrame+role.start),16,muted)}
+  </svg>\n`;
+}
