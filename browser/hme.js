@@ -1,62 +1,9 @@
-import { normalizeTracks } from "./normalize.mjs";
-import schema from "../src/scene/scene.schema.json";
-import { checkSchema } from "../src/scene/schema-walk.mjs";
-import { sampleScene, resolveColor, TRANSFORM_DEFAULTS } from "../src/scene/evaluate.mjs";
+import { prepare, preparePlayer } from "./normalize.mjs";
+import { sampleScene, resolveColor } from "../src/scene/evaluate.mjs";
+export { prepare };
 
 function requireValue(ok, message) {
   if (!ok) throw new Error(message);
-}
-
-function only(obj, fields, id) {
-  for (const key of Object.keys(obj)) {
-    requireValue(fields.includes(key), id + ": unsupported " + key);
-  }
-}
-
-function plan(scene) {
-  const [error] = checkSchema(schema, scene);
-  if (error) throw new Error(error.path + " " + error.message);
-  only(scene, ["schema","meta","palette","fonts","nodes","timeline","events"], "Browser scene");
-  const { width, height, duration } = scene.meta;
-  requireValue(width * height <= 16777216 && width <= 8192 && height <= 8192 && duration <= 36000,
-    "Canvas or duration exceeds browser limits");
-  const nodes = new Map();
-  const dynamic = new Set();
-  for (const n of scene.nodes) {
-    requireValue(!(n.id in {}) && !nodes.has(n.id), "Invalid or duplicate ID " + n.id);
-    nodes.set(n.id, n);
-    only(n, ["id","type","box","parent","props","z","visible","transform"], n.id);
-    const p = n.props;
-    requireValue(n.type === "shape" && ["rect","ellipse","path"].includes(p.kind), n.id + ": expected rect, ellipse or path");
-    only(p, ["kind","d","radius","fill","stroke"], n.id);
-    if (p.stroke) only(p.stroke, ["color","width"], n.id);
-    if (p.kind === "path") requireValue(p.d, n.id + ": expected SVG d");
-    if (n.visible) dynamic.add(n.id);
-  }
-  for (const t of scene.timeline) {
-    const n = nodes.get(t.node);
-    const transform = Object.keys(TRANSFORM_DEFAULTS).some(k => t.prop === "transform." + k);
-    requireValue(n && (transform || (t.prop === "props.fill" && typeof n.props.fill === "string") ||
-      (n.props.stroke && ["props.stroke.width","props.stroke.color"].includes(t.prop))),
-      t.node + ": unsupported track " + t.prop);
-    requireValue(t.keys.every((k,i) => (!i || k.f > t.keys[i-1].f) &&
-      (transform || t.prop.endsWith(".width") ? Number.isFinite(k.v) : resolveColor(k.v,scene.palette))),
-      t.node + ": check key values and order");
-    dynamic.add(t.node);
-  }
-  // Keep whole parent trees together. A moving child needs its static
-  // ancestors for world coordinates, even when the parent draws nothing.
-  const roots = new Map();
-  for (const n of scene.nodes) {
-    let root = n;
-    for (let depth = 0; root.parent != null; depth++) {
-      root = nodes.get(root.parent);
-      requireValue(root && depth < nodes.size, n.id + ": missing or cyclic parent");
-    }
-    roots.set(n.id, root.id);
-  }
-  const live = new Set([...dynamic].map(id => roots.get(id)));
-  return scene.nodes.filter(n => live.has(roots.get(n.id)));
 }
 
 function compile(n, palette) {
@@ -108,9 +55,10 @@ function compile(n, palette) {
   };
 }
 
-export function createPlayer(canvas, input, { cache = true } = {}) {
-  const scene = structuredClone(normalizeTracks(input));
-  const live = plan(scene);
+export function createPlayer(canvas, input, { cache = true, autoRepair = true } = {}) {
+  const { report, live } = preparePlayer(input,{autoRepair});
+  if (!report.valid) throw Object.assign(new Error(report.errors.join("\n")), { report });
+  const { scene } = report;
   const { width, height, duration, fps = 24 } = scene.meta;
   const moving = new Set(live.map(n => n.id));
   const ordered = [...scene.nodes].sort((a,b) => a.z-b.z);
@@ -139,10 +87,10 @@ export function createPlayer(canvas, input, { cache = true } = {}) {
       draws[i](ctx,state[id] ?? first[id]);
     }
   }
-  return { seek, stats, duration, fps };
+  return { seek, stats, duration, fps, report };
 }
 
-export function renderVideo(scene, { onProgress, signal, cache = true } = {}) {
+export function renderVideo(scene, { onProgress, signal, cache = true, autoRepair = true } = {}) {
   return new Promise((resolve,reject) => {
     const worker = new Worker(new URL("./encode.js",import.meta.url), { type:"module" });
     function finish(fn,value) {
@@ -159,6 +107,6 @@ export function renderVideo(scene, { onProgress, signal, cache = true } = {}) {
       else if (data.blob) finish(resolve,data.blob);
       else onProgress?.(data.progress);
     };
-    try { worker.postMessage({scene,cache}); } catch (e) { finish(reject,e); }
+    try { worker.postMessage({scene,cache,autoRepair}); } catch (e) { finish(reject,e); }
   });
 }

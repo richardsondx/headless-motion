@@ -57,6 +57,14 @@ header{padding:16px 4vw}nav{gap:14px}button,a{font-size:13px}#brand{width:36px}
 footer{font-size:9px}#editor{padding-top:clamp(140px,18svh,270px)}#art{height:36svh}
 }
 @media(max-height:750px){#art{height:225px}}
+#repairMode{display:flex;align-items:center;gap:6px;cursor:pointer;color:#b9c9dc;font-size:13px}
+#autoRepair{accent-color:#8dc9ff;width:16px;height:16px}
+#review{margin:12px auto 0;max-width:740px;border:1px solid #334358;border-radius:12px;background:#0c111b;text-align:left;padding:12px 16px;color:#a5cfff}
+summary{cursor:pointer;font-size:14px}
+#changes{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;font:13px/1.6 ui-monospace,monospace;color:#d2dff0}
+#copyResult{margin:4px auto;color:#b3d8ff}
+#manual{border:1px solid #334358}
+@media(max-width:480px){form .actions{gap:6px;flex-wrap:wrap}#repairMode{font-size:12px}#run{padding:10px 13px}}
 </style>
 </head>
 <body>
@@ -75,6 +83,7 @@ footer{font-size:9px}#editor{padding-top:clamp(140px,18svh,270px)}#art{height:36
 <div class="actions">
 <input hidden type="file" id="file" accept=".json">
 <button type="button" id="open"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Open JSON</button>
+<label id="repairMode"><input type="checkbox" id="autoRepair" checked>Auto repair</label>
 <button id="run">Render <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 </div>
 </form>
@@ -87,6 +96,9 @@ footer{font-size:9px}#editor{padding-top:clamp(140px,18svh,270px)}#art{height:36
 <div id="info"></div>
 </div>
 <div id="status" role="status" data-state="idle">Ready</div>
+<details id="review" hidden><summary id="summary"></summary><pre id="changes"></pre></details>
+<button id="copyResult" hidden></button>
+<textarea id="manual" aria-label="Select and copy" readonly hidden></textarea>
 </main>
 <footer><span>LOCAL RENDERING</span><span>HME.SCENE / 1.0</span></footer>
 <dialog><div class="actions"><h2>Agent guide</h2><button id="close">Close ×</button></div>

@@ -295,20 +295,24 @@ server.registerTool(
     description: "Export silent VP9 WebM from HME rect, ellipse and SVG path scenes with transform or paint tracks. Uses the static browser engine. Returns a local path.",
     inputSchema: {
       scene: z.record(z.string(), z.unknown()).optional(),
+      autoRepair: z.boolean().optional().describe("Repair common scene mistakes by default. Set false for strict mode."),
       scenePath: z.string().optional().describe("Absolute or relative to the repository root"),
     },
   },
-  wrap(async ({ scene, scenePath }) => {
+  wrap(async ({ scene, scenePath, autoRepair }) => {
     if (Boolean(scene) === Boolean(scenePath)) throw new Error("Pass exactly one of scene or scenePath");
-    const { normalizeTracks } = await import("../browser/normalize.mjs");
-    const input = normalizeTracks(scene ?? JSON.parse(readFileSync(resolve(REPO_ROOT, scenePath), "utf8")));
+    const { prepare } = await import("../browser/normalize.mjs");
+    const result = prepare(scene ?? readFileSync(resolve(REPO_ROOT, scenePath), "utf8"), { autoRepair });
+    if (!result.valid) throw new Error(result.errors.join("\n"));
+    const input = result.scene;
     const { validateScene } = await import("../src/scene/validate.mjs");
     const { errors } = validateScene(input);
     if (errors.length) throw new Error(JSON.stringify(errors[0]));
     const { exportScene } = await import("../browser/headless.mjs");
     const { randomUUID } = await import("node:crypto");
     mkdirSync(OUT_DIR, { recursive: true });
-    return exportScene(input, join(OUT_DIR, `browser-${randomUUID()}.webm`));
+    const video = await exportScene(input, join(OUT_DIR, `browser-${randomUUID()}.webm`));
+    return { ...video, repairs:result.repairs, warnings:result.warnings };
   }),
 );
 

@@ -1,3 +1,4 @@
+import { prepare } from "./normalize.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { withPage } from "./headless.mjs";
@@ -113,5 +114,76 @@ test("agent opacity shorthand fades a shape without changing the original JSON",
       return [scene.timeline[0].prop,...alpha];
     });
     assert.deepEqual(result,["opacity",0,255]);
+  });
+});
+
+
+function imperfect() {
+  return {
+    schema:"hme.scene/1.0",
+    meta:{id:"repair-test",width:1920,height:1080,duration:72,seed:1,register:"dark",notes:'keep ,] and ",} intact'},
+    nodes:[{id:"star",type:"shape",z:0,box:{x:120,y:240,w:90,h:90},props:{kind:"circle",fill:"#fB2"}}],
+    timeline:[{node:"star",prop:"rotate",keys:[{f:71,v:90},{f:0,v:0}]}],
+  };
+}
+
+test("repairs are reversible, deterministic and safe for strings", () => {
+  const original = imperfect();
+  const raw = JSON.stringify(original);
+  const wrapped = "```json\n"+raw.slice(0,-1)+",}\n```";
+  const result = prepare(wrapped);
+  assert.equal(result.valid,true,result.errors.join());
+  assert.equal(result.scene.meta.notes,original.meta.notes);
+  assert.equal(result.scene.nodes[0].props.fill,"#ffBB22");
+  assert.equal(result.scene.timeline[0].prop,"transform.rotation");
+  assert.deepEqual(result.scene.timeline[0].keys.map(k=>k.f),[0,71]);
+  assert.equal(result.scene.nodes[0].props.kind,"ellipse");
+  assert.equal(prepare(wrapped,{autoRepair:false}).valid,false);
+  assert.equal(prepare(result.scene,{autoRepair:false}).valid,true);
+  assert.equal(prepare(result.scene).repairs.length,0);
+  assert.deepEqual(prepare(original).scene,result.scene);
+  assert.equal(JSON.stringify(original),raw);
+  assert.deepEqual(prepare(wrapped),result);
+});
+
+test("ambiguous input fails without producing a playable scene", () => {
+  const bad = imperfect();
+  bad.nodes[0].box.w = 99;
+  assert.match(prepare(bad).errors[0],/equal width/);
+  bad.nodes[0].box.w = 90;
+  bad.timeline.push({...bad.timeline[0],prop:"transform.rotation"});
+  assert.match(prepare(bad).errors[0],/conflicting tracks/);
+  bad.timeline.pop();
+  bad.timeline[0].keys[0].f = 0;
+  assert.match(prepare(bad).errors[0],/duplicate frames/);
+  assert.match(prepare('{"meta":1,"meta":2}').errors[0],/Duplicate field/);
+  assert.equal(prepare(bad).scene,null);
+});
+
+test("strict mode, original paste, repaired export and manual correction prompt", async () => {
+  await withPage(async page => {
+    await page.evaluate(() => Object.defineProperty(navigator,"clipboard",{value:{
+      writeText:async text=>{window.copied=text;}
+    }}));
+    const raw = JSON.stringify(imperfect());
+    assert.ok(await page.isChecked("#autoRepair"));
+    await page.fill("#instructions",raw);
+    await page.uncheck("#autoRepair");
+    await page.click("#run");
+    assert.match(await page.innerText("#status"),/Strict mode/);
+    await page.click("#copyResult");
+    assert.ok((await page.evaluate(()=>window.copied)).includes(raw));
+    await page.check("#autoRepair");
+    await page.click("#run");
+    await page.click("#copyResult");
+    const fixed = await page.evaluate(()=>window.copied);
+    assert.deepEqual(JSON.parse(fixed),prepare(raw).scene);
+    await page.click("#edit");
+    assert.equal(await page.inputValue("#instructions"),raw);
+    await page.fill("#instructions",fixed);
+    await page.uncheck("#autoRepair");
+    await page.click("#run");
+    assert.ok(await page.isVisible("#preview"));
+    assert.ok(await page.isHidden("#review"));
   });
 });
