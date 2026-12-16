@@ -25,12 +25,22 @@ function load(input) {
   $("#preview").hidden = false;
   status.dataset.state = "rendered";
   status.textContent = "Ready";
+  const still = player.duration === 1;
+  $("#play").disabled = slider.disabled = still;
+  if (still) {
+    $("#play").textContent = "Still";
+    $("output").textContent = "1 frame";
+    status.textContent = "Still image · Add more frames and motion tracks to enable playback.";
+    $("#edit").focus({preventScroll:true});
+    return;
+  }
   $("#play").focus({preventScroll:true});
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) $("#play").click();
 }
 slider.oninput = () => { pause(); if (player) seek(+slider.value); };
 $("#play").onclick = () => {
-  if (!player || raf) return pause();
+  if (!player || player.duration === 1) return;
+  if (raf != null) return pause();
   const start = performance.now(), first = +slider.value;
   $("#play").textContent = "Ⅱ Pause";
   function tick(now) {

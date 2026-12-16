@@ -66,9 +66,23 @@ test("agent can paste the guide example, correct errors, edit and download", asy
     await page.fill("#instructions","invalid");
     await page.click("#run");
     assert.equal(await page.getAttribute("#status","data-state"),"error");
+    const still = JSON.parse(example);
+    still.meta.duration = 1;
+    still.timeline = [];
+    await page.fill("#instructions",JSON.stringify(still));
+    await page.click("#run");
+    assert.equal(await page.isDisabled("#play"),true);
+    assert.equal(await page.isDisabled("input[type=range]"),true);
+    assert.equal(await page.innerText("output"),"1 frame");
+    await page.click("#edit");
     await page.fill("#instructions",example);
     await page.click("#run");
     assert.equal(await page.getAttribute("#status","data-state"),"rendered",await page.innerText("#status"));
+    assert.equal(await page.isEnabled("#play"),true);
+    if (await page.innerText("#play") === "▶ Play") await page.click("#play");
+    await page.waitForFunction(() => Number(document.querySelector("input[type=range]").value) > 0);
+    await page.click("#play");
+    assert.equal(await page.innerText("#play"),"▶ Play");
     const [download] = await Promise.all([
       page.waitForEvent("download",{timeout:10000}),
       page.click("#export"),
