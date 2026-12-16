@@ -46,3 +46,39 @@ test("static app, random access, cache parity, validation and worker export", as
     assert.deepEqual(checks.video,[1920,1080,5]);
   });
 });
+
+test("agent can paste the guide example, correct errors, edit and download", async () => {
+  await withPage(async page => {
+    // Test the clipboard payload without overwriting the system clipboard.
+    await page.evaluate(() => {
+      Object.defineProperty(navigator,"clipboard",{value:{
+        writeText: async text => { window.copiedPrompt = text; }
+      }});
+    });
+    await page.click("#copy");
+    await page.click("#guide");
+    const prompt = await page.inputValue("#prompt");
+    assert.equal(await page.evaluate(() => window.copiedPrompt),prompt);
+    assert.ok(prompt.includes("https://hme.invalid/#instructions"));
+    const example = prompt.slice(prompt.lastIndexOf("\n")+1);
+    assert.equal(JSON.parse(example).meta.id,"transit");
+    await page.click("#close");
+    await page.fill("#instructions","invalid");
+    await page.click("#run");
+    assert.equal(await page.getAttribute("#status","data-state"),"error");
+    await page.fill("#instructions",example);
+    await page.click("#run");
+    assert.equal(await page.getAttribute("#status","data-state"),"rendered",await page.innerText("#status"));
+    const [download] = await Promise.all([
+      page.waitForEvent("download",{timeout:10000}),
+      page.click("#export"),
+    ]);
+    assert.equal(download.suggestedFilename(),"transit.webm");
+    assert.equal(await download.failure(),null);
+    await page.click("#edit");
+    assert.equal(await page.inputValue("#instructions"),example);
+    await page.click("#example");
+    await page.waitForSelector("#preview:not([hidden])",{timeout:3000});
+    assert.match(await page.innerText("#info"),/orbit/);
+  });
+});

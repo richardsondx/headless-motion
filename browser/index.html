@@ -1,22 +1,97 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Headless Motion / Orbit</title>
+<title>Headless Motion — Browser renderer for AI agents</title>
 <style>
-*{box-sizing:border-box}body{background:#101216;color:#f6f6ef;font:15px system-ui;margin:0 auto;padding:3vh 5vw;max-width:1240px}
-header,section,footer,nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header,footer{justify-content:space-between}header{padding-bottom:22px}b{font-size:20px;letter-spacing:-.8px}
-i{color:#fcaa44;margin-right:8px}small,output,footer{font:12px ui-monospace,monospace;color:#b8c3cd}
-canvas{display:block;width:100%;max-height:68vh;object-fit:contain;background:#090a0d;border-radius:8px}
-section{padding:18px 0;border-bottom:1px solid #333842}input{flex:1;min-width:90px;accent-color:#ffad4b}
-button{background:#24292e;color:inherit;border:1px solid #41484f;font:600 14px system-ui;padding:10px 18px;border-radius:7px;cursor:pointer}
-button:hover{border-color:white}#export{background:#ffad4b;color:#181512;border:0}#play{width:92px}footer{padding:18px 0;line-height:1.6}
-#status{color:#ffbf72;overflow-wrap:anywhere}nav{gap:8px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;font:15px system-ui,sans-serif;color:#f7f9ff;background:#030509}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column}
+header,nav,section,.actions,button,a,footer{display:flex;align-items:center}
+header,footer,.actions{justify-content:space-between}
+header{padding:24px 4vw;position:relative;z-index:1}
+nav{gap:25px}
+button,a{gap:8px;font:500 14px system-ui;color:#c4cad6;background:none;border:0;text-decoration:none;cursor:pointer;padding:8px 0}
+button:hover,a:hover{color:white}
+button:disabled{opacity:.5;cursor:wait}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#brand{width:48px;height:29px;stroke:none;fill:white}
+#copy,#export{padding:10px 16px;border-radius:24px;background:#ffffff0c;border:1px solid #ffffff30;color:white}
+#copy:hover,#export:hover{background:#ffffff18}
+main{width:min(740px,92%);margin:auto;text-align:center}
+#art{width:100%;height:clamp(215px,36svh,550px);position:absolute;top:0;left:0;pointer-events:none;z-index:-1}
+#editor{padding-top:clamp(165px,22svh,320px)}
+h1{font:550 clamp(38px,7.2vw,92px)/1.05 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.063em;margin:0 0 15px}
+p{color:#a8b2c4;margin:0 0 35px;font-size:clamp(15px,1.6vw,19px);letter-spacing:-.025em}
+form{border-radius:22px;border:1px solid #303946;background:linear-gradient(125deg,#111620,#0c0f15 72%);padding:20px;box-shadow:0 20px 90px #00193c40}
+form:focus-within{border-color:#5b80bc}
+textarea{resize:vertical;display:block;width:100%;height:92px;background:none;border:none;color:#e6f1ff;outline:none;font:14px/1.55 ui-monospace,monospace}
+textarea::placeholder{color:#929dad;font:16px system-ui}
+.actions,section{gap:16px}
+#run{background:#f2f7ff;color:#070e1b;border-radius:30px;padding:12px 21px;font-weight:600}
+#run:hover{background:#bbdaff}
+#example{margin:12px auto;color:#9dacca}
+#example:hover{color:#fff}
+#status{font:13px/1.6 ui-monospace,monospace;color:#a4c8ff;overflow-wrap:anywhere}
+#status[data-state=idle]{visibility:hidden}
+#status[data-state=error]{color:#ffb7ac}
+footer{padding:24px 4vw;color:#818ca0;font:11px ui-monospace,monospace;letter-spacing:.08em}
+footer span:first-child:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#66e4b8;margin-right:10px}
+dialog{border:1px solid #39455b;border-radius:20px;background:#0d121b;width:min(630px,94%);padding:24px}
+dialog::backdrop{background:#000b;backdrop-filter:blur(8px)}
+dialog textarea{height:46vh;margin:20px 0;color:#bacce8}
+h2{margin:0;letter-spacing:-.04em}
+#preview canvas{width:100%;max-height:61vh;object-fit:contain;border-radius:12px;background:#080b11}
+#preview .actions,section{margin:16px 0}
+#preview:not([hidden])~#status{margin-bottom:15px}
+body:has(#preview:not([hidden])) main{width:min(1100px,94%)}
+body:has(#preview:not([hidden])) #art{display:none}
+input[type=range]{flex:1;min-width:60px;accent-color:#79b1ff}
+#play{width:70px}
+output,#info{font:12px ui-monospace,monospace;color:#adbad1}
+@media(max-width:600px){
+header{padding:16px 4vw}nav{gap:14px}button,a{font-size:13px}#brand{width:36px}
+#copy{padding:9px 12px}form{padding:15px}textarea::placeholder{font-size:14px}
+footer{font-size:9px}#editor{padding-top:clamp(140px,18svh,270px)}#art{height:36svh}
+}
+@media(max-height:750px){#art{height:225px}}
 </style>
-<header><b><i>///</i>Headless Motion</b><nav><input hidden type="file" id="file" accept=".json"><button id="open">Open JSON</button><button id="export">Export WebM ↓</button></nav></header>
-<canvas aria-label="Scene preview"></canvas>
+</head>
+<body>
+<canvas id="art" aria-hidden="true"></canvas>
+<header>
+<svg id="brand" viewBox="0 0 50 30" aria-label="Headless Motion"><path d="M0 29 13 1h9L9 29Zm14 0L27 1h9L23 29Zm14 0L41 1h9L37 29Z"/></svg>
+<nav><button id="guide">Agent guide</button>
+<button id="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg><span>Copy agent prompt</span></button></nav>
+</header>
+<main>
+<div id="editor">
+<h1>Headless Motion</h1>
+<p>Your agent writes the scene. Your browser renders it.</p>
+<form>
+<textarea id="instructions" aria-label="Scene instructions" spellcheck="false" placeholder="Paste your agent’s scene JSON here…" required></textarea>
+<div class="actions">
+<input hidden type="file" id="file" accept=".json">
+<button type="button" id="open"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Open JSON</button>
+<button id="run">Render <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</div>
+</form>
+<button id="example">Try the Orbit example <span>↗</span></button>
+</div>
+<div id="preview" hidden>
+<div class="actions"><button id="edit">← Edit instructions</button><button id="export">Export WebM ↓</button></div>
+<canvas id="picture" aria-label="Scene preview"></canvas>
 <section><button id="play">▶ Play</button><input type="range" aria-label="Frame" value="0" min="0"><output></output></section>
-<footer><span id="info"></span><span id="status" role="status"></span></footer>
+<div id="info"></div>
+</div>
+<div id="status" role="status" data-state="idle">Ready</div>
+</main>
+<footer><span>LOCAL RENDERING</span><span>HME.SCENE / 1.0</span></footer>
+<dialog><div class="actions"><h2>Agent guide</h2><button id="close">Close ×</button></div>
+<textarea aria-label="Agent prompt" id="prompt" readonly></textarea>
+<div class="actions"><a href="./orbit.json" target="_blank">Example JSON ↗</a><button id="again">Copy agent prompt</button></div></dialog>
 <script type="module" src="./ui.js"></script>
+</body>
 </html>
