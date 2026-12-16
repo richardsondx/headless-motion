@@ -175,9 +175,17 @@ function startPngEncoder(outFile, { width, height, fps, crf, preset, threads = "
     framesWritten += 1;
     if (!ok) {
       await new Promise((res, rej) => {
-        proc.stdin.once("drain", res);
-        proc.stdin.once("error", rej);
-        proc.once("close", () => rej(new Error("ENCODER_CLOSED")));
+        const stdin = proc.stdin, current = proc;
+        const cleanup = () => {
+          stdin.off("drain", ready);
+          stdin.off("error", failed);
+          current.off("close", failed);
+        };
+        const ready = () => { cleanup(); res(); };
+        const failed = () => { cleanup(); rej(new Error("ENCODER_CLOSED")); };
+        stdin.once("drain", ready);
+        stdin.once("error", failed);
+        current.once("close", failed);
       });
     }
   }
@@ -559,7 +567,7 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
           // capture parameters, so already-correct frames keep their
           // exact pixels.
           return captureWithFence(w.cdp, { width: scene.meta.width, height: scene.meta.height }, async () => {
-            const res = await w.cdp.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true, clip: { x: 0, y: 0, width: scene.meta.width, height: scene.meta.height, scale: profile.supersample }, captureBeyondViewport: false, fromSurface: true });
+            const res = await w.cdp.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true, clip: { x: 0, y: 0, width: scene.meta.width, height: scene.meta.height, scale: profile.supersample }, captureBeyondViewport: process.platform === "darwin", fromSurface: true });
             return Buffer.from(res.data, "base64");
           });
         })(),
@@ -597,7 +605,10 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
     // A single chain serialises the flush, so two workers can never
     // spill out of order; the first spill failure sticks and every
     // later submitter throws it.
-    spillHandle = await openSpillRetry(spillPath);
+    // Low disk mode keeps the same ordering and codec settings.
+    if (process.env.HME_STREAM === "1") {
+      encoder = startPngEncoder(video, { width: profile.output.width, height: profile.output.height, fps, crf, preset: profile.preset, threads: ffmpegThreads });
+    } else spillHandle = await openSpillRetry(spillPath);
     const orderBuffer = new Map();
     let nextWrite = 0;
     let orderQueue = Promise.resolve();
@@ -608,7 +619,8 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
         orderBuffer.delete(nextWrite);
         nextWrite += 1;
         try {
-          await spillWriteRetry(spillHandle, png);
+          if (encoder) await encoder.write(png);
+          else await spillWriteRetry(spillHandle, png);
         } catch (e) {
           throw { code: "ENCODE_FAIL", stderr: "", error: e };
         }
@@ -708,6 +720,7 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
     await orderQueue;
     report.frames_captured = frameList.length;
   } catch (e) {
+    if (encoder) encoder.abort();
     if (spillHandle) { await spillHandle.close().catch(() => {}); spillHandle = null; }
     try {
       await mkdirRetryAsync(resolve(outDir, "failure"), { recursive: true });
@@ -737,24 +750,27 @@ export async function renderScene({ scenePath, profileName, outDir, frames = nul
   report.stage = "encode";
   let enc;
   try {
-    // Encode runs after the browser closes, fed from the spill file in
-    // frame order. No capture and no browser compete with it.
-    encoder = startPngEncoder(video, { width: profile.output.width, height: profile.output.height, fps, crf, preset: profile.preset, threads: ffmpegThreads });
-    const feed = await openFile(spillPath, "r");
-    try {
-      const header = Buffer.alloc(4);
-      for (let idx = 0; idx < frameList.length; idx++) {
-        if ((await readExact(feed, header, 4)) !== 4) throw { code: "ENCODE_FAIL", stderr: "", error: new Error("SPILL_TRUNCATED") };
-        const len = header.readUInt32BE(0);
-        const buf = Buffer.alloc(len);
-        if ((await readExact(feed, buf, len)) !== len) throw { code: "ENCODE_FAIL", stderr: "", error: new Error("SPILL_TRUNCATED") };
-        await encoder.write(buf);
+    if (encoder) enc = await encoder.finish();
+    else {
+      // Encode runs after the browser closes, fed from the spill file in
+      // frame order. No capture and no browser compete with it.
+      encoder = startPngEncoder(video, { width: profile.output.width, height: profile.output.height, fps, crf, preset: profile.preset, threads: ffmpegThreads });
+      const feed = await openFile(spillPath, "r");
+      try {
+        const header = Buffer.alloc(4);
+        for (let idx = 0; idx < frameList.length; idx++) {
+          if ((await readExact(feed, header, 4)) !== 4) throw { code: "ENCODE_FAIL", stderr: "", error: new Error("SPILL_TRUNCATED") };
+          const len = header.readUInt32BE(0);
+          const buf = Buffer.alloc(len);
+          if ((await readExact(feed, buf, len)) !== len) throw { code: "ENCODE_FAIL", stderr: "", error: new Error("SPILL_TRUNCATED") };
+          await encoder.write(buf);
+        }
+      } finally {
+        await feed.close();
       }
-    } finally {
-      await feed.close();
+      enc = await encoder.finish();
+      rmSync(spillPath, { force: true });
     }
-    enc = await encoder.finish();
-    rmSync(spillPath, { force: true });
   } catch (e) {
     if (encoder) encoder.abort();
     report.ffmpeg_stderr_tail = String(e.stderr || "").split("\n").slice(-40);

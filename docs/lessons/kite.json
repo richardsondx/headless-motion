@@ -1,0 +1,15 @@
+{
+  "id": "sky-diamond",
+  "question": "What can dance in the sky without wings?",
+  "steps": [
+    {"say":"Join four lines to make a diamond.", "color":"#ff8175", "path":[[410,54],[672,241],[410,505],[148,241],[410,54]]},
+    {"say":"Draw a line from top to bottom.", "path":[[410,54],[410,505]]},
+    {"say":"Now join the two sides.", "path":[[148,241],[672,241]]},
+    {"say":"Give it a curly tail.", "path":[[410,505],[360,647,200,494,148,662]]},
+    {"say":"Tie a little bow on the tail.", "color":"#ffce35", "path":[[259,580],[193,541],[198,622],[259,580],[300,646],[333,573],[259,580]]}
+  ],
+  "paint":"A coral kite with a yellow bow!",
+  "action":"fly",
+  "payoff":"Up it goes. Can you dance like the kite?",
+  "recap":"Diamond, cross, curly tail and bow. Your turn!"
+}

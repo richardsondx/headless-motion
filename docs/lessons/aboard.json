@@ -1,0 +1,64 @@
+{
+  "id": "pip-all-aboard",
+  "question": "Can a pencil take us across the bay? Let's find out!",
+  "steps": [
+    {
+      "say": "Draw a long bowl for the boat.",
+      "color": "#f56643",
+      "path": [
+        [80, 470],
+        [720, 470],
+        [662, 610, 552, 610],
+        [248, 610],
+        [138, 610, 80, 470]
+      ]
+    },
+    {
+      "say": "Stand a tall mast in the middle.",
+      "path": [
+        [378, 470],
+        [378, 65]
+      ]
+    },
+    {
+      "say": "Give it a big curved sail.",
+      "color": "#ffcf42",
+      "path": [
+        [406, 102],
+        [636, 247, 680, 437],
+        [406, 437],
+        [406, 102]
+      ]
+    },
+    {
+      "say": "Add a little triangle on the other side.",
+      "color": "#32bec2",
+      "path": [
+        [352, 223],
+        [352, 425],
+        [255, 425],
+        [352, 223]
+      ]
+    },
+    {
+      "say": "One tiny flag. Which way is the wind blowing?",
+      "color": "#ec5279",
+      "path": [
+        [377, 65],
+        [253, 98],
+        [377, 132],
+        [377, 65]
+      ]
+    }
+  ],
+  "paint": "A red hull, two bright sails, and a pink flag!",
+  "action": "sail",
+  "payoff": "Whoa! Lean left, lean right. We're riding the waves!",
+  "recap": "Bowl, mast, two sails and a flag. Where will you sail?",
+  "pace": 0.73,
+  "boarding": {
+    "deck": [80, 470],
+    "stance": [175, 470],
+    "say": "All aboard! One foot up, and now the other."
+  }
+}

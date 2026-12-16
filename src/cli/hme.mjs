@@ -50,6 +50,22 @@ export const VERSION = "0.1.0";
 // and to keep --help and the MCP tool list in step.
 export const COMMANDS = [
   {
+    name: "direct",
+    summary: "Generate artwork, solve contacts and optionally render an episode from a brief.",
+    usage: "hme direct <name|brief.json> --dir <dir> [--voice <name> | --recordings <dir>] [--render draft]",
+    args: ["<name|brief.json>  Name via local Ollama, saved invention, brief or expanded recipe. Use - for JSON stdin."],
+    options: ["--dir <dir>  Output bundle.", "--render <profile>  Encode MP4 with the selected profile.", "--voice <name>  macOS voice.", "--recordings <dir>  WAV takes by beat."],
+    example: "hme direct docs/lessons/star.json --dir out/star --render draft",
+  },
+  {
+    name: "lesson",
+    summary: "Compile a drawing lesson to an editable scene, cue sheet and soundtrack.",
+    usage: "hme lesson <lesson.json> --dir <directory> [--voice <macOS voice> | --recordings <directory>]",
+    args: ["<lesson.json>  Drawing recipe and script."],
+    options: ["--dir <directory>  Output bundle.", "--voice <name>  Optional macOS scratch narration.", "--recordings <directory>  WAV files named by beat."],
+    example: "hme lesson docs/lessons/boat.json --dir out/boat",
+  },
+  {
     name: "render",
     summary: "Render a scene to video.",
     usage: "hme render <scene.json> --profile previs|draft|final|final-max|preview-rt [--render-out <dir>] [--out <report.json>] [--watch [--port <n>]]",
@@ -673,6 +689,10 @@ async function main(argv) {
   }
   if (cmd.name === "context") {
     return runContext(argv.slice(1));
+  }
+  if (cmd.name === "direct" || cmd.name === "lesson") {
+    const { runLesson } = await import("../lesson/cli.mjs");
+    return runLesson(argv.slice(1), cmd.name === "direct" ? runRender : undefined);
   }
   if (cmd.name === "render") {
     return runRender(argv.slice(1));

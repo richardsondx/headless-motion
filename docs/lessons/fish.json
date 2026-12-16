@@ -1,0 +1,15 @@
+{
+  "id": "bubble",
+  "question": "Who makes all those bubbles in the bay?",
+  "steps": [
+    {"say":"Start with a triangle for the tail.", "color":"#f7745b", "path":[[228,353],[58,210],[58,496],[228,353]]},
+    {"say":"Draw a big lemon shape.", "color":"#ffc641", "path":[[186,353],[287,94,604,114,735,353],[604,592,287,612,186,353]]},
+    {"say":"Add a little fin.", "color":"#f7745b", "path":[[436,375],[298,303,285,446,436,375]]},
+    {"say":"A round eye goes here.", "color":"#352846", "path":[[601,302],[601,266,655,266,655,302],[655,338,601,338,601,302]]},
+    {"say":"Finish with a smile.", "path":[[636,388],[662,429,704,398]]}
+  ],
+  "paint":"Let's give our friend golden scales.",
+  "action":"swim",
+  "payoff":"It's a goldfish! Look at that tail go.",
+  "recap":"Tail, lemon, fin, eye and smile. Try it!"
+}

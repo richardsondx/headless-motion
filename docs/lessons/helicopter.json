@@ -1,0 +1,13 @@
+{
+  "id": "pip-above-the-clouds",
+  "reference": "references/1f681.svg",
+  "mirror": true,
+  "goal": "fly",
+  "question": "What has a big spinning top and can fly straight up? Let's draw one!",
+  "paint": "Golden yellow, and windows as blue as the sea. It's a helicopter!",
+  "board": "One foot on the step. Hold tight, pull up, and slide inside.",
+  "payoff": "Slow at first, then faster. Up we go! Can we find the rainbow?",
+  "arrival": "There it is! I can see the whole bay from up here!",
+  "recap": "A curved body, two windows, a step and spinning blades. Where would you fly?",
+  "credit": "Adapted from Twemoji 1F681 by Twitter, Inc and other contributors, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ — mirrored, outlined and animated. https://github.com/twitter/twemoji/blob/master/assets/svg/1f681.svg"
+}

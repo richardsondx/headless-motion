@@ -68,7 +68,9 @@ export async function probeThumbnail(cdp, { width, height }) {
     format: "jpeg",
     quality: 50,
     clip: { x: 0, y: 0, width, height, scale: PAINT_FENCE_PROBE_SCALE },
-    captureBeyondViewport: false,
+    // macOS Chrome may expose a compositor surface shorter than the CSS stage.
+    // Use the same full clip as the final PNG read in render.mjs.
+    captureBeyondViewport: process.platform === "darwin",
     fromSurface: true,
   });
   return Buffer.from(res.data, "base64");

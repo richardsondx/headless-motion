@@ -19,6 +19,37 @@ Headless Motion lets an AI agent make motion graphics in code, with no timeline 
 - **Why headless:** an agent cannot scrub a timeline or drag keyframes. It can write files and read numbers.
 - **How it works:** the agent writes a scene, the engine renders it, and a checker scores every frame against a reference.
 
+## Invent a flying vehicle from a name
+
+```sh
+HME_STREAM=1 node src/cli/hme.mjs direct helicopter --dir out/invent --render draft
+```
+
+The [invention guide](docs/lessons/invention.md) covers the local text model, supported assemblies, replay files and projected limb contours. This command takes no artwork. It needs a local Ollama server with qwen2.5:7b-instruct.
+
+## Direct a short from the CLI
+
+```sh
+npm ci
+node src/cli/hme.mjs direct docs/lessons/star.json --dir out/star
+```
+
+A six-field brief produces the drawing, script, grip and landing plan, native animation tracks, soundtrack and measured contact report. Add `--render draft` to encode video. No editor or model API is required.
+
+For [Pip and the Windmill](docs/lessons/bicycle.md), the engine fits a bicycle to a rider, plans a drawing order and turns the same strokes into a moving mechanism.
+
+```sh
+node src/cli/hme.mjs direct docs/lessons/bicycle.json --dir out/windmill --render draft
+```
+
+[Pip Above the Clouds](docs/lessons/observation.md) takes an unlabelled SVG and a flight goal. The engine finds an opening, lower support and moving pairs, then checks Pip’s limb lengths and contact points throughout the episode.
+
+```sh
+node src/cli/hme.mjs direct docs/lessons/helicopter.json --dir out/sky --render draft
+```
+
+[Headless agent kit](docs/lessons/headless.md) · [2050 instrument and style examples](docs/lessons/2050.md) · [Interaction API](docs/lessons/contact.md) · [Optional drawing editor](docs/lessons/README.md)
+
 ## What is new, December 2026
 
 - **Show engine:** a show bible, versioned characters, and episodes, all as schemas and files. Dialogue and a storyboard compiler path sit on top, so a series is data, not a pile of scenes. Code: `src/show/`, `src/dialogue/`, `src/storyboard/`.

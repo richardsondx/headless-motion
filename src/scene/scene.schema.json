@@ -1616,6 +1616,12 @@
         "kind"
       ],
       "properties": {
+        "reveal": {
+          "description": "Fraction of a single stroked path to show, measured along its length. Fill is independent.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
         "kind": {
           "enum": [
             "rect",

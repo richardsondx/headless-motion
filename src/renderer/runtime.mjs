@@ -577,6 +577,10 @@ window.__hme = (() => {
         Array.isArray(s["props.points"][0].anchor);
       const pointsScaled = hasPoints && (sx !== 1 || sy !== 1);
       if (pointsScaled) {
+        // Vertex scale and CSS rotation must share the same pivot on every seek.
+        const ax = s["transform.anchorX"] ?? (node.box.w || 0) / 2;
+        const ay = s["transform.anchorY"] ?? (node.box.h || 0) / 2;
+        el.style.transformOrigin = ax + "px " + ay + "px";
         el.style.transform = "rotate(" + rot + "deg)";
       } else if (sx !== sy || s["transform.anchorX"] !== undefined || s["transform.anchorY"] !== undefined || physScale !== 1 || physScaleX !== 1 || physScaleY !== 1) {
         const ax = s["transform.anchorX"] ?? (node.box.w || 0) / 2;
@@ -584,7 +588,8 @@ window.__hme = (() => {
         el.style.transformOrigin = ax + "px " + ay + "px";
         el.style.transform = "scale(" + sx + ", " + sy + ") rotate(" + rot + "deg)";
       } else {
-        el.style.transform = "scale(" + (s["transform.scale"] ?? 1) + ") rotate(" + rot + "deg)";
+        // Uniform child scales include inherited scale on the resolved axes.
+        el.style.transform = "scale(" + sx + ") rotate(" + rot + "deg)";
       }
       if (node.type === "text") {
         if (s["props.color"] !== undefined) el.style.color = resolveColor(s["props.color"]);
@@ -656,6 +661,13 @@ window.__hme = (() => {
                 path.setAttribute("stroke", resolveColor(s["props.stroke.color"]));
                 path.setAttribute("stroke-width", String(s["props.stroke.width"] ?? 1));
               }
+            }
+            if (path && s["props.reveal"] !== undefined) {
+              const fraction = Math.max(0, Math.min(1, s["props.reveal"]));
+              path.setAttribute("pathLength", "1");
+              path.setAttribute("stroke-dasharray", fraction + " 1");
+              // A zero-length dash with a round cap still paints a dot.
+              path.setAttribute("stroke-opacity", fraction === 0 ? "0" : "1");
             }
             applySvgFilter(s, node, svg);
             // U1 drawing: line boil steps the turbulence seed per frame,

@@ -165,6 +165,9 @@ export function validateScene(scene) {
       }
     }
     if (n.type === "shape") {
+      if (n.props.reveal !== undefined && !canReveal(n)) {
+        add("PROP_TYPE", ["nodes", i, "props", "reveal"], "reveal needs one stroked path");
+      }
       // Gradient fill: flattened base has props.fill.* leaves, so the COLOR_PATHS
       // loop above skips it; check each stop colour resolves instead.
       const fill = n.props.fill;
@@ -453,6 +456,12 @@ function checkCameraValue(track, i, j, meta, add) {
   }
 }
 
+function canReveal(node) {
+  const p = node.props;
+  return node.type === "shape" && p.kind === "path" && p.stroke &&
+    (p.points?.length || (p.d?.match(/[Mm]/g) || []).length === 1);
+}
+
 function checkTrack(track, i, byId, baseStates, palette, meta, add) {
   const duration = meta.duration;
   const at = (...rest) => ["timeline", i, ...rest];
@@ -511,6 +520,13 @@ function checkTrack(track, i, byId, baseStates, palette, meta, add) {
   if (track.prop === "box.x" || track.prop === "box.y") {
     const axis = track.prop === "box.x" ? "transform.x" : "transform.y";
     return add("PROP_TYPE", at("prop"), `box position is static, it has no animatable track; move with ${axis} instead`);
+  }
+  if (track.prop === "props.reveal") {
+    if (!canReveal(entry.node)) add("PROP_TYPE", at("prop"), "reveal needs one stroked path");
+    track.keys.forEach(({ v }, j) => {
+      if (!(typeof v === "number" && v >= 0 && v <= 1))
+        add("PROP_TYPE", at("keys", j, "v"), "reveal must be in [0, 1]");
+    });
   }
   const base = baseStates.get(track.node);
   const opaque = entry.node.type === "map" || entry.node.type === "chart";
