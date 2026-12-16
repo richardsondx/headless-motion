@@ -1,6 +1,6 @@
 # Headless Motion in the browser
 
-Open an editable HME scene, scrub to an integer frame, or export silent WebM locally. The example uses the existing [Orbit scene](../docs/style/orbit.json). All its geometry and motion are authored JSON. No model, external footage or upload is involved.
+Open an editable HME scene, scrub to an integer frame, or export silent MP4, MOV or WebM locally. The example uses the existing [Orbit scene](../docs/style/orbit.json). All its geometry and motion are authored JSON. No model, external footage or upload is involved.
 
 ## Try it
 
@@ -12,7 +12,7 @@ npm run browser
 python3 -m http.server 4178 --bind 127.0.0.1 -d out/browser
 ```
 
-Open [localhost](http://127.0.0.1:4178) in Chromium. Click Play or drag the scrubber. For a different shot, change the last value on the probe's transform.y track in a copy of orbit.json and use Open JSON. Export WebM runs independently of playback.
+Open [localhost](http://127.0.0.1:4178) in Chromium. Select **Try the Orbit example**, then play the animation or drag the scrubber. For a different shot, change the last value on the probe's transform.y track in a copy of orbit.json and use Open JSON. Choose a [video format](downloads.md) and select **Download**. Export runs independently of playback.
 
 For Netlify, build from the repository root. [netlify.toml](../netlify.toml) selects the command and publishes only `out/browser`. You can also upload that built directory to a static HTTPS host. Keep the worker next to hme.js. The host serves files and the viewer's device pays the rendering cost.
 
@@ -34,7 +34,7 @@ document.body.append(video);
 // Revoke the object URL when finished with the video.
 ```
 
-Pass an AbortSignal as the signal option to cancel. Export requires worker WebCodecs VP9 encoding and OffscreenCanvas on HTTPS or localhost. Each export buffers the compressed output in memory. Use short, trusted scenes. The browser runs schema and fast-path checks. Use `node src/scene/validate.mjs docs/style/orbit.json` for the full engine validator.
+Pass an AbortSignal as the signal option to cancel. Export requires worker WebCodecs encoding for the selected format and OffscreenCanvas on HTTPS or localhost. Each export buffers the compressed output in memory. Use short, trusted scenes. The browser runs schema and fast-path checks. Use `node src/scene/validate.mjs docs/style/orbit.json` for the full engine validator.
 
 ### MCP
 

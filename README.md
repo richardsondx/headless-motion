@@ -1,10 +1,29 @@
 ![Headless Motion — Animation as code](assets/brand/banner.svg)
 
-**Write a scene. Direct the action. Render every frame from the terminal.**
+**Write a scene. Direct the action. Preview in the browser or render from the terminal.**
 
 Headless Motion is a programmable 2D animation engine for people and agents. Its working file is JSON. You can review a change to the timing in Git, replace a drawing without repainting a shot, or ask where a character's hand was on frame 412.
 
-[First render](#first-render) · [Style Lab](docs/style) · [Episode kit](docs/lessons/headless.md) · [Scene format](src/scene/scene.schema.json) · [MCP server](mcp/README.md) · [Benchmarks](BENCHMARKS.md)
+[Browser Motion](#browser-motion) · [First render](#first-render) · [Style Lab](docs/style) · [Episode kit](docs/lessons/headless.md) · [Scene format](src/scene/scene.schema.json) · [MCP server](mcp/README.md) · [Benchmarks](BENCHMARKS.md)
+
+## Browser Motion
+
+Preview a scene in Chrome and download a video without uploading your JSON. Start with the [Orbit example](docs/style/orbit.json), play the animation, then drag the timeline to inspect a single frame.
+
+From the repository root with Node 22 and Python 3, run
+
+```sh
+npm ci
+npm run browser
+python3 -m http.server 4178 --bind 127.0.0.1 -d out/browser
+```
+
+Open [localhost:4178](http://127.0.0.1:4178) and select **Try the Orbit example**.
+
+- **Make your own scene.** Select **Copy agent prompt**, give it to your agent with a brief, then paste the returned JSON or choose **Open JSON**. Select **Render** to preview it.
+- **Save the animation.** Choose **MP4**, **MOV** or **WebM** and select **Download**. If your device lacks H.264 encoding, try WebM. Browser exports are silent. Use the [CLI](#first-render) for audio and captions.
+
+[Browser setup and JavaScript API](browser/README.md) · [Scene repairs](browser/repair.md) · [Export formats](browser/downloads.md)
 
 ## Style Lab
 
