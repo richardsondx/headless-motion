@@ -1,3 +1,4 @@
+import { normalizeTracks } from "./normalize.mjs";
 import schema from "../src/scene/scene.schema.json";
 import { checkSchema } from "../src/scene/schema-walk.mjs";
 import { sampleScene, resolveColor, TRANSFORM_DEFAULTS } from "../src/scene/evaluate.mjs";
@@ -108,7 +109,7 @@ function compile(n, palette) {
 }
 
 export function createPlayer(canvas, input, { cache = true } = {}) {
-  const scene = structuredClone(input);
+  const scene = structuredClone(normalizeTracks(input));
   const live = plan(scene);
   const { width, height, duration, fps = 24 } = scene.meta;
   const moving = new Set(live.map(n => n.id));

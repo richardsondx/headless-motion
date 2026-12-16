@@ -300,7 +300,8 @@ server.registerTool(
   },
   wrap(async ({ scene, scenePath }) => {
     if (Boolean(scene) === Boolean(scenePath)) throw new Error("Pass exactly one of scene or scenePath");
-    const input = scene ?? JSON.parse(readFileSync(resolve(REPO_ROOT, scenePath), "utf8"));
+    const { normalizeTracks } = await import("../browser/normalize.mjs");
+    const input = normalizeTracks(scene ?? JSON.parse(readFileSync(resolve(REPO_ROOT, scenePath), "utf8")));
     const { validateScene } = await import("../src/scene/validate.mjs");
     const { errors } = validateScene(input);
     if (errors.length) throw new Error(JSON.stringify(errors[0]));

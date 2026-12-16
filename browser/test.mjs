@@ -96,3 +96,22 @@ test("agent can paste the guide example, correct errors, edit and download", asy
     assert.match(await page.innerText("#info"),/orbit/);
   });
 });
+
+test("agent opacity shorthand fades a shape without changing the original JSON", async () => {
+  await withPage(async page => {
+    const result = await page.evaluate(async () => {
+      const { createPlayer } = await import("./hme.js");
+      const scene = await (await fetch("./orbit.json")).json();
+      scene.nodes = [scene.nodes[0]];
+      scene.timeline = [{node:scene.nodes[0].id,prop:"opacity",keys:[{f:0,v:0},{f:10,v:1}]}];
+      const canvas = new OffscreenCanvas(1,1);
+      const player = createPlayer(canvas,scene);
+      const alpha = [0,10].map(frame => {
+        player.seek(frame);
+        return canvas.getContext("2d").getImageData(0,0,1,1).data[3];
+      });
+      return [scene.timeline[0].prop,...alpha];
+    });
+    assert.deepEqual(result,["opacity",0,255]);
+  });
+});
