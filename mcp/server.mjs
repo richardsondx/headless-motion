@@ -1,12 +1,13 @@
 // server.mjs — Headless Motion MCP server (stdio).
 //
 // A developer utility for the engine in this repo. It wraps real
-// engine modules and exposes five tools:
+// engine modules and exposes six tools:
 //
 //   list_characters  src/draw/factory.mjs + factory-fixtures.mjs,
 //                    body-plan.mjs (families), rig.mjs (poses),
 //                    face.mjs (expressions)
 //   render_character src/draw/factory.mjs renderFactoryCharacter
+//   render_browser browser/headless.mjs (silent WebM)
 //   render_scene     src/renderer/render.mjs renderScene (one
 //                    poster frame, frames kept, plus the 1-frame
 //                    video and render report the pipeline writes)
@@ -284,6 +285,29 @@ server.registerTool(
       reportFile: join(outDir, "render-report.json"),
       outDir,
     };
+  }),
+);
+
+server.registerTool(
+  "render_browser",
+  {
+    title: "Render a shape animation in Chromium",
+    description: "Export silent VP9 WebM from HME rect, ellipse and SVG path scenes with transform or paint tracks. Uses the static browser engine. Returns a local path.",
+    inputSchema: {
+      scene: z.record(z.string(), z.unknown()).optional(),
+      scenePath: z.string().optional().describe("Absolute or relative to the repository root"),
+    },
+  },
+  wrap(async ({ scene, scenePath }) => {
+    if (Boolean(scene) === Boolean(scenePath)) throw new Error("Pass exactly one of scene or scenePath");
+    const input = scene ?? JSON.parse(readFileSync(resolve(REPO_ROOT, scenePath), "utf8"));
+    const { validateScene } = await import("../src/scene/validate.mjs");
+    const { errors } = validateScene(input);
+    if (errors.length) throw new Error(JSON.stringify(errors[0]));
+    const { exportScene } = await import("../browser/headless.mjs");
+    const { randomUUID } = await import("node:crypto");
+    mkdirSync(OUT_DIR, { recursive: true });
+    return exportScene(input, join(OUT_DIR, `browser-${randomUUID()}.webm`));
   }),
 );
 

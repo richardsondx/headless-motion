@@ -1,7 +1,7 @@
 # Headless Motion MCP server
 
 An MCP server (stdio transport) that exposes the Headless Motion
-engine in this repo as five developer tools, so an MCP client can
+engine in this repo as six developer tools, so an MCP client can
 list characters, render characters and scene frames, run the
 drawing checkers, and browse the asset library without shelling
 into the codebase.
@@ -62,6 +62,7 @@ and per-scene folders with the kept frames, the 1-frame video, and
   expression. Returns the SVG markup, identity hash, bounding box,
   and the path of the SVG written under `mcp/out/`. Wraps
   `renderFactoryCharacter` in `src/draw/factory.mjs`.
+- `render_browser` exports silent WebM in Chromium via the [browser renderer](../browser/README.md). Pass a scene object or `{"scenePath":"docs/style/orbit.json"}`.
 - `render_scene`: render one frame of an `hme.scene/1.0` scene
   through the real renderer, keeping the frame PNG. Takes a scene
   file path or a scene JSON object; the profile is picked from the
@@ -96,7 +97,7 @@ npm run smoke
 ```
 
 `smoke-test.mjs` is a minimal SDK client: it starts the server,
-lists the tools, calls all five, and prints a Markdown record of
+lists the tools, calls the original five, and prints a Markdown record of
 the actual outputs. A recorded run is in SMOKE-TEST.md.
 
 ## What this server is

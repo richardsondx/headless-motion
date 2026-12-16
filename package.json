@@ -8,17 +8,27 @@
   },
   "private": true,
   "type": "module",
-  "bin": { "hme": "src/cli/hme.mjs" },
-  "engines": { "node": ">=20" },
+  "bin": {
+    "hme": "src/cli/hme.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "desk": "node src/lesson/desk.mjs",
     "test": "node --test tests/lesson/*.test.mjs tests/scene/*.test.mjs tests/renderer/*.test.mjs tests/draw/*.test.mjs tests/effort/*.test.mjs tests/show/*.test.mjs tests/motion/*.test.mjs tests/world/*.test.mjs tests/storyboard/*.test.mjs tests/qa/*.test.mjs tests/dialogue/*.test.mjs tests/loader/*.test.mjs tests/character/*.test.mjs",
-    "lint:determinism": "node src/scene/lint-determinism.mjs src"
+    "lint:determinism": "node src/scene/lint-determinism.mjs src",
+    "browser": "node browser/build.mjs",
+    "test:browser": "node --test browser/test.mjs"
   },
   "dependencies": {
     "gsap": "3.15.0",
     "hyperframes": "0.9.20",
+    "mediabunny": "1.66.8",
     "playwright-core": "1.57.0",
     "svgpath": "^2.6.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }
