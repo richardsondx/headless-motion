@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 414" role="img" aria-labelledby="title">
+<title id="title">Headless Motion. Animation as code.</title>
+<defs>
+ <linearGradient id="sky" x2="1" y2=".45"><stop stop-color="#10132c"/><stop offset=".55" stop-color="#191c43"/><stop offset="1" stop-color="#423995"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffda67"/><stop offset="1" stop-color="#ff706b"/></linearGradient>
+ <path id="star" d="M0-10Q1 0 8 0Q1 1 0 10Q-1 1-8 0Q-1 0 0-10" fill="#fff3d2"/>
+ <path id="cloud" d="M0 0a49 49 0 0 1 52-44c15-88 147-75 154 4a45 45 0 0 1 64 40Z"/>
+ <clipPath id="frame"><rect width="1280" height="414" rx="26"/></clipPath>
+ <style>
+ .craft{animation:drift 5s ease-in-out infinite;transform-origin:980px 201px}
+ .dash{animation:fly 12s linear infinite}
+ .prop{animation:spin .21s linear infinite;transform-origin:162px 0}
+ @keyframes drift{0%,100%{transform:translateY(-6px) rotate(-1deg)}50%{transform:translateY(8px) rotate(2deg)}}
+ @keyframes fly{to{stroke-dashoffset:-160}}
+ @keyframes spin{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.08)}}
+ @media(prefers-reduced-motion:reduce){.craft,.dash,.prop{animation:none}}
+ </style>
+</defs>
+<g clip-path="url(#frame)">
+ <rect width="1280" height="414" fill="url(#sky)"/>
+ <circle cx="1062" cy="214" r="236" fill="#5954c0" opacity=".37"/>
+ <circle cx="1062" cy="214" r="188" fill="#8a73db" opacity=".36"/>
+ <circle cx="1062" cy="214" r="148" fill="url(#sun)"/>
+ <g fill="#fbf2d9"><use href="#star" x="625" y="86"/><use href="#star" x="783" y="133"/><use href="#star" x="1240" y="119"/><use href="#star" x="895" y="60"/><use href="#star" x="516" y="354"/>
+ <circle cx="425" cy="64" r="2"/><circle cx="581" cy="123" r="2"/><circle cx="721" cy="46" r="2.5"/><circle cx="769" cy="260" r="2"/><circle cx="938" cy="109" r="3"/><circle cx="1097" cy="36" r="2"/><circle cx="1210" cy="64" r="3"/></g>
+ <use href="#cloud" transform="translate(1096 302) scale(1.21)" fill="#a19bee"/>
+ <use href="#cloud" transform="translate(743 383) scale(.92)" fill="#706ad4"/>
+ <path d="M580 414Q657 371 734 387Q808 304 898 341Q1006 244 1102 341Q1207 282 1280 338V414" fill="#514daf"/>
+ <path d="M660 414Q714 383 801 402Q890 350 960 383Q1059 300 1143 364Q1210 315 1280 337V414" fill="#292b6c"/>
+ <path class="dash" d="M390 446C604 351 755 417 762 324C769 246 641 288 709 331C756 361 790 290 882 229" fill="none" stroke="#76e9df" stroke-dasharray="6 10" stroke-width="3" stroke-linecap="round"/>
+ <g class="craft"><g transform="translate(1010 204) rotate(-14)">
+  <path d="M-121-13L-199-73Q-185-86-164-77L-67-16Z" fill="#ff7368"/>
+  <path d="M-166-58l39 41 25 1z" fill="#ffcd50"/>
+  <path d="M20-19L-66-105q31-10 53 4l110 88Z" fill="#bd4939"/>
+  <path d="M-56-44q-24-7-37 3t-56-4l14-10-3-12q33 21 51 10t39-4" fill="#f65151"/>
+  <g stroke="#271d39" stroke-width="5">
+   <circle cx="-50" cy="-80" r="13" fill="#a35a38"/><circle cx="18" cy="-80" r="13" fill="#a35a38"/>
+   <ellipse cx="-14" cy="-60" rx="49" ry="42" fill="#bf6e46"/>
+   <ellipse cx="-6" cy="-49" rx="36" ry="23" stroke="none" fill="#ffdda0"/>
+   <path d="M-61-61l96-2" stroke-width="12"/>
+   <g fill="#64dbda"><rect x="-42" y="-76" width="37" height="30" rx="14"/><rect x="2" y="-76" width="33" height="29" rx="14"/></g>
+   <path d="M-33-53l14-16M11-54l13-15" stroke="#c4ffff" stroke-width="5"/>
+   <path d="M-9-43q7-9 16 0q-9 15-16 0" fill="#271d39" stroke-width="1"/>
+  </g>
+  <path d="M-161-20L90-38Q137-38 147-6Q147 34 96 46Q-60 50-161 3Z" fill="#ffcb47"/>
+  <path d="M-150-3L141 9Q119 64 1 40L-147 5Z" fill="#fa8140"/>
+  <path d="M-168-7l-59 14q8 19 44 15l74-20z" fill="#ff7368"/>
+  <path d="M38 6L-111 96Q-70 114-37 102L103 8Z" fill="#ff524e"/>
+  <path d="M31 24L-79 93L69 23Z" fill="#ff9461"/>
+  <path d="M85-38q47-11 59 15v45q-13 21-59 25q26-43 0-85" fill="#f95a4e"/>
+  <path d="M127-26h22v56h-22q13-28 0-56" fill="#161938"/>
+  <ellipse cx="162" cy="0" rx="17" ry="96" fill="#fff8d1" opacity=".26"/>
+  <g class="prop" fill="#fdf3d2"><ellipse cx="162" cy="-45" rx="7" ry="44"/><ellipse cx="162" cy="45" rx="7" ry="44"/></g>
+  <circle cx="162" r="15" fill="#272747"/><circle cx="166" r="8" fill="#6ae8db"/>
+ </g></g>
+ <g transform="translate(65 90) skewX(-12) scale(.82)">
+   <path fill="#6ae8db" d="M13 0h16v24H13zm0 36h16v24H13z"/><path fill="#ff7368" d="M37 0h16v60H37z"/><path fill="#ffcf55" d="M61 0l37 30-37 30z"/>
+ </g>
+ <g font-family="Arial,Helvetica,sans-serif">
+ <text x="60" y="232" font-size="84" font-weight="bold" letter-spacing="-4" fill="#fff9e9">Headless Motion</text>
+ <text x="65" y="290" font-size="34" fill="#82eada" letter-spacing="-.6">Animation as code.</text>
+ </g>
+</g></svg>

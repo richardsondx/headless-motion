@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Headless Motion logo">
-  <rect x="8" y="8" width="224" height="224" rx="48" fill="#0F1E1C"/>
-  <rect x="44" y="100" width="56" height="12" rx="6" fill="#F4F1EA"/>
-  <rect x="44" y="128" width="40" height="12" rx="6" fill="#2A9D8F"/>
-  <path d="M118 70 L190 120 L118 170 Z" fill="#E4572E"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" role="img" aria-label="Headless Motion">
+  <rect width="112" height="112" rx="26" fill="#12152e"/>
+  <g transform="translate(10 26) skewX(-12)">
+    <path fill="#6ae8db" d="M13 0h16v24H13zm0 36h16v24H13z"/>
+    <path fill="#ff7368" d="M37 0h16v60H37z"/>
+    <path fill="#ffcf55" d="M61 0l37 30-37 30z"/>
+  </g>
 </svg>

@@ -1,6 +1,6 @@
 {
   "name": "headless-motion",
-  "description": "Motion graphics from JSON scenes. No timeline UI, no manual keyframes. An agent writes a scene, the engine renders the video, and a checker scores every frame against a reference.",
+  "description": "Animation as code. A headless 2D engine for directing characters, drawing vector scenes and rendering testable animation from JSON.",
   "license": "MIT",
   "repository": {
     "type": "git",
