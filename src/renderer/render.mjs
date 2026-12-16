@@ -22,7 +22,7 @@ import { writeReport, baseReport } from "./report.mjs";
 import profiles from "../scene/profiles.json" with { type: "json" };
 
 const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
-const CHROME_ARGS = ["--disable-gpu", "--font-render-hinting=none", "--force-color-profile=srgb", "--disable-lcd-text", "--hide-scrollbars", "--no-sandbox", "--force-device-scale-factor=1"];
+const CHROME_ARGS = ["--disable-gpu", "--disable-partial-raster", "--font-render-hinting=none", "--force-color-profile=srgb", "--disable-lcd-text", "--hide-scrollbars", "--no-sandbox", "--force-device-scale-factor=1"];
 const EXIT = { ok: 0, scene: 2, browser: 3, seek: 4, encode: 5, nondet: 6 };
 
 /** Newest cached full Chromium, or undefined when the cache is empty. */

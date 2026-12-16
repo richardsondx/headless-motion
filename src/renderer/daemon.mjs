@@ -44,7 +44,7 @@ import { writeFileRetryAsync, mkdirRetryAsync, sleep } from "./retry.mjs";
 // same Chromium with the same flags as a cold render. Kept as a copy,
 // not an import, because render.mjs imports this module for
 // connectDaemon and an import the other way would be a cycle.
-export const DAEMON_CHROME_ARGS = ["--disable-gpu", "--font-render-hinting=none", "--force-color-profile=srgb", "--disable-lcd-text", "--hide-scrollbars", "--no-sandbox", "--force-device-scale-factor=1"];
+export const DAEMON_CHROME_ARGS = ["--disable-gpu", "--disable-partial-raster", "--font-render-hinting=none", "--force-color-profile=srgb", "--disable-lcd-text", "--hide-scrollbars", "--no-sandbox", "--force-device-scale-factor=1"];
 export const DAEMON_PORT_FIRST = 9222;
 export const DAEMON_PORT_LAST = 9231;
 export const DAEMON_ENV_VAR = "HME_DAEMON";

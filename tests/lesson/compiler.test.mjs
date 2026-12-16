@@ -99,6 +99,8 @@ test(
   },
   async () => {
     const browser = await chromium.launch({
+      // Match the renderer. Reusing raster tiles can change antialiasing after a seek.
+      args: ["--disable-partial-raster"],
       executablePath: process.env.CHROME_PATH || chromium.executablePath(),
     });
     try {
